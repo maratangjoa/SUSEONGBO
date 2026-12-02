@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import api, { errorMessage } from '../../api/client';
 import Icon from '../../components/Icon';
 import OfficialFormSheet from '../../components/OfficialFormSheet';
-import { formatShortDate, timeRange } from '../../utils/format';
+import { formatShortDate, roomText, timeRange } from '../../utils/format';
 import AdminTabs from './AdminTabs';
 
 export default function AdminOfficials() {
@@ -31,17 +31,17 @@ export default function AdminOfficials() {
           <b>{ym.year}년 {ym.month}월</b>
           <button className="icon-btn" onClick={() => move(1)}><Icon name="right" /></button>
         </div>
-        <button className="btn btn-sm btn-frog" onClick={() => setSheet({})}><Icon name="plus" size={16} /> 정모 열기</button>
+        <button className="btn btn-sm btn-primary" onClick={() => setSheet({})}><Icon name="plus" size={16} /> 정모 열기</button>
       </div>
       {error && <p className="error">{error}</p>}
       <section className="panel" style={{ padding: '4px 14px' }}>
         {list?.length === 0 && <div className="empty">이 달에 등록된 공식 일정이 없어요</div>}
         {list?.map((o) => (
           <button key={o.id} className="list-row" onClick={() => setSheet({ official: o })}>
-            <span className="tag frog">{formatShortDate(o.date)}</span>
+            <span className="tag primary">{formatShortDate(o.date)}</span>
             <span className="grow">
               <b>{o.title}</b>
-              <span className="tiny" style={{ display: 'block' }}>{timeRange(o.startTime, o.endTime)}{o.location && ` · ${o.location}`}</span>
+              <span className="tiny" style={{ display: 'block' }}>{timeRange(o.startTime, o.endTime)} · {roomText(o.room)}</span>
             </span>
             <span className="tiny">{o.participantCount}명{o.guestCount ? ` +게스트 ${o.guestCount}` : ''}</span>
             <Icon name="edit" size={18} />

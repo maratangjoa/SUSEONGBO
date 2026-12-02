@@ -49,7 +49,7 @@ export default function ResetPasswordPage() {
           <div className="field"><label>아이디</label><input className="input" autoCapitalize="none" value={f.loginId} onChange={set('loginId')} /></div>
           <div className="field"><label>가입한 이메일</label><input type="email" className="input" autoCapitalize="none" value={f.email} onChange={set('email')} /></div>
           {error && <p className="error">{error}</p>}
-          <button className="btn btn-frog btn-block" disabled={busy || !f.loginId || !f.email}>인증코드 받기</button>
+          <button className="btn btn-primary btn-block" disabled={busy || !f.loginId || !f.email}>인증코드 받기</button>
         </form>
       )}
       {step === 2 && (
@@ -59,11 +59,11 @@ export default function ResetPasswordPage() {
           <div className="field"><label>새 비밀번호</label><input type="password" className="input" autoComplete="new-password" placeholder="8자 이상" value={f.pw} onChange={set('pw')} /></div>
           <div className="field"><label>새 비밀번호 확인</label><input type="password" className="input" autoComplete="new-password" value={f.pw2} onChange={set('pw2')} /></div>
           {error && <p className="error">{error}</p>}
-          <button className="btn btn-frog btn-block" disabled={busy || f.code.length !== 6}>변경하기</button>
+          <button className="btn btn-primary btn-block" disabled={busy || f.code.length !== 6}>변경하기</button>
           <button type="button" className="btn btn-ghost btn-block" onClick={() => setStep(1)}>코드 다시 받기</button>
         </form>
       )}
-      {step === 3 && (<><p className="success">{msg}</p><Link to="/login" className="btn btn-frog btn-block">로그인하기</Link></>)}
+      {step === 3 && (<><p className="success">{msg}</p><Link to="/login" className="btn btn-primary btn-block">로그인하기</Link></>)}
       {step !== 3 && <div className="auth-links"><Link to="/login">로그인</Link><Link to="/find-id">아이디 찾기</Link></div>}
     </AuthLayout>
   );

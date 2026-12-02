@@ -40,12 +40,12 @@ public class MyScheduleService {
         officialParticipationRepository.findSelfInRange(memberId, from, to).forEach(p -> {
             OfficialSchedule s = p.getOfficialSchedule();
             items.add(new MyScheduleItem("OFFICIAL", s.getId(), s.getScheduleDate(), p.getStartTime(),
-                    p.getEndTime(), s.getTitle(), s.getLocation(), false, false));
+                    p.getEndTime(), s.getTitle(), s.getRoom(), false, false));
         });
         meetupParticipantRepository.findSelfInRange(memberId, from, to).forEach(p -> {
             Meetup m = p.getMeetup();
             items.add(new MyScheduleItem("MEETUP", m.getId(), m.getMeetupDate(), m.getStartTime(), m.getEndTime(),
-                    m.getCategory().getLabel() + " - " + m.getTitle(), m.getLocation(), m.isHost(memberId),
+                    m.getCategory().getLabel() + " - " + m.getTitle(), m.getRoom(), m.isHost(memberId),
                     !p.isConfirmed()));
         });
         items.sort(Comparator.comparing(MyScheduleItem::date).thenComparing(MyScheduleItem::startTime));

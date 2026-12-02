@@ -105,7 +105,7 @@ function PasswordSheet({ onClose }) {
   };
   return (
     <Sheet title="비밀번호 변경" onClose={onClose}
-      footer={<button className="btn btn-frog" onClick={save} disabled={!f.currentPassword || !f.newPassword}>변경</button>}>
+      footer={<button className="btn btn-primary" onClick={save} disabled={!f.currentPassword || !f.newPassword}>변경</button>}>
       {['currentPassword', 'newPassword', 'confirm'].map((k, i) => (
         <div className="field" key={k}>
           <label>{['현재 비밀번호', '새 비밀번호 (8자 이상)', '새 비밀번호 확인'][i]}</label>

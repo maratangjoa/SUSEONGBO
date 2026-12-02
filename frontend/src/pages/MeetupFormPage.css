@@ -39,8 +39,8 @@
   height: 44px;
   border-radius: 12px;
   border: none;
-  background: var(--frog-soft);
-  color: var(--frog-dark);
+  background: var(--primary-soft);
+  color: var(--primary-dark);
   font-size: 22px;
   font-weight: 900;
 }

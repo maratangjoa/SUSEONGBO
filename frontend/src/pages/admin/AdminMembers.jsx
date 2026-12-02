@@ -75,7 +75,7 @@ export default function AdminMembers() {
 
             {status === 'PENDING' && (
               <span className="adm-row-actions">
-                <button className="btn btn-sm btn-frog" onClick={() => act(`/members/${m.id}/approve`)}>승인</button>
+                <button className="btn btn-sm btn-primary" onClick={() => act(`/members/${m.id}/approve`)}>승인</button>
                 <button className="btn btn-sm btn-danger" onClick={() => act(`/members/${m.id}/reject`, null, `${m.name}님 가입을 거절할까요?`)}>거절</button>
               </span>
             )}

@@ -29,7 +29,7 @@ export default function ProfileSheet({ memberId, onClose }) {
             </div>
           </div>
           {p.preferredGames === null ? (
-            <div className="panel row" style={{ background: '#f1f4ef', boxShadow: 'none' }}>
+            <div className="panel row" style={{ background: '#f1f2f8', boxShadow: 'none' }}>
               <Icon name="lock" /> <span className="muted">추가 정보를 비공개로 설정한 회원이에요.</span>
             </div>
           ) : (

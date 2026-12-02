@@ -41,7 +41,7 @@ public class OfficialService {
             throw ApiException.conflict("이 날짜에는 이미 공식 일정이 있습니다.");
         }
         OfficialSchedule s = new OfficialSchedule(req.date(), titleOrDefault(req.title()), req.startTime(),
-                req.endTime(), req.location(), req.memo(), memberRepository.getReferenceById(creatorId));
+                req.endTime(), req.room(), req.memo(), memberRepository.getReferenceById(creatorId));
         scheduleRepository.save(s);
         // 알림 ②: 공식 일정 등록 → 전체 회원
         notificationService.notifyAllActive(creatorId, NotificationType.OFFICIAL_CREATED,
@@ -55,12 +55,28 @@ public class OfficialService {
         if (!s.getScheduleDate().equals(req.date())) {
             throw ApiException.badRequest("날짜는 바꿀 수 없습니다. 삭제 후 다시 등록해 주세요.");
         }
-        s.update(titleOrDefault(req.title()), req.startTime(), req.endTime(), req.location(), req.memo());
+        s.update(titleOrDefault(req.title()), req.startTime(), req.endTime(), req.room(), req.memo());
         // 알림 ②: 공식 일정 수정 → 그 날짜 공식 일정에 참여한 사람만
         List<Long> joined = participationRepository.findAllWithMember(s.getId()).stream()
                 .filter(p -> !p.isGuest()).map(p -> p.getMember().getId()).toList();
         notificationService.notify(joined, viewerId, NotificationType.OFFICIAL_UPDATED,
                 "✏️ 참여한 공식 일정이 변경됐어요", describe(s), "/calendar?date=" + s.getScheduleDate());
+        return toResponse(s, viewerId);
+    }
+
+    /** 방 번호만 수정 → 그날 정모 참여자에게 알림 */
+    public OfficialScheduleResponse changeRoom(Long id, Long viewerId, String room) {
+        OfficialSchedule s = find(id);
+        String value = room == null || room.isBlank() ? null : room.trim();
+        if (java.util.Objects.equals(value, s.getRoom())) {
+            return toResponse(s, viewerId);
+        }
+        s.changeRoom(value);
+        List<Long> joined = participationRepository.findAllWithMember(s.getId()).stream()
+                .filter(p -> !p.isGuest()).map(p -> p.getMember().getId()).toList();
+        notificationService.notify(joined, viewerId, NotificationType.OFFICIAL_UPDATED,
+                value == null ? "🚪 정모 방 번호가 미정으로 바뀌었어요" : "🚪 정모 방 번호가 정해졌어요: " + value,
+                describe(s), "/calendar?date=" + s.getScheduleDate());
         return toResponse(s, viewerId);
     }
 
@@ -109,14 +125,14 @@ public class OfficialService {
                                 .toList()))
                 .orElse(null);
         return new OfficialScheduleResponse(s.getId(), s.getScheduleDate(), s.getTitle(), s.getStartTime(),
-                s.getEndTime(), s.getLocation(), s.getMemo(), all.size(), my);
+                s.getEndTime(), s.getRoom(), s.getMemo(), all.size(), my);
     }
 
     private static String describe(OfficialSchedule s) {
         return s.getTitle() + " · " + s.getScheduleDate().getMonthValue() + "/" + s.getScheduleDate().getDayOfMonth()
                 + " " + s.getStartTime().toString().substring(0, 5) + "~"
                 + (s.getEndTime().toString().startsWith("23:59") ? "24:00" : s.getEndTime().toString().substring(0, 5))
-                + (s.getLocation() == null ? "" : " · " + s.getLocation());
+                + (s.getRoom() == null ? " · 방 미정" : " · " + s.getRoom());
     }
 
     private OfficialSchedule find(Long id) {

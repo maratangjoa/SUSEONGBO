@@ -26,7 +26,7 @@ export default function NoticeListPage() {
     <>
       <div className="between">
         <h1 className="page-title">공지</h1>
-        {isManager && <Link to={`/notices/new?c=${category}`} className="btn btn-sm btn-frog"><Icon name="plus" size={16} /> 글쓰기</Link>}
+        {isManager && <Link to={`/notices/new?c=${category}`} className="btn btn-sm btn-primary"><Icon name="plus" size={16} /> 글쓰기</Link>}
       </div>
       <div className="segment">
         {NOTICE_TABS.map((t) => (
@@ -40,7 +40,7 @@ export default function NoticeListPage() {
         {list?.map((n) => (
           <Link key={n.id} to={`/notices/${n.id}`} className="list-row">
             <span className="grow">
-              <span className="row" style={{ gap: 6 }}>{n.pinned && <span className="tag belly">📌 고정</span>}<b className="title">{n.title}</b></span>
+              <span className="row" style={{ gap: 6 }}>{n.pinned && <span className="tag accent">📌 고정</span>}<b className="title">{n.title}</b></span>
               <span className="tiny">{n.authorName} · {n.createdAt.slice(0, 10)}</span>
             </span>
             <Icon name="right" size={18} />

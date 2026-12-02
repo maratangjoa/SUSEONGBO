@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CATEGORY_COLOR, dateParts, timeRange } from '../utils/format';
+import { CATEGORY_COLOR, dateParts, roomText, timeRange } from '../utils/format';
 import Icon from './Icon';
 import './MeetupCard.css';
 
@@ -20,18 +20,18 @@ export default function MeetupCard({ meetup: m }) {
           <span className="mcard-cat" style={{ color }}>{m.categoryLabel}</span>
           {!m.recruiting && <span className="tag">마감</span>}
           {m.mine && <span className="tag water">내 벙</span>}
-          {!m.mine && m.myStatus === 'CONFIRMED' && <span className="tag frog">참여 확정</span>}
-          {m.myStatus === 'PENDING' && <span className="tag belly">승인 대기</span>}
+          {!m.mine && m.myStatus === 'CONFIRMED' && <span className="tag primary">참여 확정</span>}
+          {m.myStatus === 'PENDING' && <span className="tag accent">승인 대기</span>}
         </div>
         <h3 className="mcard-title">{m.title}{m.gmName && <em> · GM {m.gmName}</em>}</h3>
         <p className="mcard-meta">
           <Icon name="clock" size={14} /> {timeRange(m.startTime, m.endTime)}
-          {m.location && <><Icon name="pin" size={14} /> {m.location}</>}
+          <Icon name="door" size={14} /> {roomText(m.room)}
         </p>
         <div className="mcard-cap">
           <div className="mcard-bar"><span style={{ width: `${pct}%`, background: color }} /></div>
           <b>{m.participantCount}/{m.capacity}</b>
-          {m.pendingCount > 0 && <span className="tag belly">대기 {m.pendingCount}</span>}
+          {m.pendingCount > 0 && <span className="tag accent">대기 {m.pendingCount}</span>}
         </div>
         <p className="tiny">주최 {m.host.name}</p>
       </div>

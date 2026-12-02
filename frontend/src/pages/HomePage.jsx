@@ -67,7 +67,7 @@ export default function HomePage() {
                 <span className="up-tags">
                   <span className="tag">{i.kind === 'OFFICIAL' ? '정모' : '벙'}</span>
                   {i.hosted && <span className="tag water">주최</span>}
-                  {i.pending && <span className="tag belly">승인 대기</span>}
+                  {i.pending && <span className="tag accent">승인 대기</span>}
                 </span>
               </Link>
             );

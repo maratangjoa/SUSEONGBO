@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -17,6 +18,7 @@ import com.ssb.scheduler.service.OfficialService;
 import com.ssb.scheduler.web.dto.ScheduleDtos.OfficialScheduleRequest;
 import com.ssb.scheduler.web.dto.ScheduleDtos.OfficialScheduleResponse;
 import com.ssb.scheduler.web.dto.ScheduleDtos.ParticipationRequest;
+import com.ssb.scheduler.web.dto.ScheduleDtos.RoomRequest;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +43,14 @@ public class OfficialController {
     public OfficialScheduleResponse update(@PathVariable Long id, @AuthenticationPrincipal AuthMember me,
                                            @Valid @RequestBody OfficialScheduleRequest req) {
         return officialService.update(id, me.id(), req);
+    }
+
+    /** 방 번호만 수정 (방장·부방장) */
+    @PatchMapping("/{id}/room")
+    @PreAuthorize("hasAnyRole('OWNER','MANAGER')")
+    public OfficialScheduleResponse room(@PathVariable Long id, @AuthenticationPrincipal AuthMember me,
+                                         @Valid @RequestBody RoomRequest req) {
+        return officialService.changeRoom(id, me.id(), req.room());
     }
 
     @DeleteMapping("/{id}")

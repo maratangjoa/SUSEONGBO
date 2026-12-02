@@ -6,8 +6,9 @@ import Icon from '../components/Icon';
 import MeetupCard from '../components/MeetupCard';
 import OfficialFormSheet from '../components/OfficialFormSheet';
 import OfficialJoinSheet from '../components/OfficialJoinSheet';
+import RoomSheet from '../components/RoomSheet';
 import TimelineSheet from '../components/TimelineSheet';
-import { WEEKDAYS, formatShortDate, parseDate, timeRange, todayIso } from '../utils/format';
+import { WEEKDAYS, formatShortDate, parseDate, roomText, timeRange, todayIso } from '../utils/format';
 import './CalendarPage.css';
 
 export default function CalendarPage() {
@@ -101,19 +102,20 @@ export default function CalendarPage() {
           {o ? (
             <div className="official">
               <div className="between">
-                <span className="tag frog">정모</span>
+                <span className="tag primary">정모</span>
                 <span className="muted">{o.participantCount}명 참여</span>
               </div>
               <h3>{o.title}</h3>
               <p className="muted"><Icon name="clock" size={14} /> {timeRange(o.startTime, o.endTime)}
-                {o.location && <> · <Icon name="pin" size={14} /> {o.location}</>}</p>
+                {' · '}<Icon name="door" size={14} /> {roomText(o.room)}
+                {isManager && <button className="room-edit" onClick={() => setSheet('room')}>수정</button>}</p>
               {o.memo && <p className="official-memo">{o.memo}</p>}
               {o.myParticipation && (
                 <p className="official-mine">내 참여 {timeRange(o.myParticipation.startTime, o.myParticipation.endTime)} 참여
                   {o.myParticipation.guests.length > 0 && ` + 게스트 ${o.myParticipation.guests.length}명`}</p>
               )}
               <div className="row" style={{ marginTop: 12 }}>
-                <button className="btn btn-frog" style={{ flex: 1 }} onClick={() => setSheet('join')}>
+                <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => setSheet('join')}>
                   {o.myParticipation ? '참여 시간 바꾸기' : '정모 참여하기'}
                 </button>
                 {isManager && <button className="btn" onClick={() => setSheet('edit')}><Icon name="edit" size={18} /></button>}
@@ -136,6 +138,10 @@ export default function CalendarPage() {
       )}
 
       {sheet === 'timeline' && <TimelineSheet date={selected} onClose={() => setSheet(null)} />}
+      {sheet === 'room' && (
+        <RoomSheet url={`/official-schedules/${o.id}/room`} room={o.room} onClose={() => setSheet(null)} onSaved={reload}
+          notice="저장하면 이 정모에 참여한 회원에게 알림이 가요." />
+      )}
       {sheet === 'join' && <OfficialJoinSheet official={o} onClose={() => setSheet(null)} onSaved={reload} />}
       {(sheet === 'edit' || sheet === 'create') && (
         <OfficialFormSheet date={selected} official={sheet === 'edit' ? o : null} onClose={() => setSheet(null)} onSaved={reload} />

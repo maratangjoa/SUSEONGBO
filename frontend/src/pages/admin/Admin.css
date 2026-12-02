@@ -9,7 +9,7 @@
 }
 
 .admin-head svg {
-  color: var(--belly-strong);
+  color: var(--accent);
 }
 
 .admin-head h1 {
@@ -19,7 +19,7 @@
 
 .admin-head p {
   font-size: 12px;
-  color: #b7c6bc;
+  color: #b9bed8;
 }
 
 .admin-tabs {
@@ -42,7 +42,7 @@
 }
 
 .admin-tabs a.active {
-  background: var(--frog);
+  background: var(--primary);
   color: #fff;
 }
 
@@ -96,7 +96,7 @@
   padding: 6px;
   border-radius: var(--r-md);
   background: #fff;
-  box-shadow: 0 10px 30px rgba(28, 43, 36, 0.2);
+  box-shadow: 0 10px 30px rgba(27, 31, 59, 0.2);
 }
 
 .adm-pop button {
@@ -110,7 +110,7 @@
 }
 
 .adm-pop button:active {
-  background: var(--frog-soft);
+  background: var(--primary-soft);
 }
 
 .adm-pop .danger {
@@ -135,10 +135,10 @@
   gap: 10px;
   padding: 14px;
   border-radius: var(--r-md);
-  background: #263a31;
+  background: #2a3170;
   color: #fff;
 }
 
 .preview small {
-  color: #b7c6bc;
+  color: #b9bed8;
 }

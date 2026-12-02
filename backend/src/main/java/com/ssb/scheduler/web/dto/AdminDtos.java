@@ -34,6 +34,6 @@ public final class AdminDtos {
     }
 
     public record OfficialItem(Long id, LocalDate date, String title, String startTime, String endTime,
-                               String location, String memo, long participantCount, long guestCount) {
+                               String room, String memo, long participantCount, long guestCount) {
     }
 }

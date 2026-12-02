@@ -9,8 +9,8 @@ import './NotificationsPage.css';
 
 const TYPE_ICON = {
   MEETUP_CREATED: ['dice', 'water'], MEETUP_UPDATED: ['edit', 'water'], MEETUP_CANCELED: ['x', 'danger'],
-  MEETUP_APPLIED: ['users', 'belly'], MEETUP_APPROVED: ['check', 'frog'], MEETUP_REJECTED: ['x', 'danger'],
-  OFFICIAL_CREATED: ['calendar', 'frog'], OFFICIAL_UPDATED: ['edit', 'frog'], BROADCAST: ['megaphone', 'lotus'],
+  MEETUP_APPLIED: ['users', 'accent'], MEETUP_APPROVED: ['check', 'primary'], MEETUP_REJECTED: ['x', 'danger'],
+  OFFICIAL_CREATED: ['calendar', 'primary'], OFFICIAL_UPDATED: ['edit', 'primary'], BROADCAST: ['megaphone', 'lotus'],
 };
 
 const PUSH_TEXT = {
@@ -88,7 +88,7 @@ export default function NotificationsPage() {
       {list?.length === 0 && <div className="empty"><Icon name="bell" size={40} />아직 알림이 없어요.</div>}
       <ul className="noti-list">
         {list?.map((n) => {
-          const [icon, tone] = TYPE_ICON[n.type] || ['bell', 'frog'];
+          const [icon, tone] = TYPE_ICON[n.type] || ['bell', 'primary'];
           return (
             <li key={n.id}>
               <button className={`noti ${n.read ? '' : 'unread'}`} onClick={() => open(n)}>

@@ -51,7 +51,7 @@ export default function LoginPage() {
           <label className="check"><input type="checkbox" checked={keepLogin} onChange={(e) => setKeepLogin(e.target.checked)} />로그인 유지 30일</label>
         </div>
         {error && <p className="error">{error}</p>}
-        <button className="btn btn-frog btn-block" disabled={busy || !loginId || !password}>
+        <button className="btn btn-primary btn-block" disabled={busy || !loginId || !password}>
           {busy ? '들어가는 중…' : '로그인'}
         </button>
         {install.canPrompt && (

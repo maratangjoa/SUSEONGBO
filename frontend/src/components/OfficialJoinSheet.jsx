@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import api, { errorMessage } from '../api/client';
-import { formatDate, timeRange, twoDigitYear } from '../utils/format';
+import { formatDate, roomText, timeRange, twoDigitYear } from '../utils/format';
 import GuestEditor, { cleanGuests } from './GuestEditor';
 import Sheet from './Sheet';
 
@@ -38,12 +38,12 @@ export default function OfficialJoinSheet({ official, onClose, onSaved }) {
     <Sheet title={mine ? '정모 참여 수정' : '정모 참여하기'} onClose={onClose}
       footer={<>
         {mine && <button className="btn btn-danger" onClick={cancel} disabled={busy}>참여 취소</button>}
-        <button className="btn btn-frog" onClick={save} disabled={busy}>{mine ? '저장' : '참여하기'}</button>
+        <button className="btn btn-primary" onClick={save} disabled={busy}>{mine ? '저장' : '참여하기'}</button>
       </>}>
-      <div className="panel" style={{ background: 'var(--frog-soft)', boxShadow: 'none', marginBottom: 18 }}>
+      <div className="panel" style={{ background: 'var(--primary-soft)', boxShadow: 'none', marginBottom: 18 }}>
         <b>{official.title}</b>
         <p className="muted">{formatDate(official.date)} · {timeRange(official.startTime, official.endTime)}
-          {official.location && ` · ${official.location}`}</p>
+          {` · ${roomText(official.room)}`}</p>
         {official.memo && <p className="muted" style={{ marginTop: 4 }}>{official.memo}</p>}
       </div>
       <div className="field">

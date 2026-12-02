@@ -43,7 +43,7 @@ public final class ScheduleDtos {
             @Size(max = 100) String title,
             @NotNull(message = "시작 시간을 입력해 주세요.") LocalTime startTime,
             @NotNull(message = "종료 시간을 입력해 주세요.") LocalTime endTime,
-            @Size(max = 100) String location,
+            @Size(max = 30, message = "방 번호는 30자 이하입니다.") String room,
             @Size(max = 500) String memo) {
     }
 
@@ -57,7 +57,7 @@ public final class ScheduleDtos {
     }
 
     public record OfficialScheduleResponse(Long id, LocalDate date, String title, LocalTime startTime,
-                                           LocalTime endTime, String location, String memo,
+                                           LocalTime endTime, String room, String memo,
                                            int participantCount, MyParticipation myParticipation) {
     }
 
@@ -70,7 +70,7 @@ public final class ScheduleDtos {
             @NotNull(message = "날짜를 선택해 주세요.") LocalDate date,
             @NotNull(message = "시작 시간을 입력해 주세요.") LocalTime startTime,
             @NotNull(message = "종료 시간을 입력해 주세요.") LocalTime endTime,
-            @Size(max = 100) String location,
+            @Size(max = 30, message = "방 번호는 30자 이하입니다.") String room,
             @NotNull(message = "모집 인원을 입력해 주세요.")
             @Min(value = 2, message = "모집 인원은 2명 이상입니다.")
             @Max(value = 30, message = "모집 인원은 30명 이하입니다.") Integer capacity,
@@ -85,9 +85,13 @@ public final class ScheduleDtos {
     public record MeetupStatusRequest(@NotNull MeetupStatus status) {
     }
 
+    /** 방 번호만 빠르게 수정 (빈 값이면 '방 미정') */
+    public record RoomRequest(@Size(max = 30, message = "방 번호는 30자 이하입니다.") String room) {
+    }
+
     public record MeetupResponse(Long id, MeetupCategory category, String categoryLabel, String title,
                                  String gmName, LocalDate date, LocalTime startTime, LocalTime endTime,
-                                 String location, int capacity, int participantCount, int remaining,
+                                 String room, int capacity, int participantCount, int remaining,
                                  MeetupStatus status, boolean recruiting, String description,
                                  PersonDto host, boolean mine, boolean joined, String myStatus,
                                  List<ParticipantDto> participants, int pendingCount, List<ParticipantDto> pending,
@@ -124,6 +128,6 @@ public final class ScheduleDtos {
     }
 
     public record MyScheduleItem(String kind, Long id, LocalDate date, LocalTime startTime, LocalTime endTime,
-                                 String title, String location, boolean hosted, boolean pending) {
+                                 String title, String room, boolean hosted, boolean pending) {
     }
 }

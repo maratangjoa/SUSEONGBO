@@ -73,12 +73,12 @@
 }
 
 .cal-day.joined .num {
-  box-shadow: inset 0 0 0 2px var(--frog);
+  box-shadow: inset 0 0 0 2px var(--primary);
 }
 
 .cal-day.today .num {
-  background: var(--belly-strong);
-  color: #fff !important;
+  background: var(--accent);
+  color: var(--ink) !important;
 }
 
 .cal-day.sel {
@@ -102,7 +102,7 @@
   height: 16px;
   padding: 0 3px;
   border-radius: 50% 50% 50% 10%;
-  background: var(--frog);
+  background: var(--primary);
   color: #fff;
   font-size: 10px;
   font-weight: 900;
@@ -115,7 +115,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--water);
+  background: var(--accent);
   display: inline-block;
 }
 
@@ -145,7 +145,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 2px var(--frog);
+  box-shadow: inset 0 0 0 2px var(--primary);
 }
 
 .section-head button {
@@ -157,8 +157,8 @@
 .official {
   padding: 18px;
   border-radius: var(--r-lg);
-  background: linear-gradient(160deg, #e9f7ea, #d9f0dc);
-  border: 1.5px solid #bfe3c4;
+  background: linear-gradient(160deg, #fff7df, #ffeec2);
+  border: 1.5px solid #f3d58a;
 }
 
 .official h3 {
@@ -191,5 +191,16 @@
 
 .add-meetup {
   border-style: dashed;
-  color: var(--frog-dark);
+  color: var(--primary-dark);
+}
+
+.room-edit {
+  margin-left: 4px;
+  padding: 2px 10px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--primary);
 }

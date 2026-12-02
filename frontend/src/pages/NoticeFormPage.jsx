@@ -45,7 +45,7 @@ export default function NoticeFormPage() {
         </div>
       </div>
       {error && <p className="error">{error}</p>}
-      <button className="btn btn-frog btn-block" style={{ marginTop: 16 }} disabled={busy || !f.title.trim() || !f.content.trim()}>저장</button>
+      <button className="btn btn-primary btn-block" style={{ marginTop: 16 }} disabled={busy || !f.title.trim() || !f.content.trim()}>저장</button>
     </form>
   );
 }

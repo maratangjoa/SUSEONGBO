@@ -22,6 +22,7 @@ import com.ssb.scheduler.web.dto.ScheduleDtos.GuestDto;
 import com.ssb.scheduler.web.dto.ScheduleDtos.MeetupRequest;
 import com.ssb.scheduler.web.dto.ScheduleDtos.MeetupResponse;
 import com.ssb.scheduler.web.dto.ScheduleDtos.MeetupStatusRequest;
+import com.ssb.scheduler.web.dto.ScheduleDtos.RoomRequest;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -67,6 +68,13 @@ public class MeetupController {
     public MeetupResponse status(@PathVariable Long id, @AuthenticationPrincipal AuthMember me,
                                  @Valid @RequestBody MeetupStatusRequest req) {
         return meetupService.changeStatus(id, me, req.status());
+    }
+
+    /** 방 번호만 수정 (나중에 방이 정해졌을 때) */
+    @PatchMapping("/{id}/room")
+    public MeetupResponse room(@PathVariable Long id, @AuthenticationPrincipal AuthMember me,
+                               @Valid @RequestBody RoomRequest req) {
+        return meetupService.changeRoom(id, me, req.room());
     }
 
     /** 참여 신청 (승인 대기로 등록) */

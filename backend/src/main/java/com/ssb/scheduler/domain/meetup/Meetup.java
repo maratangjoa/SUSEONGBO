@@ -59,8 +59,9 @@ public class Meetup {
     @Column(name = "end_time", nullable = false)
     private LocalTime endTime;
 
-    @Column(length = 100)
-    private String location;
+    /** 방 번호 (장소는 항상 같음). 비어 있으면 '방 미정' */
+    @Column(length = 30)
+    private String room;
 
     @Column(nullable = false)
     private short capacity;
@@ -89,14 +90,14 @@ public class Meetup {
     private OffsetDateTime updatedAt;
 
     public Meetup(MeetupCategory category, String title, String gmName, LocalDate meetupDate,
-                  LocalTime startTime, LocalTime endTime, String location, short capacity,
+                  LocalTime startTime, LocalTime endTime, String room, short capacity,
                   String description, Member host) {
         this.host = host;
-        update(category, title, gmName, meetupDate, startTime, endTime, location, capacity, description);
+        update(category, title, gmName, meetupDate, startTime, endTime, room, capacity, description);
     }
 
     public void update(MeetupCategory category, String title, String gmName, LocalDate meetupDate,
-                       LocalTime startTime, LocalTime endTime, String location, short capacity,
+                       LocalTime startTime, LocalTime endTime, String room, short capacity,
                        String description) {
         this.category = category;
         this.title = title;
@@ -104,9 +105,13 @@ public class Meetup {
         this.meetupDate = meetupDate;
         this.startTime = startTime;
         this.endTime = endTime;
-        this.location = location;
+        this.room = room;
         this.capacity = capacity;
         this.description = description;
+    }
+
+    public void changeRoom(String room) {
+        this.room = room;
     }
 
     public void changeStatus(MeetupStatus status) {

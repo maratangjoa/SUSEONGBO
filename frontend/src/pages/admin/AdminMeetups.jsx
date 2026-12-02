@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api, { errorMessage } from '../../api/client';
-import { CATEGORY_COLOR, formatShortDate, timeRange, todayIso } from '../../utils/format';
+import { CATEGORY_COLOR, formatShortDate, roomText, timeRange, todayIso } from '../../utils/format';
 import AdminTabs from './AdminTabs';
 
 export default function AdminMeetups() {
@@ -37,7 +37,7 @@ export default function AdminMeetups() {
             <Link to={`/meetups/${m.id}`} className="grow">
               <b>[{m.categoryLabel}] {m.title}</b>
               <span className="tiny" style={{ display: 'block' }}>
-                {formatShortDate(m.date)} {timeRange(m.startTime, m.endTime)} · {m.host.name} · {m.participantCount}/{m.capacity}명
+                {formatShortDate(m.date)} {timeRange(m.startTime, m.endTime)} · {roomText(m.room)} · {m.host.name} · {m.participantCount}/{m.capacity}명
                 {m.pendingCount > 0 && ` · 대기 ${m.pendingCount}`}
               </span>
             </Link>

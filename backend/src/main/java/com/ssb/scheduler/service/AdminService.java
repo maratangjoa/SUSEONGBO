@@ -117,7 +117,7 @@ public class AdminService {
                     List<OfficialParticipation> ps = byId.getOrDefault(s.getId(), List.of());
                     long guests = ps.stream().filter(OfficialParticipation::isGuest).count();
                     return new OfficialItem(s.getId(), s.getScheduleDate(), s.getTitle(),
-                            s.getStartTime().toString(), s.getEndTime().toString(), s.getLocation(), s.getMemo(),
+                            s.getStartTime().toString(), s.getEndTime().toString(), s.getRoom(), s.getMemo(),
                             ps.size() - guests, guests);
                 })
                 .toList();

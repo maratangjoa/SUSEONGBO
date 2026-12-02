@@ -88,7 +88,7 @@ public class MeetupService {
         }
         Member host = memberRepository.getReferenceById(hostId);
         Meetup meetup = new Meetup(req.category(), req.title().trim(), blankToNull(req.gmName()), req.date(),
-                req.startTime(), req.endTime(), blankToNull(req.location()), req.capacity().shortValue(),
+                req.startTime(), req.endTime(), blankToNull(req.room()), req.capacity().shortValue(),
                 req.description(), host);
         // 주최자는 자동으로 확정 참여자에 포함
         meetup.addParticipant(MeetupParticipant.self(meetup, host, ParticipantStatus.CONFIRMED));
@@ -107,7 +107,7 @@ public class MeetupService {
             throw ApiException.badRequest("현재 확정 인원(" + meetup.participantCount() + "명)보다 적게 줄일 수 없습니다.");
         }
         meetup.update(req.category(), req.title().trim(), blankToNull(req.gmName()), req.date(), req.startTime(),
-                req.endTime(), blankToNull(req.location()), req.capacity().shortValue(), req.description());
+                req.endTime(), blankToNull(req.room()), req.capacity().shortValue(), req.description());
         // 알림 ①: 벙 수정 → 참여 확정된 사람만
         notificationService.notify(confirmedMemberIds(meetup), me.id(), NotificationType.MEETUP_UPDATED,
                 "✏️ 참여 중인 벙이 수정됐어요", label(meetup) + " · " + whenText(meetup), link(meetup));
@@ -127,6 +127,21 @@ public class MeetupService {
         Meetup meetup = find(id);
         checkHostOrManager(meetup, me);
         meetup.changeStatus(status);
+        return toResponse(meetup, me.id(), Times.today());
+    }
+
+    /** 방 번호만 수정 (주최자·방장·부방장) → 참여 확정자에게 알림 */
+    public MeetupResponse changeRoom(Long id, AuthMember me, String room) {
+        Meetup meetup = find(id);
+        checkHostOrManager(meetup, me);
+        String value = blankToNull(room);
+        if (java.util.Objects.equals(value, meetup.getRoom())) {
+            return toResponse(meetup, me.id(), Times.today());
+        }
+        meetup.changeRoom(value);
+        notificationService.notify(confirmedMemberIds(meetup), me.id(), NotificationType.MEETUP_UPDATED,
+                value == null ? "🚪 벙 방 번호가 미정으로 바뀌었어요" : "🚪 벙 방 번호가 정해졌어요: " + value,
+                label(meetup) + " · " + whenText(meetup), link(meetup));
         return toResponse(meetup, me.id(), Times.today());
     }
 
@@ -275,7 +290,7 @@ public class MeetupService {
                 .filter(p -> !p.isConfirmed()).map(p -> toParticipant(p, m)).toList();
         String myStatus = m.findSelf(viewerId).map(p -> p.getStatus().name()).orElse("NONE");
         return new MeetupResponse(m.getId(), m.getCategory(), m.getCategory().getLabel(), m.getTitle(),
-                m.getGmName(), m.getMeetupDate(), m.getStartTime(), m.getEndTime(), m.getLocation(),
+                m.getGmName(), m.getMeetupDate(), m.getStartTime(), m.getEndTime(), m.getRoom(),
                 m.getCapacity(), m.participantCount(), m.remaining(), m.getStatus(), m.isRecruiting(today),
                 m.getDescription(), hostDto, m.isHost(viewerId), m.isConfirmedMember(viewerId), myStatus,
                 confirmed, pending.size(), pending, m.getCreatedAt());

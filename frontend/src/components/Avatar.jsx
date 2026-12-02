@@ -1,4 +1,4 @@
-const COLORS = ['#3baa5c', '#4fa3c7', '#f07ca0', '#6c7bd9', '#f5a623', '#2ba39b', '#c0446a', '#7a8f3a'];
+const COLORS = ['#2f3a8f', '#4fa3c7', '#f07ca0', '#6c7bd9', '#f5a623', '#2ba39b', '#c0446a', '#e07a3f'];
 
 /** 이름 첫 글자 원형 아바타 (이름마다 색 고정) */
 export default function Avatar({ name = '?', size = '' }) {

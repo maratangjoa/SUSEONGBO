@@ -55,7 +55,7 @@ export default function TimelineSheet({ date, onClose }) {
           <p className="tl-cap">시간대별 인원</p>
           <div className="tl-heat">
             {hours.map((h, i) => (
-              <div key={h} className="tl-heat-cell" style={{ background: `rgba(59,170,92,${0.12 + (heat[i] / peak) * 0.88})` }}>
+              <div key={h} className="tl-heat-cell" style={{ background: `rgba(47,58,143,${0.12 + (heat[i] / peak) * 0.88})` }}>
                 <b>{heat[i] || ''}</b>
                 <small>{h}</small>
               </div>
@@ -80,7 +80,7 @@ export default function TimelineSheet({ date, onClose }) {
               </div>
             ))}
           </div>
-          <p className="tiny" style={{ marginTop: 10 }}>초록 = 정모 · 파랑 = 벙</p>
+          <p className="tiny" style={{ marginTop: 10 }}>남색 = 정모 · 노랑 = 벙</p>
         </>
       )}
     </Sheet>

@@ -48,7 +48,7 @@ export default function AdminDashboard() {
                 <Avatar name={m.name} />
                 <span className="grow"><b>{personLabel(m)}</b><span className="tiny" style={{ display: 'block' }}>{m.email} · {m.joinedAt?.slice(0, 10)}</span></span>
                 <span className="adm-row-actions">
-                  <button className="btn btn-sm btn-frog" onClick={() => decide(m.id, 'approve')}>승인</button>
+                  <button className="btn btn-sm btn-primary" onClick={() => decide(m.id, 'approve')}>승인</button>
                   <button className="btn btn-sm btn-danger" onClick={() => window.confirm(`${m.name}님 가입을 거절할까요?`) && decide(m.id, 'reject')}>거절</button>
                 </span>
               </div>
@@ -60,7 +60,7 @@ export default function AdminDashboard() {
             {s.topMembers.length === 0 && <div className="empty">아직 이번 달 참여가 없어요</div>}
             {s.topMembers.map((m, i) => (
               <div key={m.id} className="list-row">
-                <b style={{ width: 22, color: i < 3 ? 'var(--belly-strong)' : 'var(--muted)' }}>{i + 1}</b>
+                <b style={{ width: 22, color: i < 3 ? 'var(--accent)' : 'var(--muted)' }}>{i + 1}</b>
                 <Avatar name={m.name} size="sm" />
                 <span className="grow">{personLabel(m)}</span>
                 <b>{m.count}회</b>

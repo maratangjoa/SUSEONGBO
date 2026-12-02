@@ -34,8 +34,8 @@
   border: 3px solid var(--bg);
 }
 
-.tl-dot.o { background: var(--frog); }
-.tl-dot.m { background: var(--water); }
+.tl-dot.o { background: var(--primary); }
+.tl-dot.m { background: var(--accent); }
 
 .tl-when {
   display: flex;

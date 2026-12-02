@@ -55,9 +55,9 @@
   justify-content: center;
 }
 
-.noti-icon.frog { background: var(--frog-soft); color: var(--frog-dark); }
+.noti-icon.primary { background: var(--primary-soft); color: var(--primary-dark); }
 .noti-icon.water { background: var(--water-soft); color: #2b7393; }
-.noti-icon.belly { background: var(--belly); color: #8a5b00; }
+.noti-icon.accent { background: var(--accent-soft); color: #8a5b00; }
 .noti-icon.lotus { background: var(--lotus-soft); color: #b2426a; }
 .noti-icon.danger { background: var(--danger-soft); color: var(--danger); }
 

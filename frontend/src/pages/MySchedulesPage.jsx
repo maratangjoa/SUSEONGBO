@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
-import { dateParts, timeRange, todayIso } from '../utils/format';
+import { dateParts, roomText, timeRange, todayIso } from '../utils/format';
 import './MySchedulesPage.css';
 
 export default function MySchedulesPage() {
@@ -32,9 +32,9 @@ export default function MySchedulesPage() {
                     <span className="tl-when">{p.m}/{p.d}<small>{p.w}</small></span>
                     <span className="tl-what">
                       <b>{i.title}</b>
-                      <small>{timeRange(i.startTime, i.endTime)}{i.location && ` · ${i.location}`}</small>
+                      <small>{timeRange(i.startTime, i.endTime)}{` · ${roomText(i.room)}`}</small>
                     </span>
-                    {i.pending && <span className="tag belly">대기</span>}
+                    {i.pending && <span className="tag accent">대기</span>}
                     {i.hosted && <span className="tag water">주최</span>}
                   </Link>
                 );

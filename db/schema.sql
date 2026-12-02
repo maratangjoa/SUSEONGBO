@@ -1,6 +1,6 @@
 -- =========================================================
--- 수성보 스케줄러 (SSB Scheduler) - Supabase(PostgreSQL) 스키마 v1.2
--- (이미 만든 DB: v1.0 → migration_v1_1.sql, v1.1 → migration_v1_2.sql 만 실행)
+-- 수성보 스케줄러 (SSB Scheduler) - Supabase(PostgreSQL) 스키마 v1.3
+-- (이미 만든 DB: v1.0→migration_v1_1, v1.1→migration_v1_2, v1.2→migration_v1_3 만 차례로 실행)
 -- Supabase 대시보드 > SQL Editor 에 붙여넣고 Run
 -- =========================================================
 
@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS official_schedules (
     title          VARCHAR(100) NOT NULL DEFAULT '공식 일정',
     start_time     TIME         NOT NULL,
     end_time       TIME         NOT NULL,
-    location       VARCHAR(100),
+    room           VARCHAR(30),              -- 방 번호 (장소는 고정, 나중에 정해도 됨)
     memo           VARCHAR(500),
     created_by     BIGINT       REFERENCES members (id) ON DELETE SET NULL,
     created_at     TIMESTAMPTZ  NOT NULL DEFAULT now()
@@ -92,7 +92,7 @@ CREATE TABLE IF NOT EXISTS meetups (
     meetup_date  DATE         NOT NULL,
     start_time   TIME         NOT NULL,
     end_time     TIME         NOT NULL,
-    location     VARCHAR(100),
+    room         VARCHAR(30),                -- 방 번호 (장소는 고정, 나중에 정해도 됨)
     capacity     SMALLINT     NOT NULL CHECK (capacity BETWEEN 2 AND 30),
     description  TEXT,
     host_id      BIGINT       NOT NULL REFERENCES members (id) ON DELETE CASCADE,

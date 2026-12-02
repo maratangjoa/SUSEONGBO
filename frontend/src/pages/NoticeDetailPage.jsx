@@ -29,7 +29,7 @@ export default function NoticeDetailPage() {
   return (
     <>
       <article className="panel">
-        <span className="tag frog">{NOTICE_TABS.find((t) => t.key === n.category)?.label}</span>
+        <span className="tag primary">{NOTICE_TABS.find((t) => t.key === n.category)?.label}</span>
         <h1 style={{ fontSize: 22, fontWeight: 900, margin: '10px 0 4px' }}>{n.title}</h1>
         <p className="tiny">{n.authorName} · {n.createdAt.slice(0, 10)}</p>
         <hr style={{ border: 'none', borderTop: '1px solid var(--line)', margin: '14px 0' }} />

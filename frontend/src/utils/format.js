@@ -105,3 +105,10 @@ export const dateParts = (s) => {
   const d = parseDate(s);
   return { m: d.getMonth() + 1, d: d.getDate(), w: WEEKDAYS[d.getDay()] };
 };
+
+/** 방 번호 표시: '3' → '3번 방', 빈 값 → '방 미정' (장소는 항상 같음) */
+export const roomText = (room) => {
+  if (!room || !room.trim()) return '방 미정';
+  const r = room.trim();
+  return /^\d+$/.test(r) ? `${r}번 방` : r;
+};

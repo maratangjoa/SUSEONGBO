@@ -60,7 +60,7 @@ export default function ProfileEditPage() {
         </div>
       </div>
       {error && <p className="error">{error}</p>}
-      <button className="btn btn-frog btn-block" style={{ marginTop: 16 }} disabled={busy}>저장</button>
+      <button className="btn btn-primary btn-block" style={{ marginTop: 16 }} disabled={busy}>저장</button>
     </form>
   );
 }

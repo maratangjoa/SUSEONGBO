@@ -5,7 +5,7 @@
   gap: 10px;
   padding: 20px 18px;
   border-radius: var(--r-lg);
-  background: linear-gradient(135deg, #dff3df, #c9ebce 60%, #b8e2be);
+  background: linear-gradient(135deg, #e9ecfb, #dde2fa 60%, #cfd6f6);
 }
 
 .hello-icon {
@@ -17,7 +17,7 @@
   align-items: center;
   justify-content: center;
   background: rgba(255, 255, 255, 0.7);
-  color: var(--frog-dark);
+  color: var(--primary-dark);
 }
 
 .hello h1 {
@@ -30,7 +30,7 @@
 .hello-day {
   font-size: 13px;
   font-weight: 700;
-  color: var(--frog-dark);
+  color: var(--primary-dark);
 }
 
 .hello-stats {
@@ -49,7 +49,7 @@
 
 .hello-stats b {
   font-size: 15px;
-  color: var(--frog-dark);
+  color: var(--primary-dark);
   margin-right: 1px;
 }
 
@@ -71,7 +71,7 @@
 }
 
 .setup small {
-  color: #b7c6bc;
+  color: #b9bed8;
   font-size: 12px;
 }
 
@@ -82,7 +82,7 @@
   margin-top: 12px;
   padding: 12px 16px;
   border-radius: var(--r-md);
-  background: var(--belly);
+  background: var(--accent-soft);
   font-weight: 800;
   font-size: 14px;
 }
@@ -113,11 +113,11 @@
   border-radius: var(--r-md);
   background: var(--surface);
   box-shadow: var(--shadow);
-  border-top: 5px solid var(--water);
+  border-top: 5px solid var(--accent);
 }
 
 .up-card.official {
-  border-top-color: var(--frog);
+  border-top-color: var(--primary);
 }
 
 .up-date {
@@ -164,5 +164,5 @@
   box-shadow: var(--shadow);
   font-size: 12px;
   font-weight: 800;
-  color: var(--frog-dark);
+  color: var(--primary-dark);
 }

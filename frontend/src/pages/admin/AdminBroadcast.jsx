@@ -48,7 +48,7 @@ export default function AdminBroadcast() {
         </div>
         {msg && <p className="success">{msg}</p>}
         {error && <p className="error">{error}</p>}
-        <button className="btn btn-frog btn-block" style={{ marginTop: 14 }} onClick={send} disabled={busy || !f.title.trim()}>전체에게 보내기</button>
+        <button className="btn btn-primary btn-block" style={{ marginTop: 14 }} onClick={send} disabled={busy || !f.title.trim()}>전체에게 보내기</button>
       </section>
     </>
   );

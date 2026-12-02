@@ -5,7 +5,8 @@ import { useAuth } from '../auth/AuthContext';
 import Avatar from '../components/Avatar';
 import Icon from '../components/Icon';
 import ProfileSheet from '../components/ProfileSheet';
-import { CATEGORY_COLOR, formatDate, personLabel, timeRange } from '../utils/format';
+import RoomSheet from '../components/RoomSheet';
+import { CATEGORY_COLOR, formatDate, personLabel, roomText, timeRange } from '../utils/format';
 import './MeetupDetailPage.css';
 
 const EMPTY_GUEST = { name: '', birthYear: '', gender: '' };
@@ -20,6 +21,7 @@ export default function MeetupDetailPage() {
   const [guest, setGuest] = useState(null);
   const [profileId, setProfileId] = useState(null);
   const [menu, setMenu] = useState(false);
+  const [roomOpen, setRoomOpen] = useState(false);
 
   const load = useCallback(() => {
     api.get(`/meetups/${id}`).then((r) => setM(r.data)).catch((e) => setError(errorMessage(e)));
@@ -105,7 +107,10 @@ export default function MeetupDetailPage() {
       <section className="panel md-info">
         <p><Icon name="calendar" size={18} /> {formatDate(m.date)}</p>
         <p><Icon name="clock" size={18} /> {timeRange(m.startTime, m.endTime)}</p>
-        {m.location && <p><Icon name="pin" size={18} /> {m.location}</p>}
+        <p className="md-room">
+          <Icon name="door" size={18} /> <span className={m.room ? '' : 'md-room-none'}>{roomText(m.room)}</span>
+          {canManage && <button className="md-room-edit" onClick={() => setRoomOpen(true)}><Icon name="edit" size={14} /> 방 번호 수정</button>}
+        </p>
         <p><Icon name="crown" size={18} /> {personLabel(m.host)} 주최 · 남은 자리 {m.remaining}명</p>
         {m.description && <div className="md-desc">{m.description}</div>}
       </section>
@@ -131,7 +136,7 @@ export default function MeetupDetailPage() {
             <div className="row" style={{ gridColumn: '1 / -1', justifyContent: 'flex-end' }}>
               <span className="tiny" style={{ marginRight: 'auto' }}>{m.mine ? '바로 확정돼요' : '주최자가 승인하면 확정돼요'}</span>
               <button className="btn btn-sm" onClick={() => setGuest(null)}>취소</button>
-              <button className="btn btn-sm btn-frog" onClick={addGuest} disabled={busy}>추가</button>
+              <button className="btn btn-sm btn-primary" onClick={addGuest} disabled={busy}>추가</button>
             </div>
           </div>
         )}
@@ -162,7 +167,7 @@ export default function MeetupDetailPage() {
         {m.mine ? (
           <button className="btn btn-ink grow" onClick={toggleClose} disabled={busy}>{m.status === 'OPEN' ? '모집 마감하기' : '모집 다시 열기'}</button>
         ) : m.myStatus === 'NONE' ? (
-          <button className="btn btn-frog grow" onClick={join} disabled={busy || !m.recruiting}>{m.recruiting ? '참여 신청하기' : '모집이 마감됐어요'}</button>
+          <button className="btn btn-primary grow" onClick={join} disabled={busy || !m.recruiting}>{m.recruiting ? '참여 신청하기' : '모집이 마감됐어요'}</button>
         ) : m.myStatus === 'PENDING' ? (
           <button className="btn grow" onClick={leave} disabled={busy}>승인 대기 중 · 신청 취소</button>
         ) : (
@@ -171,6 +176,10 @@ export default function MeetupDetailPage() {
       </div>
 
       {profileId && <ProfileSheet memberId={profileId} onClose={() => setProfileId(null)} />}
+      {roomOpen && (
+        <RoomSheet url={`/meetups/${m.id}/room`} room={m.room} onClose={() => setRoomOpen(false)} onSaved={setM}
+          notice="저장하면 참여 확정된 사람에게 알림이 가요." />
+      )}
     </>
   );
 }

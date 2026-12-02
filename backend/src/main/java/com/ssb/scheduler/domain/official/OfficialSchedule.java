@@ -44,8 +44,9 @@ public class OfficialSchedule {
     @Column(name = "end_time", nullable = false)
     private LocalTime endTime;
 
-    @Column(length = 100)
-    private String location;
+    /** 방 번호 (장소는 항상 같음). 비어 있으면 '방 미정' */
+    @Column(length = 30)
+    private String room;
 
     @Column(length = 500)
     private String memo;
@@ -59,21 +60,25 @@ public class OfficialSchedule {
     private OffsetDateTime createdAt;
 
     public OfficialSchedule(LocalDate scheduleDate, String title, LocalTime startTime, LocalTime endTime,
-                            String location, String memo, Member createdBy) {
+                            String room, String memo, Member createdBy) {
         this.scheduleDate = scheduleDate;
         this.title = title;
         this.startTime = startTime;
         this.endTime = endTime;
-        this.location = location;
+        this.room = room;
         this.memo = memo;
         this.createdBy = createdBy;
     }
 
-    public void update(String title, LocalTime startTime, LocalTime endTime, String location, String memo) {
+    public void changeRoom(String room) {
+        this.room = room;
+    }
+
+    public void update(String title, LocalTime startTime, LocalTime endTime, String room, String memo) {
         this.title = title;
         this.startTime = startTime;
         this.endTime = endTime;
-        this.location = location;
+        this.room = room;
         this.memo = memo;
     }
 }

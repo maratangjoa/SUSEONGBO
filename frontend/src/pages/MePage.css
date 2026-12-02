@@ -24,7 +24,7 @@
 
 .me-info span {
   font-size: 12px;
-  color: #b7c6bc;
+  color: #b9bed8;
 }
 
 .me-bio {
@@ -49,13 +49,13 @@
   flex-direction: column;
   padding: 12px;
   border-radius: var(--r-md);
-  background: var(--frog-soft);
+  background: var(--primary-soft);
 }
 
 .me-nums b {
   font-size: 20px;
   font-weight: 900;
-  color: var(--frog-dark);
+  color: var(--primary-dark);
 }
 
 .me-nums span {
@@ -91,7 +91,7 @@
   width: 100%;
   min-height: 6px;
   border-radius: 12px 12px 6px 6px;
-  background: linear-gradient(180deg, var(--frog), var(--frog-dark));
+  background: linear-gradient(180deg, var(--primary), var(--primary-dark));
 }
 
 .me-bar-track em {
@@ -116,11 +116,11 @@
 }
 
 .menu .list-row svg:first-child {
-  color: var(--frog-dark);
+  color: var(--primary-dark);
 }
 
 .admin-row .title {
-  color: var(--frog-dark);
+  color: var(--primary-dark);
 }
 
 .withdraw-link {

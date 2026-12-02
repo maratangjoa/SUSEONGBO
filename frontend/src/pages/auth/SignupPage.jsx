@@ -44,7 +44,7 @@ export default function SignupPage() {
     return (
       <AuthLayout title="신청 완료!" sub="수성보에 오신 걸 환영해요">
         <p style={{ marginBottom: 16 }}>{done}</p>
-        <Link to="/login" className="btn btn-frog btn-block">로그인 화면으로</Link>
+        <Link to="/login" className="btn btn-primary btn-block">로그인 화면으로</Link>
       </AuthLayout>
     );
   }
@@ -78,7 +78,7 @@ export default function SignupPage() {
           <input type="email" className="input" autoCapitalize="none" value={form.email} onChange={set('email')} />
         </div>
         {error && <p className="error">{error}</p>}
-        <button className="btn btn-frog btn-block" disabled={busy}>{busy ? '처리 중…' : '가입 신청'}</button>
+        <button className="btn btn-primary btn-block" disabled={busy}>{busy ? '처리 중…' : '가입 신청'}</button>
         <div className="auth-links"><Link to="/login">이미 계정이 있어요</Link></div>
       </form>
     </AuthLayout>

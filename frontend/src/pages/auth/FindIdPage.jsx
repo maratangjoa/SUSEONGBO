@@ -28,7 +28,7 @@ export default function FindIdPage() {
         <div className="field"><label>가입한 이메일</label><input type="email" className="input" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
         {result && <div className="result"><p className="muted">회원님의 아이디</p><b>{result}</b></div>}
         {error && <p className="error">{error}</p>}
-        <button className="btn btn-frog btn-block" disabled={!name || !email}>찾기</button>
+        <button className="btn btn-primary btn-block" disabled={!name || !email}>찾기</button>
         <div className="auth-links"><Link to="/login">로그인</Link><Link to="/reset-password">비밀번호 재설정</Link></div>
       </form>
     </AuthLayout>

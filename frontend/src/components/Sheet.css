@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(28, 43, 36, 0.45);
+  background: rgba(27, 31, 59, 0.45);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -50,7 +50,7 @@
   width: 44px;
   height: 5px;
   border-radius: 99px;
-  background: #d5ddd2;
+  background: #d3d7e6;
   margin: 10px auto 0;
 }
 

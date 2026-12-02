@@ -45,6 +45,7 @@ const P = {
       <circle cx="12" cy="9.5" r="2.5" />
     </>
   ),
+  door: <path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18M14 12h.01" />,
   check: <path d="M5 12l5 5 9-10" />,
   x: <path d="M6 6l12 12M18 6L6 18" />,
   megaphone: <path d="M3 10v4h3l8 5V5L6 10zM18 9a4 4 0 0 1 0 6" />,

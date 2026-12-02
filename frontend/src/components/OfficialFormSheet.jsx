@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import api, { errorMessage } from '../api/client';
-import { formatDate } from '../utils/format';
+import { formatDate, roomText } from '../utils/format';
 import Sheet from './Sheet';
 
 /** (방장·부방장) 공식 일정 등록·수정·삭제. date 가 없으면 날짜도 입력 */
@@ -10,7 +10,7 @@ export default function OfficialFormSheet({ date, official, onClose, onSaved }) 
     title: official?.title || '정모',
     startTime: official?.startTime?.slice(0, 5) || '13:00',
     endTime: official?.endTime?.slice(0, 5) || '22:00',
-    location: official?.location || '',
+    room: official?.room || '',
     memo: official?.memo || '',
   });
   const [error, setError] = useState('');
@@ -39,7 +39,7 @@ export default function OfficialFormSheet({ date, official, onClose, onSaved }) 
     <Sheet title={official ? '공식 일정 수정' : '공식 일정 열기'} onClose={onClose}
       footer={<>
         {official && <button className="btn btn-danger" onClick={remove} disabled={busy}>삭제</button>}
-        <button className="btn btn-frog" onClick={save} disabled={busy || !form.date}>저장</button>
+        <button className="btn btn-primary" onClick={save} disabled={busy || !form.date}>저장</button>
       </>}>
       {date || official ? (
         <p className="muted" style={{ marginBottom: 14 }}>{formatDate(form.date)}</p>
@@ -61,8 +61,9 @@ export default function OfficialFormSheet({ date, official, onClose, onSaved }) 
         </div>
       </div>
       <div className="field">
-        <label>장소</label>
-        <input className="input" value={form.location} onChange={set('location')} maxLength={100} />
+        <label>방 번호 (나중에 정해도 돼요)</label>
+        <input className="input" value={form.room} onChange={set('room')} maxLength={30} placeholder="예: 3 · 비워두면 방 미정" />
+        <p className="hint">{roomText(form.room)}</p>
       </div>
       <div className="field">
         <label>메모</label>
