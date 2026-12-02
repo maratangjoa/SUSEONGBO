@@ -1,0 +1,48 @@
+# 민감한 값은 환경변수로 넣습니다. (backend/.env.example 참고)
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework   # Nginx/로드밸런서 뒤에서 https 인식
+
+spring:
+  application:
+    name: ssb-scheduler
+  datasource:
+    # Supabase > Connect > "Session pooler" 주소 사용 (IPv4 지원, 포트 5432)
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/postgres}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: 5      # Supabase 무료 플랜 pooler 연결 수 제한 고려
+      minimum-idle: 1
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none            # 테이블은 db/schema.sql 로 직접 생성
+    properties:
+      hibernate:
+        default_batch_fetch_size: 100   # 목록 조회 시 N+1 쿼리 완화
+        jdbc:
+          time_zone: Asia/Seoul
+  jackson:
+    time-zone: Asia/Seoul
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-this-to-a-very-long-random-secret-key-at-least-32-bytes}
+    access-minutes: 30
+  refresh:
+    keep-days: 30      # '로그인 유지' 체크 시
+    session-hours: 12  # 체크 안 했을 때
+  mail:
+    enabled: ${MAIL_ENABLED:false}   # false 면 인증코드를 서버 로그에만 출력 (개발용)
+    from: ${MAIL_FROM:no-reply@ssb.local}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}

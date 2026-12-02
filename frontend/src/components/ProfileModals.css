@@ -1,0 +1,74 @@
+.bio-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.bio-count {
+  font-size: 13px;
+  color: var(--sub);
+}
+
+.public-box {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid #dfe8d8;
+  background: #f5f9f2;
+  margin-bottom: 8px;
+}
+
+.public-box input {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  flex: 0 0 auto;
+  accent-color: #3f8a4a;
+}
+
+.public-box b {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.public-desc {
+  display: block;
+  font-size: 13px;
+  color: var(--sub);
+  line-height: 1.5;
+}
+
+.pv-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pv-name {
+  font-size: 20px;
+}
+
+.pv-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sub);
+  margin: 16px 0 8px;
+}
+
+.pv-bio {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+.pv-private {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f4f4f5;
+  color: var(--sub);
+  text-align: center;
+}

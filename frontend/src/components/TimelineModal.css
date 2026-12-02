@@ -1,0 +1,105 @@
+.tl-summary {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: #4a5561;
+  line-height: 1.5;
+}
+
+.tl-help {
+  margin: 0 0 14px;
+  font-size: 12px;
+  color: var(--sub);
+}
+
+.tl-table {
+  display: flex;
+  border: 1px solid #e3eadb;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.tl-fixed {
+  flex: 0 0 104px;
+  background: #f6faf1;
+  border-right: 2px solid #e3eadb;
+}
+
+.tl-head-cell,
+.tl-hours {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #e3eadb;
+  background: #f9fbf6;
+}
+
+.tl-head-cell {
+  justify-content: center;
+  font-weight: 800;
+}
+
+.tl-name-cell,
+.tl-row {
+  height: 54px;
+  border-bottom: 1px solid #edf2e7;
+}
+
+.tl-name-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.tl-name-cell b {
+  font-size: 13px;
+}
+
+.tl-name-cell span {
+  font-size: 11px;
+  color: var(--green-text);
+  font-weight: 600;
+}
+
+.tl-name-cell.guest b {
+  color: var(--sub);
+  font-weight: 600;
+}
+
+.tl-scroll {
+  flex: 1;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tl-hour {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 700;
+  color: #4a5561;
+  padding-left: 4px;
+}
+
+.tl-row {
+  position: relative;
+  /* 1시간마다 세로 눈금선 */
+  background-image: linear-gradient(to right, #e6eedd 1px, transparent 1px);
+}
+
+.tl-bar {
+  position: absolute;
+  top: 13px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--green);
+  border: 1px solid #8fca52;
+}
+
+.tl-bar.meetup {
+  background: #bfe0fb;
+  border-color: #86bdea;
+  top: 17px;
+  height: 22px;
+  opacity: 0.95;
+}

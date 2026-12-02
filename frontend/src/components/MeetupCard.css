@@ -1,0 +1,60 @@
+.meetup-card {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+.meetup-badges {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.meetup-title {
+  margin: 0 0 10px;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.meetup-line {
+  margin: 4px 0;
+  font-size: 14px;
+  color: #3b4652;
+}
+
+.meetup-divider {
+  height: 1px;
+  background: var(--line);
+  margin: 14px 0 10px;
+}
+
+.meetup-people {
+  margin: 0;
+  font-size: 13px;
+  color: var(--sub);
+  line-height: 1.5;
+}
+
+.meetup-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+}
+
+.meetup-count {
+  color: var(--primary);
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.meetup-count.closed {
+  color: var(--sub);
+}
+
+.meetup-wait {
+  color: #b0701c;
+}

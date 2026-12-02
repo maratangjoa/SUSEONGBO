@@ -1,0 +1,50 @@
+.game-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.game-chip {
+  min-height: 42px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: #9aa1a9;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.game-chip.small {
+  min-height: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+/* 선택된 상태: 게임별 색 */
+.game-chip.on.game-strategy {
+  background: #efe9fb;
+  border-color: #c9b8ef;
+  color: #6b4fb8;
+}
+
+.game-chip.on.game-party {
+  background: #fdf0e1;
+  border-color: #f0c99a;
+  color: #b26a1d;
+}
+
+.game-chip.on.game-mafia {
+  background: #e7f1fd;
+  border-color: #b5d3f5;
+  color: #2f62a8;
+}
+
+.game-chip.on.game-murder {
+  background: #fde8f0;
+  border-color: #f2bcd0;
+  color: #a8345f;
+}

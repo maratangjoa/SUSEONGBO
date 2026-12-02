@@ -1,0 +1,25 @@
+.guest-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guest-row {
+  display: grid;
+  grid-template-columns: 1fr 86px 70px 36px;
+  gap: 6px;
+  align-items: center;
+}
+
+.guest-row .input,
+.guest-row .select {
+  min-height: 42px;
+  padding: 8px;
+}
+
+.guest-remove {
+  height: 36px;
+  border: none;
+  background: #f3f3f3;
+  border-radius: 10px;
+}

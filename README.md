@@ -1,2 +1,160 @@
-# SUSEONGBO
-수성보 웹사이트
+# SUSEONGBO — 수성보 스케줄러 (SSB Scheduler) v1.1
+
+보드게임 모임의 공지 · 공식 일정(정모) · 개별 일정(벙) · 회원을 관리하는 모바일 웹/앱(PWA)
+
+| 영역 | 기술 |
+|---|---|
+| 프론트 | React 18 + Vite, React Router, Axios, 일반 CSS 파일 |
+| 백엔드 | Java 17, Spring Boot 3.5, Spring Security(JWT), Spring Data JPA |
+| DB | Supabase (PostgreSQL) |
+| 서버 | AWS |
+
+## 1. 폴더 구성
+
+```
+ssb-scheduler/
+├─ db/schema.sql          ← Supabase SQL Editor 에 붙여넣고 실행
+├─ backend/               ← Spring Boot (포트 8080)
+│  ├─ .env.example        ← 환경변수 예시 (복사해서 .env 로)
+│  └─ src/main/java/com/ssb/scheduler/
+│     ├─ config/  security/  common/
+│     ├─ domain/          ← 엔티티 + 리포지토리 (member, auth, notice, official, meetup)
+│     ├─ service/         ← 비즈니스 로직
+│     └─ web/             ← REST 컨트롤러 + dto
+├─ frontend/              ← React (개발 포트 5173, /api 는 8080 으로 프록시)
+│  └─ src/ api/ auth/ components/ pages/ styles/ utils/
+└─ build-all.sh           ← 배포 방안 A 용 통합 빌드
+```
+
+## 2. Supabase 준비
+
+1. supabase.com → New project (Region: Northeast Asia (Seoul) 추천), DB 비밀번호 기록
+2. 왼쪽 메뉴 **SQL Editor** → `db/schema.sql` 전체 붙여넣기 → Run
+   - v1.0 으로 이미 테이블을 만들었다면 `db/migration_v1_1.sql` 만 실행
+3. 상단 **Connect** → **Session pooler** 선택 → 아래처럼 JDBC 형식으로 바꿔 `.env` 에 입력
+   - 화면 값: `postgresql://postgres.abcd1234:[PW]@aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres`
+   - `DB_URL=jdbc:postgresql://aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres?sslmode=require`
+   - `DB_USERNAME=postgres.abcd1234` / `DB_PASSWORD=[PW]`
+4. ⚠️ Direct connection(`db.xxx.supabase.co`)은 IPv6 전용이라 Cloud Shell·EC2(IPv4)에서 안 될 수 있음 → Session pooler 사용.
+   Transaction pooler(6543)는 JPA 와 맞지 않으니 사용하지 않음.
+
+## 3. 아이패드에서 개발하기
+
+### 방안 A. Google Cloud Shell (무료, 추천)
+
+1. 아이패드 Safari(일반 모드)에서 `https://shell.cloud.google.com` 접속 → 구글 로그인
+2. 코드 올리기 (둘 중 하나)
+   - GitHub 에 올린 뒤: `git clone https://github.com/내계정/ssb-scheduler.git`
+   - 또는 터미널 우측 `⋮` 메뉴 → **Upload** 로 zip 업로드 → `unzip ssb-scheduler.zip`
+3. 버전 확인: `java -version` (17 이상), `mvn -v`, `node -v` (18 이상)
+4. 백엔드 실행 (터미널 1)
+   ```bash
+   cd ~/ssb-scheduler/backend
+   cp .env.example .env && nano .env      # DB 값, JWT_SECRET 입력 (JWT_SECRET: openssl rand -base64 48)
+   set -a; source .env; set +a
+   mvn spring-boot:run
+   ```
+5. 프론트 실행 (터미널 `+` 로 새 탭)
+   ```bash
+   cd ~/ssb-scheduler/frontend
+   npm install
+   npm run dev
+   ```
+6. 오른쪽 위 **웹 미리보기(👁) → 포트 변경 → 5173** → 새 탭에서 앱 확인
+7. 편집은 상단 **Open Editor**(VS Code 와 비슷한 웹 편집기)
+
+> 주의: 주 50시간 사용 한도, 120일 미사용 시 홈 폴더 삭제 → **GitHub 에 자주 push** 하세요.
+> 메일 설정 전(`MAIL_ENABLED=false`)에는 비밀번호 재설정 인증코드가 **백엔드 터미널 로그**에 찍힙니다.
+
+### 방안 B. GitHub Codespaces
+
+1. 코드를 GitHub 저장소에 올림 → 저장소 화면 **Code → Codespaces → Create**
+2. 터미널에서 `java -version` 으로 17 이상인지 확인 (기본 이미지에 Java·Node 포함, 없으면 `.devcontainer` 로 추가) 후 위 4~5번과 동일
+3. **PORTS** 탭에서 5173 주소 열기
+4. 장점: 아이패드에서 VS Code 사용감이 더 좋음 / 단점: 무료 사용량 초과 시 과금
+
+## 4. 첫 방장 계정 만들기
+
+1. 앱에서 회원가입 (상태: 승인 대기)
+2. Supabase SQL Editor 에서 실행
+   ```sql
+   UPDATE members SET role = 'OWNER', status = 'ACTIVE', approved_at = now() WHERE login_id = '내아이디';
+   ```
+3. 이후 가입자는 앱의 **회원 관리** 탭에서 승인
+
+## 5. AWS 배포
+
+### 방안 A. EC2 1대 (추천: 가장 단순)
+
+1. `./build-all.sh` → `backend/target/scheduler-1.0.0.jar` (React 화면 포함)
+2. EC2 생성: Amazon Linux 2023, t3.micro, 보안그룹 22(SSH, 내 IP) · 80 · 443 허용
+3. 서버 준비
+   ```bash
+   sudo dnf install -y java-17-amazon-corretto nginx
+   mkdir -p ~/app   # jar 와 .env 업로드 (scp 또는 GitHub 에서 받아 서버에서 빌드)
+   ```
+4. 서비스 등록 `/etc/systemd/system/ssb.service`
+   ```ini
+   [Unit]
+   Description=SSB Scheduler
+   After=network.target
+   [Service]
+   User=ec2-user
+   WorkingDirectory=/home/ec2-user/app
+   EnvironmentFile=/home/ec2-user/app/.env
+   ExecStart=/usr/bin/java -Xms256m -Xmx512m -jar /home/ec2-user/app/scheduler-1.0.0.jar
+   Restart=always
+   [Install]
+   WantedBy=multi-user.target
+   ```
+   `sudo systemctl daemon-reload && sudo systemctl enable --now ssb`
+5. Nginx 가 80/443 → 8080 으로 전달 (`/etc/nginx/conf.d/ssb.conf`)
+   ```nginx
+   server {
+       listen 80;
+       server_name 내도메인.com;
+       location / {
+           proxy_pass http://127.0.0.1:8080;
+           proxy_set_header Host $host;
+           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+           proxy_set_header X-Forwarded-Proto $scheme;
+       }
+   }
+   ```
+6. HTTPS: 도메인 연결 후 certbot(Let's Encrypt) 으로 인증서 발급 — **PWA 설치는 HTTPS 필수**
+
+### 방안 B. S3 + CloudFront(프론트) / Elastic Beanstalk(백엔드)
+
+1. 백엔드: `mvn package` 한 jar 를 Beanstalk(Java 17 Corretto) 에 업로드, 환경변수에 `.env` 값 입력, `CORS_ORIGINS=https://프론트도메인`
+2. 프론트: `frontend/.env.production` 에 `VITE_API_BASE=https://api.도메인/api` → `npm run build` → `dist/` 를 S3 업로드 → CloudFront 연결
+3. CloudFront 오류 페이지 403/404 → `/index.html` (200) 로 설정 (새로고침 시 화면 유지)
+
+## 6. 휴대폰에 앱처럼 설치 (PWA)
+
+- 아이폰: Safari 로 접속 → 공유 버튼 → **홈 화면에 추가**
+- 안드로이드: Chrome 메뉴 → **앱 설치** 또는 **홈 화면에 추가**
+- 앱스토어 등록이 필요해지면 Capacitor 로 감싸는 방법을 검토
+
+## 7. 주요 API
+
+| 메서드 | URL | 설명 |
+|---|---|---|
+| POST | /api/auth/signup · login · refresh · logout | 인증 |
+| POST | /api/auth/find-id · password-reset/request · password-reset/confirm | 아이디/비번 찾기 |
+| GET/PUT | /api/me, /api/me/password, /api/me/stats, /api/me/schedules | 내 정보 |
+| GET | /api/dashboard | 홈 요약 카드 |
+| GET | /api/calendar?year=&month= · /api/calendar/{date} · /api/calendar/{date}/timeline | 캘린더·참여 현황 |
+| POST/PUT/DELETE | /api/official-schedules(/{id}) | 공식 일정 (방장·운영진) |
+| PUT/DELETE | /api/official-schedules/{id}/participation | 공식 일정 참여 |
+| GET/POST/PUT/DELETE | /api/meetups(/{id}), /join, /status | 개별 일정 (참여 신청 = 승인 대기) |
+| POST / PATCH | /api/meetups/{id}/guests, /participants/{pid}/approve·reject | 게스트 추가, 참여 승인·거절 |
+| GET/PATCH | /api/members, /pending, /{id}/profile, /{id}/approve·reject·ban·role·name | 회원 관리·프로필 보기 |
+| DELETE | /api/me | 회원 탈퇴 (비밀번호 확인) |
+| GET/POST/PUT/DELETE | /api/notices(/{id}) | 공지 |
+
+## 8. 알려진 제한 / 다음 개선
+
+1. 자정을 넘기는 일정(예: 20:00~02:00)은 미지원 → 23:59 로 입력
+2. 이름 칸 표시(빨간 동그라미)는 '본인 수정 불가, 방장만 변경'으로 가정 — 확인 필요
+3. 방장 권한 넘기기는 SQL 로 처리
+4. 푸시 알림(새 벙 등록 알림 등)은 미구현

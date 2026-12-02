@@ -1,0 +1,23 @@
+.notice-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  margin-bottom: 10px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.notice-item-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notice-body {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  font-size: 15px;
+  margin: 0;
+}

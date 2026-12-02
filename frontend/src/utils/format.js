@@ -1,0 +1,78 @@
+const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+/** 'YYYY-MM-DD' 를 시간대 영향 없이 Date 로 */
+export const parseDate = (s) => {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
+
+export const toIsoDate = (date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+export const todayIso = () => toIsoDate(new Date());
+
+/** 2026년 11월 21일 (토) */
+export const formatDate = (s) => {
+  if (!s) return '-';
+  const d = parseDate(s);
+  return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${DAYS[d.getDay()]})`;
+};
+
+/** 11월 21일 (토) */
+export const formatShortDate = (s) => {
+  const d = parseDate(s);
+  return `${d.getMonth() + 1}월 ${d.getDate()}일 (${DAYS[d.getDay()]})`;
+};
+
+/** '14:00:00' -> '14:00', 23:59 는 24:00 으로 표시 */
+export const formatTime = (t) => {
+  if (!t) return '';
+  const hm = t.slice(0, 5);
+  return hm === '23:59' ? '24:00' : hm;
+};
+
+export const timeRange = (a, b) => `${formatTime(a)} ~ ${formatTime(b)}`;
+
+/** 분 단위로 */
+export const toMinutes = (t) => {
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+};
+
+/** 다혜/91/여 */
+export const personLabel = (p) => {
+  if (!p) return '';
+  const parts = [p.name];
+  if (p.birthYear) parts.push(String(p.birthYear).slice(2));
+  if (p.gender) parts.push(p.gender === 'M' ? '남' : '여');
+  return parts.join('/');
+};
+
+/** 연 나이 (올해 - 출생연도) */
+export const ageOf = (birthYear) => (birthYear ? new Date().getFullYear() - birthYear : '-');
+
+export const ROLE_LABEL = { OWNER: '방장', MANAGER: '운영진', MEMBER: '회원' };
+
+export const CATEGORY_OPTIONS = [
+  { value: 'STRATEGY', label: '전략' },
+  { value: 'PARTY', label: '파티' },
+  { value: 'MAFIA', label: '마피아' },
+  { value: 'MURDER', label: '머더미스터리' },
+  { value: 'COMPETITION', label: '대회' },
+  { value: 'ETC', label: '기타' },
+];
+
+/** 선호 게임 4종 (서버에는 코드로 저장) */
+export const GAME_OPTIONS = [
+  { code: 'STRATEGY', label: '전략' },
+  { code: 'PARTY', label: '파티' },
+  { code: 'MAFIA', label: '마피아' },
+  { code: 'MURDER', label: '머더미스터리' },
+];
+
+export const gameLabel = (code) => GAME_OPTIONS.find((g) => g.code === code)?.label || code;
+
+/** 1998 -> '98' (입력칸 표시용) */
+export const twoDigitYear = (birthYear) => (birthYear ? String(birthYear).slice(-2) : '');
+
+export const meetupTitle = (m) => `${m.categoryLabel} - ${m.title}${m.gmName ? ` (${m.gmName}GM)` : ''}`;

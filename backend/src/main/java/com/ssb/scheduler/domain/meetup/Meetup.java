@@ -1,0 +1,169 @@
+package com.ssb.scheduler.domain.meetup;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import com.ssb.scheduler.domain.member.Member;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+/** 개별 일정(벙) */
+@Entity
+@Table(name = "meetups")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class Meetup {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 15)
+    private MeetupCategory category;
+
+    @Column(nullable = false, length = 100)
+    private String title;
+
+    @Column(name = "gm_name", length = 20)
+    private String gmName;
+
+    @Column(name = "meetup_date", nullable = false)
+    private LocalDate meetupDate;
+
+    @Column(name = "start_time", nullable = false)
+    private LocalTime startTime;
+
+    @Column(name = "end_time", nullable = false)
+    private LocalTime endTime;
+
+    @Column(length = 100)
+    private String location;
+
+    @Column(nullable = false)
+    private short capacity;
+
+    @Column(columnDefinition = "TEXT")
+    private String description;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "host_id")
+    private Member host;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    private MeetupStatus status = MeetupStatus.OPEN;
+
+    @OneToMany(mappedBy = "meetup", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("createdAt ASC")
+    private List<MeetupParticipant> participants = new ArrayList<>();
+
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private OffsetDateTime createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at", nullable = false)
+    private OffsetDateTime updatedAt;
+
+    public Meetup(MeetupCategory category, String title, String gmName, LocalDate meetupDate,
+                  LocalTime startTime, LocalTime endTime, String location, short capacity,
+                  String description, Member host) {
+        this.host = host;
+        update(category, title, gmName, meetupDate, startTime, endTime, location, capacity, description);
+    }
+
+    public void update(MeetupCategory category, String title, String gmName, LocalDate meetupDate,
+                       LocalTime startTime, LocalTime endTime, String location, short capacity,
+                       String description) {
+        this.category = category;
+        this.title = title;
+        this.gmName = gmName;
+        this.meetupDate = meetupDate;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.location = location;
+        this.capacity = capacity;
+        this.description = description;
+    }
+
+    public void changeStatus(MeetupStatus status) {
+        this.status = status;
+    }
+
+    /** 확정 인원 (정원 계산 기준) */
+    public int participantCount() {
+        return (int) participants.stream().filter(MeetupParticipant::isConfirmed).count();
+    }
+
+    public int pendingCount() {
+        return participants.size() - participantCount();
+    }
+
+    public int remaining() {
+        return Math.max(0, capacity - participantCount());
+    }
+
+    /** 실제로 참여 신청을 받을 수 있는지 (모집 중 + 자리 있음 + 날짜 안 지남) */
+    public boolean isRecruiting(LocalDate today) {
+        return status == MeetupStatus.OPEN && remaining() > 0 && !meetupDate.isBefore(today);
+    }
+
+    public boolean isHost(Long memberId) {
+        return host.getId().equals(memberId);
+    }
+
+    /** 신청 대기 포함, 이 회원 본인 행이 있는지 */
+    public boolean hasMember(Long memberId) {
+        return findSelf(memberId).isPresent();
+    }
+
+    public boolean isConfirmedMember(Long memberId) {
+        return findSelf(memberId).map(MeetupParticipant::isConfirmed).orElse(false);
+    }
+
+    public java.util.Optional<MeetupParticipant> findSelf(Long memberId) {
+        return participants.stream()
+                .filter(p -> !p.isGuest() && p.getMember().getId().equals(memberId))
+                .findFirst();
+    }
+
+    public java.util.Optional<MeetupParticipant> findParticipant(Long participantId) {
+        return participants.stream().filter(p -> p.getId().equals(participantId)).findFirst();
+    }
+
+    public void removeParticipant(MeetupParticipant participant) {
+        participants.remove(participant);
+    }
+
+    public void addParticipant(MeetupParticipant participant) {
+        participants.add(participant);
+    }
+
+    /** 회원 본인 + 그 회원이 데려온 게스트 모두 제거 */
+    public void removeMemberAndGuests(Long memberId) {
+        participants.removeIf(p -> p.getMember().getId().equals(memberId));
+    }
+}

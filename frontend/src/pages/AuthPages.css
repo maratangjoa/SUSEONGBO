@@ -1,0 +1,63 @@
+.auth-page {
+  min-height: 100vh;
+  padding: calc(40px + env(safe-area-inset-top, 0px)) 20px 40px;
+}
+
+.auth-logo {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.auth-logo .pill {
+  display: inline-block;
+  background: var(--purple);
+  color: #fff;
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  padding: 8px 22px;
+  border-radius: 999px;
+}
+
+.auth-logo p {
+  margin: 10px 0 0;
+  color: var(--sub);
+}
+
+.auth-title {
+  font-size: 22px;
+  font-weight: 900;
+  margin: 0 0 18px;
+}
+
+.auth-options {
+  display: flex;
+  justify-content: space-between;
+  margin: 4px 0 16px;
+}
+
+.auth-links {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 18px;
+  font-size: 14px;
+  color: var(--sub);
+}
+
+.auth-links a {
+  font-weight: 700;
+}
+
+.result-box {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--green-soft);
+  text-align: center;
+  margin: 12px 0;
+}
+
+.result-box b {
+  font-size: 20px;
+  letter-spacing: 1px;
+}

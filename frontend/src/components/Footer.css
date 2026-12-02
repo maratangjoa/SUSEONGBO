@@ -1,0 +1,31 @@
+.footer {
+  padding: 28px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  text-align: center;
+  color: #8b929a;
+  font-size: 13px;
+}
+
+.footer p {
+  margin: 6px 0;
+}
+
+.footer-line {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.footer-link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: #4a5561;
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+.footer-made {
+  margin-top: 14px !important;
+}
