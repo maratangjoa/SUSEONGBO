@@ -2,7 +2,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import useInstall from '../hooks/useInstall';
 import useUnread from '../hooks/useUnread';
-import Frog from './Frog';
+import Logo from './Logo';
 import Icon from './Icon';
 import './AppShell.css';
 
@@ -30,7 +30,7 @@ export default function AppShell({ children, nav = true, title }) {
       <header className="topbar">
         {nav ? (
           <Link to="/" className="brand">
-            <Frog size={34} />
+            <Logo size={34} />
             <span className="brand-text">
               <b>수성보</b>
               <small>수원 성인 보드게임</small>
@@ -58,6 +58,7 @@ export default function AppShell({ children, nav = true, title }) {
 
       {nav && (
         <nav className="tabbar">
+          <div className="tabbar-inner">
           {TABS.map((t) => (
             <NavLink key={t.to} to={t.to} end={t.end} className="tab">
               <span className="tab-icon">
@@ -69,6 +70,7 @@ export default function AppShell({ children, nav = true, title }) {
               <span className="tab-label">{t.label}</span>
             </NavLink>
           ))}
+          </div>
         </nav>
       )}
     </>

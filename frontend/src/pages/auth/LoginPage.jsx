@@ -52,7 +52,7 @@ export default function LoginPage() {
         </div>
         {error && <p className="error">{error}</p>}
         <button className="btn btn-frog btn-block" disabled={busy || !loginId || !password}>
-          {busy ? '들어가는 중…' : '개굴! 입장하기'}
+          {busy ? '들어가는 중…' : '로그인'}
         </button>
         {install.canPrompt && (
           <button type="button" className="btn btn-block btn-ghost" style={{ marginTop: 8 }} onClick={install.prompt}>

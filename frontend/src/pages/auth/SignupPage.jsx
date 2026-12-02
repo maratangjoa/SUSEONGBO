@@ -42,7 +42,7 @@ export default function SignupPage() {
 
   if (done) {
     return (
-      <AuthLayout title="신청 완료!" sub="연못에 오신 걸 환영해요">
+      <AuthLayout title="신청 완료!" sub="수성보에 오신 걸 환영해요">
         <p style={{ marginBottom: 16 }}>{done}</p>
         <Link to="/login" className="btn btn-frog btn-block">로그인 화면으로</Link>
       </AuthLayout>

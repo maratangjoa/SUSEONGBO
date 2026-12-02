@@ -1,5 +1,5 @@
 /* =========================================================
-   수성보 디자인 토큰 — "연못" 테마 (개구리 · 연잎 · 연꽃)
+   수성보 디자인 토큰 — 초록(메인) · 노랑 · 분홍 · 파랑 포인트
    ========================================================= */
 :root {
   --bg: #f3f7ee;
@@ -83,7 +83,7 @@ p {
 .container {
   max-width: 600px;
   margin: 0 auto;
-  padding: 16px 16px calc(var(--nav-h) + 28px + var(--safe-b));
+  padding: 16px 16px calc(var(--nav-h) + 24px + var(--safe-b));
 }
 
 .container.no-nav {

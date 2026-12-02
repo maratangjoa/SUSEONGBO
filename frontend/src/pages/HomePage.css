@@ -8,6 +8,18 @@
   background: linear-gradient(135deg, #dff3df, #c9ebce 60%, #b8e2be);
 }
 
+.hello-icon {
+  flex: 0 0 auto;
+  width: 76px;
+  height: 76px;
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--frog-dark);
+}
+
 .hello h1 {
   font-size: 22px;
   font-weight: 900;

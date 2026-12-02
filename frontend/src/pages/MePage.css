@@ -27,13 +27,6 @@
   color: #b7c6bc;
 }
 
-.me-frog {
-  position: absolute;
-  right: -6px;
-  bottom: -10px;
-  opacity: 0.9;
-}
-
 .me-bio {
   margin: 10px 8px 0;
   color: var(--sub);

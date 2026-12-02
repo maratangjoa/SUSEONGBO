@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
-import Frog from '../components/Frog';
 import Icon from '../components/Icon';
 import useInstall from '../hooks/useInstall';
 import usePush from '../hooks/usePush';
@@ -79,14 +78,14 @@ export default function NotificationsPage() {
           <ol className="ios-guide">
             <li>Safari 아래쪽 <b>공유 버튼(□↑)</b>을 눌러요</li>
             <li><b>홈 화면에 추가</b>를 눌러요</li>
-            <li>홈 화면의 수성보 개구리 아이콘으로 열고 여기서 알림을 켜요</li>
+            <li>홈 화면의 수성보 아이콘으로 열고 여기서 알림을 켜요</li>
           </ol>
         )}
       </section>
 
       {error && <p className="error">{error}</p>}
       {!list && !error && <div className="loading">불러오는 중…</div>}
-      {list?.length === 0 && <div className="empty"><Frog size={72} mood="sleepy" dice={false} />아직 알림이 없어요. 조용한 연못이네요.</div>}
+      {list?.length === 0 && <div className="empty"><Icon name="bell" size={40} />아직 알림이 없어요.</div>}
       <ul className="noti-list">
         {list?.map((n) => {
           const [icon, tone] = TYPE_ICON[n.type] || ['bell', 'frog'];

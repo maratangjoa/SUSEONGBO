@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './auth/AuthContext';
 import AppShell from './components/AppShell';
-import Frog from './components/Frog';
+import Logo from './components/Logo';
 import LoginPage from './pages/auth/LoginPage';
 import SignupPage from './pages/auth/SignupPage';
 import FindIdPage from './pages/auth/FindIdPage';
@@ -27,7 +27,7 @@ import AdminBroadcast from './pages/admin/AdminBroadcast';
 
 const Splash = () => (
   <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-    <Frog size={90} mood="sleepy" />
+    <Logo size={64} />
   </div>
 );
 

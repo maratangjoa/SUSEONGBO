@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/client';
 import { useAuth } from '../auth/AuthContext';
-import Frog from '../components/Frog';
 import Icon from '../components/Icon';
 import MeetupCard from '../components/MeetupCard';
 import useInstall from '../hooks/useInstall';
@@ -29,13 +28,13 @@ export default function HomePage() {
       <section className="hello">
         <div>
           <p className="hello-day">{formatShortDate(todayIso())}</p>
-          <h1>개굴, {member.name}님!</h1>
+          <h1>안녕하세요, {member.name}님!</h1>
           <div className="hello-stats">
             <span><b>{stats?.thisMonthCount ?? '-'}</b>회 이번 달</span>
             <span>마지막 {stats?.lastParticipationDate ? formatShortDate(stats.lastParticipationDate) : '기록 없음'}</span>
           </div>
         </div>
-        <Frog size={92} />
+        <span className="hello-icon"><Icon name="dice" size={44} stroke={1.8} /></span>
       </section>
 
       {!install.installed && (
@@ -54,7 +53,7 @@ export default function HomePage() {
 
       <div className="section-head"><h2>다가오는 내 일정</h2><Link to="/me/schedules">전체</Link></div>
       {mine.length === 0 ? (
-        <div className="panel empty"><Frog size={56} mood="sleepy" dice={false} />예정된 일정이 없어요. 벙에 참여해 볼까요?</div>
+        <div className="panel empty"><Icon name="calendar" size={36} />예정된 일정이 없어요. 벙에 참여해 볼까요?</div>
       ) : (
         <div className="upcoming">
           {mine.map((i) => {

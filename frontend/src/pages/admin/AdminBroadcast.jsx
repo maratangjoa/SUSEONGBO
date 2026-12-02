@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import api, { errorMessage } from '../../api/client';
-import Frog from '../../components/Frog';
+import Logo from '../../components/Logo';
 import AdminTabs from './AdminTabs';
 
 /** 전체 회원에게 알림 보내기 (알림함 + 휴대폰 푸시) */
@@ -43,7 +43,7 @@ export default function AdminBroadcast() {
         </div>
         <p className="tiny" style={{ marginBottom: 8 }}>미리보기</p>
         <div className="preview">
-          <Frog size={36} dice={false} />
+          <Logo size={36} />
           <div><b>📣 {f.title || '제목'}</b><br /><small>{f.body || '내용'}</small></div>
         </div>
         {msg && <p className="success">{msg}</p>}

@@ -109,7 +109,7 @@ export default function CalendarPage() {
                 {o.location && <> · <Icon name="pin" size={14} /> {o.location}</>}</p>
               {o.memo && <p className="official-memo">{o.memo}</p>}
               {o.myParticipation && (
-                <p className="official-mine">🐸 나는 {timeRange(o.myParticipation.startTime, o.myParticipation.endTime)} 참여
+                <p className="official-mine">내 참여 {timeRange(o.myParticipation.startTime, o.myParticipation.endTime)} 참여
                   {o.myParticipation.guests.length > 0 && ` + 게스트 ${o.myParticipation.guests.length}명`}</p>
               )}
               <div className="row" style={{ marginTop: 12 }}>

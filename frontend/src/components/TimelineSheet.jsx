@@ -50,7 +50,7 @@ export default function TimelineSheet({ date, onClose }) {
         ))}
       </div>
 
-      {rows.length === 0 ? <div className="empty">아직 아무도 없어요 🐸</div> : (
+      {rows.length === 0 ? <div className="empty">아직 아무도 없어요</div> : (
         <>
           <p className="tl-cap">시간대별 인원</p>
           <div className="tl-heat">

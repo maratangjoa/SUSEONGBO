@@ -1,12 +1,11 @@
-import Frog from '../../components/Frog';
+import Logo from '../../components/Logo';
 import './Auth.css';
 
 export default function AuthLayout({ title, sub, children, big = false }) {
   return (
     <div className="auth">
       <div className="auth-hero">
-        <div className="auth-pad" />
-        <Frog size={big ? 120 : 80} mood={big ? 'happy' : 'wink'} />
+        <Logo size={big ? 84 : 60} />
         <h1>{title}</h1>
         {sub && <p>{sub}</p>}
       </div>

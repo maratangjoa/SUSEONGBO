@@ -95,7 +95,7 @@ public class MeetupService {
         meetupRepository.save(meetup);
         // 알림 ①: 새 벙 등록 → 전체 회원
         notificationService.notifyAllActive(hostId, NotificationType.MEETUP_CREATED,
-                "🐸 새 벙이 열렸어요", label(meetup) + " · " + whenText(meetup), link(meetup));
+                "🎲 새 벙이 열렸어요", label(meetup) + " · " + whenText(meetup), link(meetup));
         return toResponse(meetup, hostId, Times.today());
     }
 

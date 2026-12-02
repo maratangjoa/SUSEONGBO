@@ -31,7 +31,7 @@
 .fab {
   position: fixed;
   right: max(20px, calc(50% - 280px));
-  bottom: calc(var(--nav-h) + 26px + var(--safe-b));
+  bottom: calc(var(--nav-h) + 16px + var(--safe-b));
   z-index: 55;
   width: 58px;
   height: 58px;

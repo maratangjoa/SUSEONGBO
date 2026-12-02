@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
-import Frog from '../components/Frog';
 import Icon from '../components/Icon';
 import MeetupCard from '../components/MeetupCard';
 import { CATEGORY_OPTIONS } from '../utils/format';
@@ -44,7 +43,7 @@ export default function MeetupsPage() {
       {error && <p className="error">{error}</p>}
       {!list && !error && <div className="loading">불러오는 중…</div>}
       {list && shown.length === 0 && (
-        <div className="panel empty"><Frog size={64} mood="sleepy" dice={false} />
+        <div className="panel empty"><Icon name="dice" size={40} />
           {tab === 'open' ? '지금 모집 중인 벙이 없어요.' : '마감된 벙이 없어요.'}</div>
       )}
       <div className="stack">{shown.map((m) => <MeetupCard key={m.id} meetup={m} />)}</div>

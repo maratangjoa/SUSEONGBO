@@ -4,7 +4,6 @@ import api, { errorMessage } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { clearSavedLoginId, clearTokens } from '../auth/tokenStore';
 import Avatar from '../components/Avatar';
-import Frog from '../components/Frog';
 import GameChips from '../components/GameChips';
 import Icon from '../components/Icon';
 import Sheet from '../components/Sheet';
@@ -41,7 +40,6 @@ export default function MePage() {
           <span>{ageOf(member.birthYear)}세 · {ROLE_LABEL[member.role]} · @{member.loginId}</span>
           {member.preferredGames.length > 0 && <GameChips codes={member.preferredGames} small />}
         </div>
-        <div className="me-frog"><Frog size={54} mood="wink" dice={false} /></div>
       </section>
       {member.bio && <p className="me-bio">“{member.bio}”</p>}
 

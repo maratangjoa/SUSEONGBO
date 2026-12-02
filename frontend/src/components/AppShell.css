@@ -68,20 +68,26 @@
   font-weight: 800;
 }
 
+/* 하단 탭: 화면 맨 아래에 붙어 있는 고정 바 (스크롤해도 그대로) */
 .tabbar {
   position: fixed;
-  left: 50%;
-  bottom: calc(10px + var(--safe-b));
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 60;
-  width: calc(100% - 24px);
-  max-width: 560px;
+  display: flex;
+  justify-content: center;
+  padding-bottom: var(--safe-b);
+  background: #fff;
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -2px 12px rgba(28, 43, 36, 0.06);
+}
+
+.tabbar-inner {
+  width: 100%;
+  max-width: 600px;
   height: var(--nav-h);
   display: flex;
-  padding: 0 6px;
-  border-radius: 24px;
-  background: var(--ink);
-  box-shadow: 0 10px 30px rgba(28, 43, 36, 0.25);
 }
 
 .tab {
@@ -91,7 +97,7 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  color: #9fb0a6;
+  color: var(--muted);
   font-size: 11px;
   font-weight: 700;
 }
@@ -107,11 +113,11 @@
 }
 
 .tab.active {
-  color: #fff;
+  color: var(--frog-dark);
 }
 
 .tab.active .tab-icon {
-  background: var(--frog);
+  background: var(--frog-soft);
 }
 
 .tab-badge {
@@ -129,5 +135,5 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--ink);
+  border: 2px solid #fff;
 }

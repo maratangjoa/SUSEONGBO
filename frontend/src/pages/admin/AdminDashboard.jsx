@@ -70,7 +70,7 @@ export default function AdminDashboard() {
 
           <div className="section-head"><h2>장기 미참여 (30일+) {s.inactiveMembers.length}</h2><Link to="/admin/members">회원 관리</Link></div>
           <section className="panel" style={{ padding: '4px 14px' }}>
-            {s.inactiveMembers.length === 0 && <div className="empty">모두 열심히 참여 중이에요 🐸</div>}
+            {s.inactiveMembers.length === 0 && <div className="empty">모두 꾸준히 참여 중이에요</div>}
             {s.inactiveMembers.map((m) => (
               <div key={m.id} className="list-row">
                 <Avatar name={m.name} size="sm" />
