@@ -1,0 +1,39 @@
+package com.ssb.scheduler.web.dto;
+
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.List;
+
+import com.ssb.scheduler.domain.member.MemberStatus;
+import com.ssb.scheduler.domain.member.Role;
+
+public final class AdminDtos {
+
+    private AdminDtos() {
+    }
+
+    /** 관리자 대시보드 요약 */
+    public record Summary(long activeMembers, long pendingMembers, long managers, long thisMonthParticipations,
+                          long upcomingOfficials, long openMeetups, List<InactiveMember> inactiveMembers,
+                          List<TopMember> topMembers) {
+    }
+
+    /** 오래 참여하지 않은 회원 (30일 이상 또는 기록 없음) */
+    public record InactiveMember(Long id, String name, int birthYear, String gender, LocalDate lastParticipationDate,
+                                 long daysSince, OffsetDateTime joinedAt) {
+    }
+
+    /** 이번 달 참여 상위 회원 */
+    public record TopMember(Long id, String name, int birthYear, String gender, long count) {
+    }
+
+    /** 관리자용 회원 목록 한 줄 (이메일·최근 로그인 포함) */
+    public record AdminMemberItem(Long id, String loginId, String name, int birthYear, String gender, String email,
+                                  Role role, MemberStatus status, LocalDate lastParticipationDate,
+                                  long thisMonthCount, OffsetDateTime lastLoginAt, OffsetDateTime joinedAt) {
+    }
+
+    public record OfficialItem(Long id, LocalDate date, String title, String startTime, String endTime,
+                               String location, String memo, long participantCount, long guestCount) {
+    }
+}

@@ -44,5 +44,10 @@ app:
   mail:
     enabled: ${MAIL_ENABLED:false}   # false 면 인증코드를 서버 로그에만 출력 (개발용)
     from: ${MAIL_FROM:no-reply@ssb.local}
+  push:
+    # 푸시 알림 키. 만드는 법: npx web-push generate-vapid-keys  (비워두면 푸시만 꺼지고 알림함은 동작)
+    public-key: ${VAPID_PUBLIC_KEY:}
+    private-key: ${VAPID_PRIVATE_KEY:}
+    subject: ${VAPID_SUBJECT:mailto:admin@suseongbo.local}
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173}

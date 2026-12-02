@@ -1,6 +1,6 @@
 -- =========================================================
--- 수성보 스케줄러 (SSB Scheduler) - Supabase(PostgreSQL) 스키마 v1.1
--- (v1.0 으로 이미 만든 DB 는 migration_v1_1.sql 만 실행)
+-- 수성보 스케줄러 (SSB Scheduler) - Supabase(PostgreSQL) 스키마 v1.2
+-- (이미 만든 DB: v1.0 → migration_v1_1.sql, v1.1 → migration_v1_2.sql 만 실행)
 -- Supabase 대시보드 > SQL Editor 에 붙여넣고 Run
 -- =========================================================
 
@@ -127,6 +127,34 @@ ALTER TABLE official_schedules      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE official_participations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE meetups                 ENABLE ROW LEVEL SECURITY;
 ALTER TABLE meetup_participants     ENABLE ROW LEVEL SECURITY;
+
+-- v1.2 알림
+CREATE TABLE IF NOT EXISTS notifications (
+    id          BIGSERIAL PRIMARY KEY,
+    member_id   BIGINT       NOT NULL REFERENCES members (id) ON DELETE CASCADE,
+    type        VARCHAR(30)  NOT NULL,
+    title       VARCHAR(100) NOT NULL,
+    body        VARCHAR(300),
+    link        VARCHAR(200),
+    read_at     TIMESTAMPTZ,
+    created_at  TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_member ON notifications (member_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_notifications_unread ON notifications (member_id) WHERE read_at IS NULL;
+
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+    id          BIGSERIAL PRIMARY KEY,
+    member_id   BIGINT       NOT NULL REFERENCES members (id) ON DELETE CASCADE,
+    endpoint    VARCHAR(500) NOT NULL UNIQUE,
+    p256dh      VARCHAR(200) NOT NULL,
+    auth        VARCHAR(100) NOT NULL,
+    user_agent  VARCHAR(200),
+    created_at  TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_push_subscriptions_member ON push_subscriptions (member_id);
+
+ALTER TABLE notifications      ENABLE ROW LEVEL SECURITY;
+ALTER TABLE push_subscriptions ENABLE ROW LEVEL SECURITY;
 
 -- ---------------------------------------------------------
 -- 최초 방장 지정: 앱에서 회원가입한 뒤 아래 실행 (아이디 바꿔서)

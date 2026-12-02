@@ -17,6 +17,7 @@ import com.ssb.scheduler.domain.meetup.MeetupStatus;
 import com.ssb.scheduler.domain.meetup.ParticipantStatus;
 import com.ssb.scheduler.domain.member.Member;
 import com.ssb.scheduler.domain.member.MemberRepository;
+import com.ssb.scheduler.domain.notification.NotificationType;
 import com.ssb.scheduler.security.AuthMember;
 import com.ssb.scheduler.web.dto.ScheduleDtos.GuestDto;
 import com.ssb.scheduler.web.dto.ScheduleDtos.MeetupRequest;
@@ -42,6 +43,7 @@ public class MeetupService {
 
     private final MeetupRepository meetupRepository;
     private final MemberRepository memberRepository;
+    private final NotificationService notificationService;
 
     /** tab: open(모집 중) / closed(마감), sort: date(가까운 순) / recent(최신 등록순) */
     @Transactional(readOnly = true)
@@ -91,6 +93,9 @@ public class MeetupService {
         // 주최자는 자동으로 확정 참여자에 포함
         meetup.addParticipant(MeetupParticipant.self(meetup, host, ParticipantStatus.CONFIRMED));
         meetupRepository.save(meetup);
+        // 알림 ①: 새 벙 등록 → 전체 회원
+        notificationService.notifyAllActive(hostId, NotificationType.MEETUP_CREATED,
+                "🐸 새 벙이 열렸어요", label(meetup) + " · " + whenText(meetup), link(meetup));
         return toResponse(meetup, hostId, Times.today());
     }
 
@@ -103,12 +108,18 @@ public class MeetupService {
         }
         meetup.update(req.category(), req.title().trim(), blankToNull(req.gmName()), req.date(), req.startTime(),
                 req.endTime(), blankToNull(req.location()), req.capacity().shortValue(), req.description());
+        // 알림 ①: 벙 수정 → 참여 확정된 사람만
+        notificationService.notify(confirmedMemberIds(meetup), me.id(), NotificationType.MEETUP_UPDATED,
+                "✏️ 참여 중인 벙이 수정됐어요", label(meetup) + " · " + whenText(meetup), link(meetup));
         return toResponse(meetup, me.id(), Times.today());
     }
 
     public void delete(Long id, AuthMember me) {
         Meetup meetup = find(id);
         checkHostOrManager(meetup, me);
+        // (보충) 삭제 시 확정 참여자에게 취소 알림
+        notificationService.notify(confirmedMemberIds(meetup), me.id(), NotificationType.MEETUP_CANCELED,
+                "🚫 참여 중인 벙이 취소됐어요", label(meetup) + " · " + whenText(meetup), "/meetups");
         meetupRepository.delete(meetup);
     }
 
@@ -129,9 +140,12 @@ public class MeetupService {
         if (meetup.hasMember(memberId)) {
             throw ApiException.conflict("이미 신청했거나 참여 중인 일정입니다.");
         }
-        meetup.addParticipant(MeetupParticipant.self(meetup, memberRepository.getReferenceById(memberId),
-                ParticipantStatus.PENDING));
+        Member applicant = memberRepository.getReferenceById(memberId);
+        meetup.addParticipant(MeetupParticipant.self(meetup, applicant, ParticipantStatus.PENDING));
         meetupRepository.flush();
+        // (보충) 새 참여 신청 → 주최자
+        notificationService.notifyOne(meetup.getHost().getId(), NotificationType.MEETUP_APPLIED,
+                "🙋 새 참여 신청이 있어요", applicant.displayName() + "님 · " + label(meetup), link(meetup));
         return toResponse(meetup, memberId, today);
     }
 
@@ -190,6 +204,7 @@ public class MeetupService {
             throw ApiException.badRequest("정원이 모두 찼습니다. 모집 인원을 늘리거나 다른 신청을 거절해 주세요.");
         }
         p.confirm();
+        notifyDecision(meetup, p, true, me);
         return toResponse(meetup, me.id(), Times.today());
     }
 
@@ -201,6 +216,7 @@ public class MeetupService {
         if (p.isConfirmed()) {
             throw ApiException.badRequest("확정된 참여자는 거절할 수 없습니다.");
         }
+        notifyDecision(meetup, p, false, me);
         if (p.isGuest()) {
             meetup.removeParticipant(p);
         } else {
@@ -208,6 +224,45 @@ public class MeetupService {
         }
         meetupRepository.flush();
         return toResponse(meetup, me.id(), Times.today());
+    }
+
+    /**
+     * 알림 ③: 참여 승인/거절 → 신청자(게스트면 초대한 회원)와 주최자 각각.
+     * 주최자 본인이 처리했다면 주최자에게는 보내지 않음(본인 행동이므로).
+     */
+    private void notifyDecision(Meetup meetup, MeetupParticipant p, boolean approved, AuthMember decider) {
+        Member applicant = p.getMember();
+        String who = p.isGuest() ? p.getGuestName() + "(게스트)" : applicant.displayName();
+        NotificationType type = approved ? NotificationType.MEETUP_APPROVED : NotificationType.MEETUP_REJECTED;
+        notificationService.notifyOne(applicant.getId(), type,
+                approved ? "✅ 벙 참여가 확정됐어요" : "😢 벙 참여 신청이 거절됐어요",
+                (p.isGuest() ? who + " · " : "") + label(meetup) + " · " + whenText(meetup), link(meetup));
+        Long hostId = meetup.getHost().getId();
+        if (!hostId.equals(decider.id()) && !hostId.equals(applicant.getId())) {
+            notificationService.notifyOne(hostId, type,
+                    approved ? "✅ 내 벙 참여를 승인했어요" : "❎ 내 벙 참여 신청을 거절했어요",
+                    who + " · " + decider.name() + "님이 처리", link(meetup));
+        }
+    }
+
+    private static List<Long> confirmedMemberIds(Meetup m) {
+        return m.getParticipants().stream()
+                .filter(p -> p.isConfirmed() && !p.isGuest())
+                .map(p -> p.getMember().getId())
+                .toList();
+    }
+
+    private static String label(Meetup m) {
+        return "[" + m.getCategory().getLabel() + "] " + m.getTitle();
+    }
+
+    private static String whenText(Meetup m) {
+        return m.getMeetupDate().getMonthValue() + "/" + m.getMeetupDate().getDayOfMonth() + " "
+                + m.getStartTime().toString().substring(0, 5);
+    }
+
+    private static String link(Meetup m) {
+        return "/meetups/" + m.getId();
     }
 
     MeetupResponse toResponse(Meetup m, Long viewerId, LocalDate today) {

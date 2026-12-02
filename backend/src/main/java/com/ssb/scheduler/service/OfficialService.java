@@ -12,6 +12,7 @@ import com.ssb.scheduler.common.ApiException;
 import com.ssb.scheduler.common.BirthYears;
 import com.ssb.scheduler.domain.member.Member;
 import com.ssb.scheduler.domain.member.MemberRepository;
+import com.ssb.scheduler.domain.notification.NotificationType;
 import com.ssb.scheduler.domain.official.OfficialParticipation;
 import com.ssb.scheduler.domain.official.OfficialParticipationRepository;
 import com.ssb.scheduler.domain.official.OfficialSchedule;
@@ -32,6 +33,7 @@ public class OfficialService {
     private final OfficialScheduleRepository scheduleRepository;
     private final OfficialParticipationRepository participationRepository;
     private final MemberRepository memberRepository;
+    private final NotificationService notificationService;
 
     public OfficialScheduleResponse create(Long creatorId, OfficialScheduleRequest req) {
         validateTimes(req.startTime(), req.endTime());
@@ -41,6 +43,9 @@ public class OfficialService {
         OfficialSchedule s = new OfficialSchedule(req.date(), titleOrDefault(req.title()), req.startTime(),
                 req.endTime(), req.location(), req.memo(), memberRepository.getReferenceById(creatorId));
         scheduleRepository.save(s);
+        // 알림 ②: 공식 일정 등록 → 전체 회원
+        notificationService.notifyAllActive(creatorId, NotificationType.OFFICIAL_CREATED,
+                "📅 공식 일정이 열렸어요", describe(s), "/calendar?date=" + s.getScheduleDate());
         return toResponse(s, creatorId);
     }
 
@@ -51,6 +56,11 @@ public class OfficialService {
             throw ApiException.badRequest("날짜는 바꿀 수 없습니다. 삭제 후 다시 등록해 주세요.");
         }
         s.update(titleOrDefault(req.title()), req.startTime(), req.endTime(), req.location(), req.memo());
+        // 알림 ②: 공식 일정 수정 → 그 날짜 공식 일정에 참여한 사람만
+        List<Long> joined = participationRepository.findAllWithMember(s.getId()).stream()
+                .filter(p -> !p.isGuest()).map(p -> p.getMember().getId()).toList();
+        notificationService.notify(joined, viewerId, NotificationType.OFFICIAL_UPDATED,
+                "✏️ 참여한 공식 일정이 변경됐어요", describe(s), "/calendar?date=" + s.getScheduleDate());
         return toResponse(s, viewerId);
     }
 
@@ -100,6 +110,13 @@ public class OfficialService {
                 .orElse(null);
         return new OfficialScheduleResponse(s.getId(), s.getScheduleDate(), s.getTitle(), s.getStartTime(),
                 s.getEndTime(), s.getLocation(), s.getMemo(), all.size(), my);
+    }
+
+    private static String describe(OfficialSchedule s) {
+        return s.getTitle() + " · " + s.getScheduleDate().getMonthValue() + "/" + s.getScheduleDate().getDayOfMonth()
+                + " " + s.getStartTime().toString().substring(0, 5) + "~"
+                + (s.getEndTime().toString().startsWith("23:59") ? "24:00" : s.getEndTime().toString().substring(0, 5))
+                + (s.getLocation() == null ? "" : " · " + s.getLocation());
     }
 
     private OfficialSchedule find(Long id) {

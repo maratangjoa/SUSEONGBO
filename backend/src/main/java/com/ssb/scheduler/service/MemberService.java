@@ -22,6 +22,7 @@ import com.ssb.scheduler.domain.member.Member;
 import com.ssb.scheduler.domain.member.MemberRepository;
 import com.ssb.scheduler.domain.member.MemberStatus;
 import com.ssb.scheduler.domain.member.Role;
+import com.ssb.scheduler.domain.notification.PushSubscriptionRepository;
 import com.ssb.scheduler.domain.official.OfficialParticipationRepository;
 import com.ssb.scheduler.security.AuthMember;
 import com.ssb.scheduler.web.dto.MemberDtos;
@@ -46,6 +47,7 @@ public class MemberService {
     private final MeetupParticipantRepository meetupParticipantRepository;
     private final StatsService statsService;
     private final PasswordEncoder passwordEncoder;
+    private final PushSubscriptionRepository pushSubscriptionRepository;
 
     public Member get(Long id) {
         return memberRepository.findById(id).orElseThrow(() -> ApiException.notFound("회원을 찾을 수 없습니다."));
@@ -160,6 +162,7 @@ public class MemberService {
     /** 로그인 토큰 폐기 + 앞으로의 참여 취소 + 주최한 앞으로의 일정 취소 */
     private void cancelUpcoming(Long id) {
         refreshTokenRepository.deleteAllByMemberId(id);
+        pushSubscriptionRepository.deleteAllByMemberId(id); // 더 이상 푸시 받지 않도록
         LocalDate today = Times.today();
         officialParticipationRepository.deleteUpcomingOf(id, today);
         for (MeetupParticipant p : meetupParticipantRepository.findUpcomingOf(id, today)) {

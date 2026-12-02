@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface MemberRepository extends JpaRepository<Member, Long> {
 
@@ -22,4 +24,10 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
     List<Member> findByStatusOrderByNameAsc(MemberStatus status);
 
     List<Member> findByStatusOrderByCreatedAtAsc(MemberStatus status);
+
+    long countByStatus(MemberStatus status);
+
+    /** 알림 대상: 활동 중인 회원 id 전체 */
+    @Query("select m.id from Member m where m.status = :status")
+    List<Long> findIdsByStatus(@Param("status") MemberStatus status);
 }
