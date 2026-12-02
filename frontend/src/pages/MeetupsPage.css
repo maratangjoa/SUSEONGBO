@@ -1,0 +1,45 @@
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.filter-cats {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin: 0 -16px;
+  padding: 0 16px 2px;
+}
+
+.filter-cats .chip {
+  flex: 0 0 auto;
+  min-height: 34px;
+  font-size: 13px;
+}
+
+.sort {
+  align-self: flex-end;
+  border: none;
+  background: transparent;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--sub);
+}
+
+.fab {
+  position: fixed;
+  right: max(20px, calc(50% - 280px));
+  bottom: calc(var(--nav-h) + 26px + var(--safe-b));
+  z-index: 55;
+  width: 58px;
+  height: 58px;
+  border-radius: 20px;
+  background: var(--frog);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px rgba(35, 128, 74, 0.4);
+}

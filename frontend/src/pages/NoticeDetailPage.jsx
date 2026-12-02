@@ -3,7 +3,6 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { NOTICE_TABS } from './NoticeListPage';
-import './Notice.css';
 
 export default function NoticeDetailPage() {
   const { id } = useParams();
@@ -26,25 +25,23 @@ export default function NoticeDetailPage() {
     }
   };
 
-  if (!n) return <div className="page">{error ? <p className="error-text">{error}</p> : <div className="loading">불러오는 중…</div>}</div>;
-
+  if (!n) return error ? <p className="error">{error}</p> : <div className="loading">불러오는 중…</div>;
   return (
-    <div className="page">
-      <button className="back-link" onClick={() => navigate(-1)}>‹ 뒤로</button>
-      <article className="card">
-        <span className="badge badge-gray">{NOTICE_TABS.find((t) => t.key === n.category)?.label}</span>
-        <h1 style={{ fontSize: 21, margin: '10px 0 6px' }}>{n.title}</h1>
-        <p className="muted" style={{ margin: 0 }}>{n.authorName} · {n.createdAt.slice(0, 10)}</p>
-        <div className="divider" />
-        <p className="notice-body">{n.content}</p>
+    <>
+      <article className="panel">
+        <span className="tag frog">{NOTICE_TABS.find((t) => t.key === n.category)?.label}</span>
+        <h1 style={{ fontSize: 22, fontWeight: 900, margin: '10px 0 4px' }}>{n.title}</h1>
+        <p className="tiny">{n.authorName} · {n.createdAt.slice(0, 10)}</p>
+        <hr style={{ border: 'none', borderTop: '1px solid var(--line)', margin: '14px 0' }} />
+        <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.75 }}>{n.content}</p>
       </article>
-      {error && <p className="error-text">{error}</p>}
+      {error && <p className="error">{error}</p>}
       {isManager && (
-        <div className="btn-row">
-          <Link to={`/notices/${n.id}/edit`} className="btn">수정</Link>
-          <button className="btn btn-danger" onClick={remove}>삭제</button>
+        <div className="row" style={{ marginTop: 14 }}>
+          <Link to={`/notices/${n.id}/edit`} className="btn" style={{ flex: 1 }}>수정</Link>
+          <button className="btn btn-danger" style={{ flex: 1 }} onClick={remove}>삭제</button>
         </div>
       )}
-    </div>
+    </>
   );
 }

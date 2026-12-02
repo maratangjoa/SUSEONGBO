@@ -1,50 +1,38 @@
-.game-chips {
+.games {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.game-chip {
-  min-height: 42px;
-  padding: 0 16px;
+.game {
   display: inline-flex;
   align-items: center;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: #fff;
-  color: #9aa1a9;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-md);
+  border: 1.5px dashed #cfd8cc;
+  background: #fbfdf9;
   font-weight: 800;
-  font-size: 15px;
+  font-size: 14px;
+  color: var(--muted);
 }
 
-.game-chip.small {
-  min-height: 0;
-  padding: 3px 10px;
+.game.small {
+  min-height: 26px;
+  padding: 0 10px;
   border-radius: 999px;
   font-size: 12px;
+  gap: 4px;
+  border-style: solid;
 }
 
-/* 선택된 상태: 게임별 색 */
-.game-chip.on.game-strategy {
-  background: #efe9fb;
-  border-color: #c9b8ef;
-  color: #6b4fb8;
+.game.on {
+  border-style: solid;
+  color: #fff;
 }
 
-.game-chip.on.game-party {
-  background: #fdf0e1;
-  border-color: #f0c99a;
-  color: #b26a1d;
-}
-
-.game-chip.on.game-mafia {
-  background: #e7f1fd;
-  border-color: #b5d3f5;
-  color: #2f62a8;
-}
-
-.game-chip.on.game-murder {
-  background: #fde8f0;
-  border-color: #f2bcd0;
-  color: #a8345f;
-}
+.game.on.g-strategy { background: var(--c-strategy); border-color: var(--c-strategy); }
+.game.on.g-party { background: var(--c-party); border-color: var(--c-party); }
+.game.on.g-mafia { background: var(--c-mafia); border-color: var(--c-mafia); }
+.game.on.g-murder { background: var(--c-murder); border-color: var(--c-murder); }

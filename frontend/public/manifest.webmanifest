@@ -1,17 +1,24 @@
 {
-  "name": "수성보 스케줄러",
+  "id": "/",
+  "name": "수성보 - 수원 성인 보드게임",
   "short_name": "수성보",
-  "description": "수성보 모임 공지·일정·회원 관리",
+  "description": "수원 성인 보드게임 모임 수성보의 정모·벙 일정, 알림, 회원 관리 앱",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f7f5f2",
-  "theme_color": "#f7f5f2",
+  "background_color": "#f3f7ee",
+  "theme_color": "#3baa5c",
   "lang": "ko",
+  "categories": ["social", "lifestyle"],
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "캘린더", "url": "/calendar", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "벙 목록", "url": "/meetups", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "알림", "url": "/notifications", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

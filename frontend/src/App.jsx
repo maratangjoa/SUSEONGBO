@@ -1,63 +1,85 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './auth/AuthContext';
-import Footer from './components/Footer';
-import Header from './components/Header';
-import LoginPage from './pages/LoginPage';
-import SignupPage from './pages/SignupPage';
-import FindIdPage from './pages/FindIdPage';
-import ResetPasswordPage from './pages/ResetPasswordPage';
+import AppShell from './components/AppShell';
+import Frog from './components/Frog';
+import LoginPage from './pages/auth/LoginPage';
+import SignupPage from './pages/auth/SignupPage';
+import FindIdPage from './pages/auth/FindIdPage';
+import ResetPasswordPage from './pages/auth/ResetPasswordPage';
 import HomePage from './pages/HomePage';
-import DayDetailPage from './pages/DayDetailPage';
+import CalendarPage from './pages/CalendarPage';
+import MeetupsPage from './pages/MeetupsPage';
 import MeetupDetailPage from './pages/MeetupDetailPage';
 import MeetupFormPage from './pages/MeetupFormPage';
+import NotificationsPage from './pages/NotificationsPage';
+import MePage from './pages/MePage';
+import ProfileEditPage from './pages/ProfileEditPage';
+import MySchedulesPage from './pages/MySchedulesPage';
+import MembersPage from './pages/MembersPage';
 import NoticeListPage from './pages/NoticeListPage';
 import NoticeDetailPage from './pages/NoticeDetailPage';
 import NoticeFormPage from './pages/NoticeFormPage';
-import ProfilePage from './pages/ProfilePage';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminMembers from './pages/admin/AdminMembers';
+import AdminOfficials from './pages/admin/AdminOfficials';
+import AdminMeetups from './pages/admin/AdminMeetups';
+import AdminBroadcast from './pages/admin/AdminBroadcast';
 
-function RequireAuth({ children }) {
-  const { member, loading } = useAuth();
+const Splash = () => (
+  <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <Frog size={90} mood="sleepy" />
+  </div>
+);
+
+/** 로그인 필요. nav=false 면 하단 탭 없이 뒤로가기 화면, manager 면 방장·부방장만 */
+function Private({ children, nav = true, title, manager = false }) {
+  const { member, loading, isManager } = useAuth();
   const location = useLocation();
-  if (loading) return <div className="loading">불러오는 중…</div>;
-  if (!member) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
-  return (
-    <>
-      <Header />
-      {children}
-    </>
-  );
+  if (loading) return <Splash />;
+  if (!member) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  if (manager && !isManager) return <Navigate to="/" replace />;
+  return <AppShell nav={nav} title={title}>{children}</AppShell>;
 }
 
-function PublicOnly({ children }) {
+function Public({ children }) {
   const { member, loading } = useAuth();
-  if (loading) return <div className="loading">불러오는 중…</div>;
+  if (loading) return <Splash />;
   return member ? <Navigate to="/" replace /> : children;
 }
 
 export default function App() {
-  const priv = (el) => <RequireAuth>{el}</RequireAuth>;
-  const pub = (el) => <PublicOnly>{el}</PublicOnly>;
   return (
-    <div className="app-container">
-      <Routes>
-        <Route path="/login" element={pub(<LoginPage />)} />
-        <Route path="/signup" element={pub(<SignupPage />)} />
-        <Route path="/find-id" element={pub(<FindIdPage />)} />
-        <Route path="/reset-password" element={pub(<ResetPasswordPage />)} />
+    <Routes>
+      <Route path="/login" element={<Public><LoginPage /></Public>} />
+      <Route path="/signup" element={<Public><SignupPage /></Public>} />
+      <Route path="/find-id" element={<Public><FindIdPage /></Public>} />
+      <Route path="/reset-password" element={<Public><ResetPasswordPage /></Public>} />
 
-        <Route path="/" element={priv(<HomePage />)} />
-        <Route path="/days/:date" element={priv(<DayDetailPage />)} />
-        <Route path="/meetups/new" element={priv(<MeetupFormPage />)} />
-        <Route path="/meetups/:id" element={priv(<MeetupDetailPage />)} />
-        <Route path="/meetups/:id/edit" element={priv(<MeetupFormPage />)} />
-        <Route path="/notices" element={priv(<NoticeListPage />)} />
-        <Route path="/notices/new" element={priv(<NoticeFormPage />)} />
-        <Route path="/notices/:id" element={priv(<NoticeDetailPage />)} />
-        <Route path="/notices/:id/edit" element={priv(<NoticeFormPage />)} />
-        <Route path="/me" element={priv(<ProfilePage />)} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-      <Footer />
-    </div>
+      <Route path="/" element={<Private><HomePage /></Private>} />
+      <Route path="/calendar" element={<Private><CalendarPage /></Private>} />
+      <Route path="/meetups" element={<Private><MeetupsPage /></Private>} />
+      <Route path="/notifications" element={<Private><NotificationsPage /></Private>} />
+      <Route path="/me" element={<Private><MePage /></Private>} />
+
+      <Route path="/meetups/new" element={<Private nav={false} title="벙 열기"><MeetupFormPage /></Private>} />
+      <Route path="/meetups/:id" element={<Private nav={false} title="벙"><MeetupDetailPage /></Private>} />
+      <Route path="/meetups/:id/edit" element={<Private nav={false} title="벙 수정"><MeetupFormPage /></Private>} />
+      <Route path="/me/edit" element={<Private nav={false} title="내 정보"><ProfileEditPage /></Private>} />
+      <Route path="/me/schedules" element={<Private nav={false} title="내 정보"><MySchedulesPage /></Private>} />
+      <Route path="/members" element={<Private nav={false}><MembersPage /></Private>} />
+      <Route path="/notices" element={<Private nav={false}><NoticeListPage /></Private>} />
+      <Route path="/notices/new" element={<Private nav={false} title="공지" manager><NoticeFormPage /></Private>} />
+      <Route path="/notices/:id" element={<Private nav={false} title="공지"><NoticeDetailPage /></Private>} />
+      <Route path="/notices/:id/edit" element={<Private nav={false} title="공지" manager><NoticeFormPage /></Private>} />
+
+      <Route path="/admin" element={<Private nav={false} manager><AdminDashboard /></Private>} />
+      <Route path="/admin/members" element={<Private nav={false} manager><AdminMembers /></Private>} />
+      <Route path="/admin/officials" element={<Private nav={false} manager><AdminOfficials /></Private>} />
+      <Route path="/admin/meetups" element={<Private nav={false} manager><AdminMeetups /></Private>} />
+      <Route path="/admin/broadcast" element={<Private nav={false} manager><AdminBroadcast /></Private>} />
+
+      <Route path="/days/:date" element={<Navigate to="/calendar" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }

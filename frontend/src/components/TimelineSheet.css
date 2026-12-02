@@ -1,0 +1,96 @@
+.tl-cap {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--sub);
+  margin: 6px 2px 8px;
+}
+
+.tl-heat {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 18px;
+}
+
+.tl-heat-cell {
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0 4px;
+  color: #fff;
+}
+
+.tl-heat-cell b {
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.tl-heat-cell small {
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(28, 43, 36, 0.75);
+}
+
+.tl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tl-row {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 10px;
+  align-items: center;
+}
+
+.tl-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tl-who b {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tl-who small {
+  font-size: 10.5px;
+  color: var(--sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tl-row.guest b {
+  color: var(--sub);
+  font-weight: 600;
+}
+
+.tl-track {
+  position: relative;
+  height: 22px;
+  border-radius: 99px;
+  background: repeating-linear-gradient(90deg, #eef2ea 0 calc(100% / 12 - 2px), #fff calc(100% / 12 - 2px) calc(100% / 12));
+}
+
+.tl-bar {
+  position: absolute;
+  top: 3px;
+  height: 16px;
+  border-radius: 99px;
+  background: var(--frog);
+}
+
+.tl-bar.meetup {
+  background: var(--water);
+  top: 6px;
+  height: 10px;
+}

@@ -1,0 +1,91 @@
+.auth {
+  min-height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(28px + var(--safe-t)) 18px calc(28px + var(--safe-b));
+}
+
+.auth-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 8px 0 22px;
+}
+
+/* 연잎 모양 배경 */
+.auth-pad {
+  position: absolute;
+  top: 18px;
+  width: 190px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #cfeccf, #b4e0b8);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 58% 100%, 50% 55%, 42% 100%, 0 100%);
+  z-index: -1;
+  opacity: 0.8;
+}
+
+.auth-hero h1 {
+  margin-top: 12px;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  color: var(--frog-dark);
+}
+
+.auth-hero p {
+  color: var(--sub);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.auth-card {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  padding: 22px 18px;
+}
+
+.auth-options {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -2px 2px 18px;
+}
+
+.auth-links {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 18px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sub);
+}
+
+.auth-links a:first-child {
+  color: var(--frog-dark);
+}
+
+.auth-foot {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 22px;
+}
+
+.result {
+  text-align: center;
+  padding: 16px;
+  border-radius: var(--r-md);
+  background: var(--frog-soft);
+  margin-bottom: 14px;
+}
+
+.result b {
+  font-size: 22px;
+  letter-spacing: 1px;
+}

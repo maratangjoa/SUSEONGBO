@@ -1,67 +1,96 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import api from '../api/client';
-import { formatDate } from '../utils/format';
-import CalendarTab from './home/CalendarTab';
-import MeetupListTab from './home/MeetupListTab';
-import MyScheduleTab from './home/MyScheduleTab';
-import MembersTab from './home/MembersTab';
+import { useAuth } from '../auth/AuthContext';
+import Frog from '../components/Frog';
+import Icon from '../components/Icon';
+import MeetupCard from '../components/MeetupCard';
+import useInstall from '../hooks/useInstall';
+import { dateParts, formatShortDate, timeRange, todayIso } from '../utils/format';
 import './HomePage.css';
 
-const TABS = [
-  { key: 'calendar', icon: '📅', label: '캘린더' },
-  { key: 'open', icon: '🎲', label: '모집 중' },
-  { key: 'closed', icon: '✔️', label: '마감 일정' },
-  { key: 'mine', icon: '🙋', label: '나의 일정' },
-  { key: 'members', icon: '⚙️', label: '회원 관리' },
-];
-
 export default function HomePage() {
-  const [params, setParams] = useSearchParams();
-  const tab = TABS.some((t) => t.key === params.get('tab')) ? params.get('tab') : 'calendar';
-  const [summary, setSummary] = useState(null);
+  const { member, isManager } = useAuth();
+  const install = useInstall();
+  const [stats, setStats] = useState(null);
+  const [mine, setMine] = useState([]);
+  const [open, setOpen] = useState(null);
+  const [notice, setNotice] = useState(null);
 
-  const loadSummary = useCallback(() => {
-    api.get('/dashboard').then((r) => setSummary(r.data)).catch(() => {});
+  useEffect(() => {
+    api.get('/me/stats').then((r) => setStats(r.data)).catch(() => {});
+    api.get('/me/schedules').then((r) => setMine(r.data.filter((i) => i.date >= todayIso()).slice(0, 6))).catch(() => {});
+    api.get('/meetups', { params: { tab: 'open', sort: 'date' } }).then((r) => setOpen(r.data)).catch(() => setOpen([]));
+    api.get('/notices', { params: { category: 'NOTICE' } }).then((r) => setNotice(r.data.find((n) => n.pinned) || null)).catch(() => {});
   }, []);
 
-  useEffect(loadSummary, [loadSummary]);
-
-  const cards = [
-    { icon: '📅', label: '내 최근 참여', value: summary?.lastParticipationDate ? formatDate(summary.lastParticipationDate) : '기록 없음', small: true, tab: 'mine' },
-    { icon: '🎲', label: '모집 중인 일정', value: summary?.openCount ?? '-', tab: 'open' },
-    { icon: '✔️', label: '모집 마감 일정', value: summary?.closedCount ?? '-', tab: 'closed' },
-    { icon: '🙋', label: '나의 일정', value: summary?.myUpcomingCount ?? '-', tab: 'mine' },
-  ];
-
   return (
-    <div className="page home">
-      <section className="summary-grid">
-        {cards.map((c) => (
-          <button key={c.label} className="summary-card" onClick={() => setParams({ tab: c.tab })}>
-            <span className="summary-icon">{c.icon}</span>
-            <span className="summary-text">
-              <span className="summary-label">{c.label}</span>
-              <span className={c.small ? 'summary-value small' : 'summary-value'}>{c.value}</span>
-            </span>
-          </button>
-        ))}
+    <>
+      <section className="hello">
+        <div>
+          <p className="hello-day">{formatShortDate(todayIso())}</p>
+          <h1>개굴, {member.name}님!</h1>
+          <div className="hello-stats">
+            <span><b>{stats?.thisMonthCount ?? '-'}</b>회 이번 달</span>
+            <span>마지막 {stats?.lastParticipationDate ? formatShortDate(stats.lastParticipationDate) : '기록 없음'}</span>
+          </div>
+        </div>
+        <Frog size={92} />
       </section>
 
-      <nav className="home-tabs">
-        {TABS.map((t) => (
-          <button key={t.key} className={tab === t.key ? 'active' : ''} onClick={() => setParams({ tab: t.key })}>
-            <span className="home-tab-icon">{t.icon}</span>
-            <span>{t.label}</span>
-          </button>
-        ))}
-      </nav>
+      {!install.installed && (
+        <Link to="/notifications" className="setup">
+          <Icon name="download" />
+          <span><b>앱으로 설치하고 알림 받기</b><small>새 벙·정모 소식을 휴대폰으로 바로 받아요</small></span>
+          <Icon name="right" size={18} />
+        </Link>
+      )}
 
-      {tab === 'calendar' && <CalendarTab onChanged={loadSummary} />}
-      {tab === 'open' && <MeetupListTab tab="open" />}
-      {tab === 'closed' && <MeetupListTab tab="closed" />}
-      {tab === 'mine' && <MyScheduleTab />}
-      {tab === 'members' && <MembersTab />}
-    </div>
+      {notice && (
+        <Link to={`/notices/${notice.id}`} className="notice-banner">
+          <Icon name="megaphone" size={20} /><span>{notice.title}</span>
+        </Link>
+      )}
+
+      <div className="section-head"><h2>다가오는 내 일정</h2><Link to="/me/schedules">전체</Link></div>
+      {mine.length === 0 ? (
+        <div className="panel empty"><Frog size={56} mood="sleepy" dice={false} />예정된 일정이 없어요. 벙에 참여해 볼까요?</div>
+      ) : (
+        <div className="upcoming">
+          {mine.map((i) => {
+            const p = dateParts(i.date);
+            return (
+              <Link key={`${i.kind}${i.id}`} to={i.kind === 'MEETUP' ? `/meetups/${i.id}` : `/calendar?date=${i.date}`}
+                className={`up-card ${i.kind === 'OFFICIAL' ? 'official' : ''}`}>
+                <span className="up-date">{p.m}.{p.d} ({p.w})</span>
+                <b>{i.title}</b>
+                <small>{timeRange(i.startTime, i.endTime)}</small>
+                <span className="up-tags">
+                  <span className="tag">{i.kind === 'OFFICIAL' ? '정모' : '벙'}</span>
+                  {i.hosted && <span className="tag water">주최</span>}
+                  {i.pending && <span className="tag belly">승인 대기</span>}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="section-head"><h2>모집 중인 벙</h2><Link to="/meetups">전체 {open ? open.length : ''}</Link></div>
+      <div className="stack">
+        {open === null && <div className="loading">불러오는 중…</div>}
+        {open?.length === 0 && <div className="panel empty">열린 벙이 없어요. 첫 벙을 열어보세요!</div>}
+        {open?.slice(0, 3).map((m) => <MeetupCard key={m.id} meetup={m} />)}
+      </div>
+
+      <div className="section-head"><h2>바로가기</h2></div>
+      <div className="quick">
+        <Link to="/notices"><Icon name="megaphone" /><span>공지</span></Link>
+        <Link to="/members"><Icon name="users" /><span>회원 명단</span></Link>
+        <Link to="/meetups/new"><Icon name="plus" /><span>벙 만들기</span></Link>
+        {isManager ? <Link to="/admin"><Icon name="shield" /><span>관리자</span></Link>
+          : <Link to="/calendar"><Icon name="calendar" /><span>캘린더</span></Link>}
+      </div>
+    </>
   );
 }

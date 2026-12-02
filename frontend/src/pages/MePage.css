@@ -1,0 +1,148 @@
+.me-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 18px;
+  border-radius: var(--r-lg);
+  background: var(--ink);
+  color: #fff;
+  overflow: hidden;
+}
+
+.me-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  z-index: 1;
+}
+
+.me-info b {
+  font-size: 20px;
+}
+
+.me-info span {
+  font-size: 12px;
+  color: #b7c6bc;
+}
+
+.me-frog {
+  position: absolute;
+  right: -6px;
+  bottom: -10px;
+  opacity: 0.9;
+}
+
+.me-bio {
+  margin: 10px 8px 0;
+  color: var(--sub);
+  font-size: 14px;
+  font-style: italic;
+}
+
+.me-stats {
+  margin-top: 14px;
+}
+
+.me-nums {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.me-nums div {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--frog-soft);
+}
+
+.me-nums b {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--frog-dark);
+}
+
+.me-nums span {
+  font-size: 12px;
+  color: var(--sub);
+}
+
+.me-bars {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  height: 120px;
+  margin: 18px 0 8px;
+}
+
+.me-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+}
+
+.me-bar-track {
+  flex: 1;
+  width: 34px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.me-bar-track span {
+  position: relative;
+  width: 100%;
+  min-height: 6px;
+  border-radius: 12px 12px 6px 6px;
+  background: linear-gradient(180deg, var(--frog), var(--frog-dark));
+}
+
+.me-bar-track em {
+  position: absolute;
+  top: -20px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-style: normal;
+  font-weight: 900;
+  font-size: 13px;
+}
+
+.me-bar small {
+  font-size: 12px;
+  color: var(--sub);
+}
+
+.menu {
+  margin-top: 14px;
+  padding: 4px 16px;
+}
+
+.menu .list-row svg:first-child {
+  color: var(--frog-dark);
+}
+
+.admin-row .title {
+  color: var(--frog-dark);
+}
+
+.withdraw-link {
+  display: block;
+  margin: 18px auto 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+.withdraw-list {
+  margin: 0 0 16px;
+  padding-left: 20px;
+  line-height: 1.8;
+  font-size: 14px;
+}

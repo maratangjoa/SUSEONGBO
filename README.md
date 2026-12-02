@@ -1,4 +1,23 @@
-# SUSEONGBO — 수성보 스케줄러 (SSB Scheduler) v1.1
+# SUSEONGBO — 수성보 (수원 성인 보드게임) v1.2
+
+> 개구리 컨셉의 모임 전용 웹앱. 크롬·사파리에서 **앱으로 설치(PWA)** 하고 **휴대폰 푸시 알림**을 받을 수 있어요.
+
+## v1.2 새 기능
+1. **새 디자인**: 개구리 캐릭터(오리지널), 하단 탭(홈·캘린더·벙·알림·내 정보), 시간표(시간대별 인원)
+2. **앱 설치**: 크롬/엣지/안드로이드는 상단 '앱 설치' 버튼, 아이폰은 공유 → 홈 화면에 추가
+3. **알림(알림함 + 휴대폰 푸시)**
+   - 벙 등록 → 전체 / 벙 수정 → 참여 확정자 / 벙 삭제 → 참여 확정자
+   - 공식 일정 등록 → 전체 / 수정 → 그날 정모 참여자
+   - 참여 신청 → 주최자 / 승인·거절 → 신청자(+주최자가 직접 처리하지 않은 경우 주최자)
+   - 관리자 전체 알림
+4. **관리자 페이지(/admin, 방장·부방장)**: 한눈에(지표·가입 대기·TOP5·장기 미참여), 회원(상태별·부방장 지정·이름 변경·강퇴/해제), 공식 일정, 벙, 알림 보내기
+
+## 휴대폰 푸시 켜는 법 (서버 1회 설정)
+1. 아무 PC/Cloud Shell 에서 `npx web-push generate-vapid-keys` 실행
+2. 나온 Public/Private Key 를 `backend/.env` 의 `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` 에 넣기 (개인키는 GitHub 에 올리지 않기)
+3. 서버 재시작 → 앱의 **알림** 탭에서 '휴대폰 알림' 스위치 켜기
+4. 푸시는 **HTTPS 주소**(배포 후) 또는 localhost 에서만 동작합니다. 아이폰은 iOS 16.4+ 에서 홈 화면에 추가한 앱으로만 받을 수 있어요.
+
 
 보드게임 모임의 공지 · 공식 일정(정모) · 개별 일정(벙) · 회원을 관리하는 모바일 웹/앱(PWA)
 
@@ -30,7 +49,7 @@ ssb-scheduler/
 
 1. supabase.com → New project (Region: Northeast Asia (Seoul) 추천), DB 비밀번호 기록
 2. 왼쪽 메뉴 **SQL Editor** → `db/schema.sql` 전체 붙여넣기 → Run
-   - v1.0 으로 이미 테이블을 만들었다면 `db/migration_v1_1.sql` 만 실행
+   - 이미 테이블이 있다면: v1.0 → `migration_v1_1.sql`, v1.1 → `migration_v1_2.sql` 만 실행
 3. 상단 **Connect** → **Session pooler** 선택 → 아래처럼 JDBC 형식으로 바꿔 `.env` 에 입력
    - 화면 값: `postgresql://postgres.abcd1234:[PW]@aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres`
    - `DB_URL=jdbc:postgresql://aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres?sslmode=require`

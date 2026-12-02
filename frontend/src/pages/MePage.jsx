@@ -1,0 +1,153 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import api, { errorMessage } from '../api/client';
+import { useAuth } from '../auth/AuthContext';
+import { clearSavedLoginId, clearTokens } from '../auth/tokenStore';
+import Avatar from '../components/Avatar';
+import Frog from '../components/Frog';
+import GameChips from '../components/GameChips';
+import Icon from '../components/Icon';
+import Sheet from '../components/Sheet';
+import useInstall from '../hooks/useInstall';
+import { ROLE_LABEL, ageOf, formatShortDate, personLabel } from '../utils/format';
+import './MePage.css';
+
+export default function MePage() {
+  const { member, isManager, logout, setMember } = useAuth();
+  const install = useInstall();
+  const navigate = useNavigate();
+  const [stats, setStats] = useState(null);
+  const [sheet, setSheet] = useState(null);
+
+  useEffect(() => {
+    api.get('/me/stats').then((r) => setStats(r.data)).catch(() => {});
+  }, []);
+
+  const max = Math.max(1, ...(stats?.recentMonths.map((m) => m.count) || [1]));
+  const menu = [
+    { to: '/me/edit', icon: 'edit', label: '프로필 수정' },
+    { to: '/me/schedules', icon: 'calendar', label: '나의 일정' },
+    { to: '/members', icon: 'users', label: '회원 명단' },
+    { to: '/notices', icon: 'megaphone', label: '공지 · 모임 규칙 · 가이드' },
+    { to: '/notifications', icon: 'bell', label: '알림 설정' },
+  ];
+
+  return (
+    <>
+      <section className="me-card">
+        <Avatar name={member.name} size="lg" />
+        <div className="me-info">
+          <b>{personLabel(member)}</b>
+          <span>{ageOf(member.birthYear)}세 · {ROLE_LABEL[member.role]} · @{member.loginId}</span>
+          {member.preferredGames.length > 0 && <GameChips codes={member.preferredGames} small />}
+        </div>
+        <div className="me-frog"><Frog size={54} mood="wink" dice={false} /></div>
+      </section>
+      {member.bio && <p className="me-bio">“{member.bio}”</p>}
+
+      <section className="panel me-stats">
+        <div className="me-nums">
+          <div><b>{stats?.thisMonthCount ?? '-'}</b><span>이번 달 참여</span></div>
+          <div><b>{stats?.lastParticipationDate ? formatShortDate(stats.lastParticipationDate) : '-'}</b><span>마지막 참여</span></div>
+        </div>
+        <div className="me-bars">
+          {stats?.recentMonths.map((m) => (
+            <div key={m.month} className="me-bar">
+              <div className="me-bar-track"><span style={{ height: `${(m.count / max) * 100}%` }}><em>{m.count}</em></span></div>
+              <small>{Number(m.month.slice(5))}월</small>
+            </div>
+          ))}
+        </div>
+        <p className="tiny" style={{ textAlign: 'center' }}>최근 3개월 참여 횟수 · {member.profilePublic ? '🌐 추가 정보 공개 중' : '🔒 추가 정보 비공개'}</p>
+      </section>
+
+      <section className="panel menu">
+        {isManager && (
+          <Link to="/admin" className="list-row admin-row"><Icon name="shield" /><span className="grow title">관리자 페이지</span><Icon name="right" size={18} /></Link>
+        )}
+        {menu.map((m) => (
+          <Link key={m.to} to={m.to} className="list-row"><Icon name={m.icon} /><span className="grow title">{m.label}</span><Icon name="right" size={18} /></Link>
+        ))}
+        {install.canPrompt && (
+          <button className="list-row" onClick={install.prompt}><Icon name="download" /><span className="grow title">앱으로 설치하기</span></button>
+        )}
+        <button className="list-row" onClick={() => setSheet('pw')}><Icon name="key" /><span className="grow title">비밀번호 변경</span><Icon name="right" size={18} /></button>
+        <button className="list-row" onClick={async () => { await logout(); navigate('/login'); }}><Icon name="logout" /><span className="grow title">로그아웃</span></button>
+      </section>
+
+      {member.role !== 'OWNER' && (
+        <button className="withdraw-link" onClick={() => setSheet('withdraw')}>회원 탈퇴</button>
+      )}
+      <p className="tiny" style={{ textAlign: 'center', marginTop: 8 }}>© 2026 수성보 · 수원 성인 보드게임</p>
+
+      {sheet === 'pw' && <PasswordSheet onClose={() => setSheet(null)} />}
+      {sheet === 'withdraw' && (
+        <WithdrawSheet onClose={() => setSheet(null)} onDone={() => { clearTokens(); clearSavedLoginId(); setMember(null); navigate('/login', { replace: true }); }} />
+      )}
+    </>
+  );
+}
+
+function PasswordSheet({ onClose }) {
+  const [f, setF] = useState({ currentPassword: '', newPassword: '', confirm: '' });
+  const [msg, setMsg] = useState('');
+  const [error, setError] = useState('');
+  const save = async () => {
+    setError('');
+    if (f.newPassword.length < 8) return setError('새 비밀번호는 8자 이상이에요.');
+    if (f.newPassword !== f.confirm) return setError('새 비밀번호가 서로 달라요.');
+    try {
+      await api.put('/me/password', { currentPassword: f.currentPassword, newPassword: f.newPassword });
+      setMsg('비밀번호를 바꿨어요.');
+      setF({ currentPassword: '', newPassword: '', confirm: '' });
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+    return null;
+  };
+  return (
+    <Sheet title="비밀번호 변경" onClose={onClose}
+      footer={<button className="btn btn-frog" onClick={save} disabled={!f.currentPassword || !f.newPassword}>변경</button>}>
+      {['currentPassword', 'newPassword', 'confirm'].map((k, i) => (
+        <div className="field" key={k}>
+          <label>{['현재 비밀번호', '새 비밀번호 (8자 이상)', '새 비밀번호 확인'][i]}</label>
+          <input type="password" className="input" value={f[k]} autoComplete={i ? 'new-password' : 'current-password'}
+            onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+        </div>
+      ))}
+      {msg && <p className="success">{msg}</p>}
+      {error && <p className="error">{error}</p>}
+    </Sheet>
+  );
+}
+
+function WithdrawSheet({ onClose, onDone }) {
+  const [password, setPassword] = useState('');
+  const [agree, setAgree] = useState(false);
+  const [error, setError] = useState('');
+  const submit = async () => {
+    try {
+      const { data } = await api.delete('/me', { data: { password } });
+      alert(data.message);
+      onDone();
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  };
+  return (
+    <Sheet title="회원 탈퇴" onClose={onClose}
+      footer={<><button className="btn" onClick={onClose}>취소</button>
+        <button className="btn btn-danger" onClick={submit} disabled={!agree || !password}>탈퇴하기</button></>}>
+      <ul className="withdraw-list">
+        <li>앞으로 예정된 참여·신청이 모두 취소돼요.</li>
+        <li>내가 주최한 예정 벙은 취소돼요.</li>
+        <li>지난 기록은 '(탈퇴 회원)'으로 모임 통계에만 남아요.</li>
+        <li>같은 아이디로 다시 가입할 수 있지만 방장 승인이 다시 필요해요.</li>
+      </ul>
+      <div className="field"><label>비밀번호 확인</label>
+        <input type="password" className="input" value={password} onChange={(e) => setPassword(e.target.value)} /></div>
+      <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />위 내용을 확인했어요</label>
+      {error && <p className="error">{error}</p>}
+    </Sheet>
+  );
+}

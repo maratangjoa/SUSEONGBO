@@ -1,121 +1,104 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
-import { CATEGORY_OPTIONS, todayIso } from '../utils/format';
+import { CATEGORY_COLOR, CATEGORY_OPTIONS, todayIso } from '../utils/format';
+import './MeetupFormPage.css';
 
 export default function MeetupFormPage() {
   const { id } = useParams();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const editing = Boolean(id);
-  const [form, setForm] = useState({
-    category: 'STRATEGY',
-    title: '',
-    gmName: '',
-    date: params.get('date') || todayIso(),
-    startTime: '14:00',
-    endTime: '18:00',
-    location: '',
-    capacity: 4,
-    description: '',
+  const [f, setF] = useState({
+    category: 'STRATEGY', title: '', gmName: '', date: params.get('date') || todayIso(),
+    startTime: '14:00', endTime: '18:00', location: '', capacity: 4, description: '',
   });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   useEffect(() => {
     if (!editing) return;
-    api
-      .get(`/meetups/${id}`)
-      .then(({ data: m }) =>
-        setForm({
-          category: m.category,
-          title: m.title,
-          gmName: m.gmName || '',
-          date: m.date,
-          startTime: m.startTime.slice(0, 5),
-          endTime: m.endTime.slice(0, 5),
-          location: m.location || '',
-          capacity: m.capacity,
-          description: m.description || '',
-        })
-      )
-      .catch((e) => setError(errorMessage(e)));
+    api.get(`/meetups/${id}`).then(({ data: m }) => setF({
+      category: m.category, title: m.title, gmName: m.gmName || '', date: m.date,
+      startTime: m.startTime.slice(0, 5), endTime: m.endTime.slice(0, 5), location: m.location || '',
+      capacity: m.capacity, description: m.description || '',
+    })).catch((e) => setError(errorMessage(e)));
   }, [editing, id]);
-
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   const submit = async (e) => {
     e.preventDefault();
-    setError('');
     setBusy(true);
+    setError('');
     try {
-      const body = { ...form, capacity: Number(form.capacity) };
+      const body = { ...f, capacity: Number(f.capacity) };
       const { data } = editing ? await api.put(`/meetups/${id}`, body) : await api.post('/meetups', body);
       navigate(`/meetups/${data.id}`, { replace: true });
     } catch (err) {
       setError(errorMessage(err));
-    } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className="page">
-      <button className="back-link" onClick={() => navigate(-1)}>‹ 뒤로</button>
-      <h1 className="page-title">{editing ? '개별 일정 수정' : '개별 일정 만들기'}</h1>
-      <form className="card" onSubmit={submit}>
+    <form onSubmit={submit}>
+      <h1 className="page-title">{editing ? '벙 수정' : '벙 열기'}</h1>
+
+      <p className="step">1. 어떤 벙인가요?</p>
+      <div className="cat-grid">
+        {CATEGORY_OPTIONS.map((c) => (
+          <button type="button" key={c.value} className={`cat-tile ${f.category === c.value ? 'on' : ''}`}
+            style={{ '--cc': CATEGORY_COLOR[c.value] }} onClick={() => setF({ ...f, category: c.value })}>
+            {c.label}
+          </button>
+        ))}
+      </div>
+
+      <p className="step">2. 자세한 내용</p>
+      <div className="panel">
         <div className="field">
-          <span className="label">1) 어떤 벙인가요?</span>
-          <div className="chips">
-            {CATEGORY_OPTIONS.map((c) => (
-              <button type="button" key={c.value} className={`chip ${form.category === c.value ? 'active' : ''}`}
-                onClick={() => setForm({ ...form, category: c.value })}>{c.label}</button>
-            ))}
-          </div>
+          <label>게임 / 테마</label>
+          <input className="input" value={f.title} onChange={set('title')} maxLength={100} placeholder="예: 아그리콜라" />
         </div>
-        <span className="label" style={{ display: 'block', margin: '18px 0 10px', fontSize: 13, fontWeight: 700, color: 'var(--sub)' }}>
-          2) 세부 내용
-        </span>
-        <div className="field">
-          <label>게임 / 테마명</label>
-          <input className="input" value={form.title} onChange={set('title')} maxLength={100} placeholder="예: 알렉산드리아 대도서관" />
-        </div>
-        {['MURDER', 'MAFIA', 'COMPETITION'].includes(form.category) && (
+        {['MURDER', 'MAFIA', 'COMPETITION'].includes(f.category) && (
           <div className="field">
-            <label>{form.category === 'COMPETITION' ? '진행자 (선택)' : 'GM (선택)'}</label>
-            <input className="input" value={form.gmName} onChange={set('gmName')} maxLength={20} placeholder="예: 소리" />
+            <label>{f.category === 'COMPETITION' ? '진행자' : 'GM'} (선택)</label>
+            <input className="input" value={f.gmName} onChange={set('gmName')} maxLength={20} />
           </div>
         )}
         <div className="field">
           <label>날짜</label>
-          <input type="date" className="input" value={form.date} onChange={set('date')} />
+          <input type="date" className="input" value={f.date} onChange={set('date')} />
         </div>
         <div className="field">
           <span className="label">시간</span>
-          <div className="inline">
-            <input type="time" className="input" value={form.startTime} onChange={set('startTime')} />
-            <span style={{ flex: '0 0 auto' }}>~</span>
-            <input type="time" className="input" value={form.endTime} onChange={set('endTime')} />
+          <div className="two">
+            <input type="time" className="input" value={f.startTime} onChange={set('startTime')} />
+            <input type="time" className="input" value={f.endTime} onChange={set('endTime')} />
           </div>
         </div>
         <div className="field">
           <label>장소</label>
-          <input className="input" value={form.location} onChange={set('location')} maxLength={100} placeholder="예: 더홀릭" />
+          <input className="input" value={f.location} onChange={set('location')} maxLength={100} placeholder="예: 인계동 보드게임카페" />
         </div>
         <div className="field">
           <label>모집 인원 (나 포함)</label>
-          <input type="number" className="input" min={2} max={30} value={form.capacity} onChange={set('capacity')} />
+          <div className="stepper">
+            <button type="button" onClick={() => setF({ ...f, capacity: Math.max(2, Number(f.capacity) - 1) })}>−</button>
+            <b>{f.capacity}명</b>
+            <button type="button" onClick={() => setF({ ...f, capacity: Math.min(30, Number(f.capacity) + 1) })}>+</button>
+          </div>
         </div>
-        <div className="field">
+        <div className="field" style={{ marginBottom: 0 }}>
           <label>설명 (선택)</label>
-          <textarea className="textarea" value={form.description} onChange={set('description')}
-            placeholder="난이도, 룰 숙지 여부, 준비물 등" />
+          <textarea className="textarea" value={f.description} onChange={set('description')} placeholder="난이도, 룰 숙지, 준비물 등" />
         </div>
-        {error && <p className="error-text">{error}</p>}
-        <button className="btn btn-primary btn-block" disabled={busy || !form.title.trim()}>
-          {editing ? '수정 완료' : '일정 만들기'}
-        </button>
-      </form>
-    </div>
+      </div>
+      <p className="hint" style={{ margin: '10px 4px' }}>
+        {editing ? '수정하면 참여 확정된 사람에게 알림이 가요.' : '등록하면 전체 회원에게 알림이 가요.'}
+      </p>
+      {error && <p className="error">{error}</p>}
+      <button className="btn btn-frog btn-block" disabled={busy || !f.title.trim()}>{editing ? '수정 완료' : '벙 열기'}</button>
+    </form>
   );
 }

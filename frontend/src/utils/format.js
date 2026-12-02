@@ -51,7 +51,7 @@ export const personLabel = (p) => {
 /** 연 나이 (올해 - 출생연도) */
 export const ageOf = (birthYear) => (birthYear ? new Date().getFullYear() - birthYear : '-');
 
-export const ROLE_LABEL = { OWNER: '방장', MANAGER: '운영진', MEMBER: '회원' };
+export const ROLE_LABEL = { OWNER: '방장', MANAGER: '부방장', MEMBER: '회원' };
 
 export const CATEGORY_OPTIONS = [
   { value: 'STRATEGY', label: '전략' },
@@ -76,3 +76,32 @@ export const gameLabel = (code) => GAME_OPTIONS.find((g) => g.code === code)?.la
 export const twoDigitYear = (birthYear) => (birthYear ? String(birthYear).slice(-2) : '');
 
 export const meetupTitle = (m) => `${m.categoryLabel} - ${m.title}${m.gmName ? ` (${m.gmName}GM)` : ''}`;
+
+/** 벙 분류별 색 (CSS 변수) */
+export const CATEGORY_COLOR = {
+  STRATEGY: 'var(--c-strategy)',
+  PARTY: 'var(--c-party)',
+  MAFIA: 'var(--c-mafia)',
+  MURDER: 'var(--c-murder)',
+  COMPETITION: 'var(--c-competition)',
+  ETC: 'var(--c-etc)',
+};
+
+export const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+/** '3분 전', '2시간 전', '어제', '11/28' */
+export const timeAgo = (iso) => {
+  const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (diff < 60) return '방금';
+  if (diff < 3600) return `${Math.floor(diff / 60)}분 전`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}시간 전`;
+  if (diff < 172800) return '어제';
+  const d = new Date(iso);
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+};
+
+/** 날짜 블록용: { m: 12, d: 6, w: '토' } */
+export const dateParts = (s) => {
+  const d = parseDate(s);
+  return { m: d.getMonth() + 1, d: d.getDate(), w: WEEKDAYS[d.getDay()] };
+};

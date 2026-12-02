@@ -1,0 +1,50 @@
+.step {
+  font-weight: 900;
+  margin: 6px 4px 10px;
+}
+
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.cat-tile {
+  min-height: 52px;
+  border-radius: var(--r-md);
+  border: 2px solid transparent;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-weight: 900;
+  color: var(--cc);
+}
+
+.cat-tile.on {
+  background: var(--cc);
+  color: #fff;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 4px;
+}
+
+.stepper button {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: none;
+  background: var(--frog-soft);
+  color: var(--frog-dark);
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.stepper b {
+  font-size: 18px;
+}

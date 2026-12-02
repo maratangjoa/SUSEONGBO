@@ -1,0 +1,83 @@
+.sheet-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(28, 43, 36, 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 600px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: 28px 28px 0 0;
+  animation: sheet-up 0.22s ease-out;
+}
+
+.sheet.tall {
+  height: 88vh;
+}
+
+@media (min-width: 700px) {
+  .sheet-dim {
+    align-items: center;
+  }
+  .sheet {
+    border-radius: 28px;
+  }
+  .sheet-grip {
+    display: none;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0.5;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.sheet-grip {
+  width: 44px;
+  height: 5px;
+  border-radius: 99px;
+  background: #d5ddd2;
+  margin: 10px auto 0;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px 4px 22px;
+}
+
+.sheet-head h2 {
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.sheet-body {
+  padding: 8px 20px 16px;
+  overflow-y: auto;
+}
+
+.sheet-foot {
+  display: flex;
+  gap: 8px;
+  padding: 12px 20px calc(14px + var(--safe-b));
+  border-top: 1px solid var(--line);
+}
+
+.sheet-foot .btn {
+  flex: 1;
+}

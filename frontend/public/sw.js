@@ -1,46 +1,65 @@
-// 간단한 서비스 워커: 화면 파일은 캐시해 빠르게 열고, API 는 항상 네트워크로.
-const CACHE = 'ssb-v1';
+// 수성보 서비스 워커: ① 앱 설치/빠른 실행용 캐시 ② 휴대폰·PC 푸시 알림
+const CACHE = 'suseongbo-v2';
+const DEV_PATHS = ['/@vite', '/@react-refresh', '/src/', '/node_modules/'];
 
 self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-  );
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));
   self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) {
-    return; // 기본 동작(네트워크)
-  }
-  // 페이지 이동: 네트워크 우선, 실패 시 캐시된 index.html
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('/index.html', copy));
-          return res;
-        })
-        .catch(() => caches.match('/index.html'))
-    );
+  if (request.method !== 'GET' || url.origin !== self.location.origin
+    || url.pathname.startsWith('/api/') || DEV_PATHS.some((p) => url.pathname.startsWith(p))) {
     return;
   }
-  // 정적 파일(js/css/아이콘): 캐시 우선
-  event.respondWith(
-    caches.match(request).then(
-      (cached) =>
-        cached ||
-        fetch(request).then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(request, copy));
-          }
-          return res;
-        })
-    )
-  );
+  if (request.mode === 'navigate') {
+    event.respondWith(fetch(request).then((res) => {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put('/index.html', copy));
+      return res;
+    }).catch(() => caches.match('/index.html')));
+    return;
+  }
+  event.respondWith(caches.match(request).then((hit) => hit || fetch(request).then((res) => {
+    if (res.ok) {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put(request, copy));
+    }
+    return res;
+  })));
+});
+
+// 서버에서 온 푸시 → 알림 표시
+self.addEventListener('push', (event) => {
+  let data = { title: '수성보', body: '', link: '/' };
+  try {
+    data = { ...data, ...event.data.json() };
+  } catch (e) {
+    /* 텍스트 푸시 */
+  }
+  event.waitUntil(self.registration.showNotification(data.title, {
+    body: data.body,
+    icon: '/icons/icon-192.png',
+    badge: '/icons/badge-96.png',
+    data: { link: data.link },
+    tag: `${data.title}-${data.link}`,
+  }));
+});
+
+// 알림 누르면 해당 화면 열기 (이미 열린 창이 있으면 그 창으로)
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const link = event.notification.data?.link || '/';
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    const win = list.find((c) => 'focus' in c);
+    if (win) {
+      win.navigate(link);
+      return win.focus();
+    }
+    return self.clients.openWindow(link);
+  }));
 });
