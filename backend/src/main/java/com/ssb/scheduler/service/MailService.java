@@ -28,6 +28,13 @@ public class MailService {
         this.from = from;
     }
 
+    @jakarta.annotation.PostConstruct
+    void warnIfDisabled() {
+        if (!enabled) {
+            log.warn("★ MAIL_ENABLED=false: 인증코드 메일이 실제로 발송되지 않고 서버 로그에만 찍힙니다. 배포 서버에서는 꼭 true 로 설정하세요.");
+        }
+    }
+
     public void send(String to, String subject, String text) {
         if (!enabled) {
             log.info("[메일 발송 생략(개발 모드)] to={} / {} / {}", to, subject, text);

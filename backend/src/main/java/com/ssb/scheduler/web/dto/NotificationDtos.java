@@ -8,6 +8,7 @@ import com.ssb.scheduler.domain.notification.NotificationType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public final class NotificationDtos {
@@ -48,6 +49,7 @@ public final class NotificationDtos {
     public record BroadcastRequest(
             @NotBlank(message = "제목을 입력해 주세요.") @Size(max = 100) String title,
             @Size(max = 300) String body,
-            @Size(max = 200) String link) {
+            /** 앱 안 주소만 허용 (외부 사이트로 보내는 피싱 방지) */
+            @Size(max = 200) @Pattern(regexp = "^$|^/(?![/\\\\])[^\\s]*$", message = "링크는 /로 시작하는 앱 안 주소만 쓸 수 있어요.") String link) {
     }
 }

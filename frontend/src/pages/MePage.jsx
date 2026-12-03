@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
-import { clearSavedLoginId, clearTokens } from '../auth/tokenStore';
+import { clearSavedLoginId, clearTokens, getRefreshToken } from '../auth/tokenStore';
 import Avatar from '../components/Avatar';
 import GameChips from '../components/GameChips';
 import Icon from '../components/Icon';
@@ -95,8 +95,8 @@ function PasswordSheet({ onClose }) {
     if (f.newPassword.length < 8) return setError('새 비밀번호는 8자 이상이에요.');
     if (f.newPassword !== f.confirm) return setError('새 비밀번호가 서로 달라요.');
     try {
-      await api.put('/me/password', { currentPassword: f.currentPassword, newPassword: f.newPassword });
-      setMsg('비밀번호를 바꿨어요.');
+      await api.put('/me/password', { currentPassword: f.currentPassword, newPassword: f.newPassword, refreshToken: getRefreshToken() });
+      setMsg('비밀번호를 바꿨어요. 다른 기기는 로그아웃돼요.');
       setF({ currentPassword: '', newPassword: '', confirm: '' });
     } catch (e) {
       setError(errorMessage(e));

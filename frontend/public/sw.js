@@ -53,7 +53,9 @@ self.addEventListener('push', (event) => {
 // 알림 누르면 해당 화면 열기 (이미 열린 창이 있으면 그 창으로)
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const link = event.notification.data?.link || '/';
+  // 앱 안 주소만 열기 (외부 사이트로 보내는 링크 차단)
+  const raw = event.notification.data?.link || '/';
+  const link = /^\/(?![\/\\])/.test(raw) ? raw : '/';
   event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
     const win = list.find((c) => 'focus' in c);
     if (win) {

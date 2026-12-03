@@ -10,7 +10,7 @@ spring:
     # Supabase > Connect > "Session pooler" 주소 사용 (IPv4 지원, 포트 5432)
     url: ${DB_URL:jdbc:postgresql://localhost:5432/postgres}
     username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:postgres}
+    password: ${DB_PASSWORD:}
     hikari:
       maximum-pool-size: 5      # Supabase 무료 플랜 pooler 연결 수 제한 고려
       minimum-idle: 1
@@ -36,7 +36,7 @@ spring:
 
 app:
   jwt:
-    secret: ${JWT_SECRET:change-this-to-a-very-long-random-secret-key-at-least-32-bytes}
+    secret: ${JWT_SECRET}   # 기본값 없음: 비워 두면 서버가 켜지지 않음 (누구나 아는 키로 토큰 위조 방지)
     access-minutes: 30
   refresh:
     keep-days: 30      # '로그인 유지' 체크 시

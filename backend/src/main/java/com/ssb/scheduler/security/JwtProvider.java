@@ -22,7 +22,7 @@ public class JwtProvider {
 
     public JwtProvider(@Value("${app.jwt.secret}") String secret,
                        @Value("${app.jwt.access-minutes}") long accessMinutes) {
-        byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
+        byte[] bytes = secret == null ? new byte[0] : secret.getBytes(StandardCharsets.UTF_8);
         if (bytes.length < 32) {
             throw new IllegalStateException("JWT_SECRET 은 32바이트(영문 32자) 이상이어야 합니다.");
         }

@@ -13,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.ssb.scheduler.common.ApiException;
 import com.ssb.scheduler.common.BirthYears;
+import com.ssb.scheduler.common.Hashes;
+import com.ssb.scheduler.common.Passwords;
 import com.ssb.scheduler.common.Times;
 import com.ssb.scheduler.domain.auth.RefreshTokenRepository;
 import com.ssb.scheduler.domain.meetup.MeetupParticipant;
@@ -112,7 +114,11 @@ public class MemberService {
         if (!passwordEncoder.matches(req.currentPassword(), m.getPasswordHash())) {
             throw ApiException.badRequest("현재 비밀번호가 올바르지 않습니다.");
         }
+        Passwords.checkLength(req.newPassword());
         m.changePassword(passwordEncoder.encode(req.newPassword()));
+        // 비밀번호를 바꾸면 다른 기기는 로그아웃 (비밀번호가 새어 나간 경우 대비)
+        String keep = req.refreshToken() == null || req.refreshToken().isBlank() ? "" : Hashes.sha256(req.refreshToken());
+        refreshTokenRepository.deleteAllByMemberIdExcept(id, keep);
     }
 
     /** 인원 명단 (활동 회원, 가나다순) */
@@ -190,7 +196,7 @@ public class MemberService {
 
     private MemberListItem toItem(Member m, LocalDate lastDate, long monthCount, AuthMember viewer) {
         boolean self = viewer.id().equals(m.getId());
-        String email = viewer.isManager() || self ? m.getEmail() : null;
+        String email = viewer.isOwner() || self ? m.getEmail() : null; // 이메일은 본인·방장만
         List<String> games = m.isProfilePublic() || self ? MemberDtos.splitGames(m.getPreferredGames()) : List.of();
         return new MemberListItem(m.getId(), m.getName(), m.getBirthYear(), m.getGender(),
                 games, m.isProfilePublic(), m.getRole(), m.getStatus(), lastDate, monthCount,

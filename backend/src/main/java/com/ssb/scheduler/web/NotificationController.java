@@ -89,7 +89,7 @@ public class NotificationController {
 
     @DeleteMapping("/push/subscribe")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void unsubscribe(@Valid @RequestBody UnsubscribeRequest req) {
-        subscriptionService.unsubscribe(req.endpoint());
+    public void unsubscribe(@AuthenticationPrincipal AuthMember me, @Valid @RequestBody UnsubscribeRequest req) {
+        subscriptionService.unsubscribe(me.id(), req.endpoint());
     }
 }

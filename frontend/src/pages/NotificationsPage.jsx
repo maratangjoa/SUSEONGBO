@@ -28,7 +28,7 @@ export default function NotificationsPage() {
       await api.patch(`/notifications/${n.id}/read`).catch(() => {});
       window.dispatchEvent(new Event('ssb:unread'));
     }
-    if (n.link) navigate(n.link);
+    if (n.link && /^\/(?![\/\\])/.test(n.link)) navigate(n.link); // 앱 안 주소만 이동
     else load();
   };
   const readAll = async () => {

@@ -19,7 +19,7 @@ public final class AuthDtos {
             @Pattern(regexp = "^[a-zA-Z0-9]{4,20}$", message = "아이디는 영문·숫자 4~20자입니다.")
             String loginId,
             @NotBlank(message = "비밀번호를 입력해 주세요.")
-            @Size(min = 8, max = 64, message = "비밀번호는 8자 이상입니다.")
+            @Size(min = 8, max = 72, message = "비밀번호는 8~72자입니다.")
             String password,
             @NotBlank(message = "이름을 입력해 주세요.")
             @Size(max = 20, message = "이름은 20자 이하입니다.")
@@ -64,8 +64,8 @@ public final class AuthDtos {
 
     public record ResetConfirmRequest(
             @NotBlank(message = "아이디를 입력해 주세요.") String loginId,
-            @NotBlank(message = "인증코드를 입력해 주세요.") String code,
-            @NotBlank @Size(min = 8, max = 64, message = "비밀번호는 8자 이상입니다.") String newPassword) {
+            @NotBlank(message = "인증코드를 입력해 주세요.") @Pattern(regexp = "^\\s*\\d{6}\\s*$", message = "인증코드는 숫자 6자리입니다.") String code,
+            @NotBlank @Size(min = 8, max = 72, message = "비밀번호는 8~72자입니다.") String newPassword) {
     }
 
     public record AvailableResponse(boolean available) {

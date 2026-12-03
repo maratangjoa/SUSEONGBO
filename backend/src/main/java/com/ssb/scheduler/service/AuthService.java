@@ -1,5 +1,8 @@
 package com.ssb.scheduler.service;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -11,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ssb.scheduler.common.ApiException;
 import com.ssb.scheduler.common.BirthYears;
 import com.ssb.scheduler.common.Hashes;
+import com.ssb.scheduler.common.Passwords;
 import com.ssb.scheduler.domain.auth.PasswordResetCode;
 import com.ssb.scheduler.domain.auth.PasswordResetCodeRepository;
 import com.ssb.scheduler.domain.auth.RefreshToken;
@@ -18,6 +22,7 @@ import com.ssb.scheduler.domain.auth.RefreshTokenRepository;
 import com.ssb.scheduler.domain.member.Member;
 import com.ssb.scheduler.domain.member.MemberRepository;
 import com.ssb.scheduler.security.JwtProvider;
+import com.ssb.scheduler.security.RateLimiter;
 import com.ssb.scheduler.web.dto.AuthDtos.FindIdRequest;
 import com.ssb.scheduler.web.dto.AuthDtos.FindIdResponse;
 import com.ssb.scheduler.web.dto.AuthDtos.LoginRequest;
@@ -37,12 +42,13 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtProvider jwtProvider;
     private final MailService mailService;
+    private final RateLimiter rateLimiter;
     private final long keepDays;
     private final long sessionHours;
 
     public AuthService(MemberRepository memberRepository, RefreshTokenRepository refreshTokenRepository,
                        PasswordResetCodeRepository resetCodeRepository, PasswordEncoder passwordEncoder,
-                       JwtProvider jwtProvider, MailService mailService,
+                       JwtProvider jwtProvider, MailService mailService, RateLimiter rateLimiter,
                        @Value("${app.refresh.keep-days}") long keepDays,
                        @Value("${app.refresh.session-hours}") long sessionHours) {
         this.memberRepository = memberRepository;
@@ -51,12 +57,17 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
         this.jwtProvider = jwtProvider;
         this.mailService = mailService;
+        this.rateLimiter = rateLimiter;
         this.keepDays = keepDays;
         this.sessionHours = sessionHours;
     }
 
+    private static final String TOO_MANY = "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.";
+
     @Transactional
-    public void signup(SignupRequest req) {
+    public void signup(SignupRequest req, String ip) {
+        rateLimiter.check("signup:ip:" + ip, 10, Duration.ofHours(1), TOO_MANY);
+        Passwords.checkLength(req.password());
         String loginId = req.loginId().trim();
         String name = req.name().trim();
         String email = req.email().trim().toLowerCase();
@@ -79,11 +90,25 @@ public class AuthService {
         return loginId != null && !loginId.isBlank() && !memberRepository.existsByLoginId(loginId.trim());
     }
 
+    /**
+     * 로그인. 같은 아이디로 15분에 10번 틀리면 15분 동안 막고,
+     * 같은 IP 에서는 15분에 30번까지만 시도할 수 있다 (비밀번호 맞히기 공격 방지).
+     */
     @Transactional
-    public TokenResponse login(LoginRequest req) {
-        Member member = memberRepository.findByLoginId(req.loginId().trim())
+    public TokenResponse login(LoginRequest req, String ip) {
+        String loginId = req.loginId().trim();
+        String failKey = "login-fail:id:" + loginId.toLowerCase();
+        rateLimiter.check("login:ip:" + ip, 30, Duration.ofMinutes(15), TOO_MANY);
+        rateLimiter.ensureBelow(failKey, 10, Duration.ofMinutes(15),
+                "비밀번호를 여러 번 틀려 15분 동안 로그인이 제한됩니다. 비밀번호를 잊었다면 재설정해 주세요.");
+        Member member = memberRepository.findByLoginId(loginId)
                 .filter(m -> passwordEncoder.matches(req.password(), m.getPasswordHash()))
-                .orElseThrow(() -> ApiException.unauthorized("BAD_CREDENTIALS", "아이디 또는 비밀번호가 올바르지 않습니다."));
+                .orElse(null);
+        if (member == null) {
+            rateLimiter.record(failKey);
+            throw ApiException.unauthorized("BAD_CREDENTIALS", "아이디 또는 비밀번호가 올바르지 않습니다.");
+        }
+        rateLimiter.reset(failKey);
 
         switch (member.getStatus()) {
             case PENDING -> throw new ApiException(HttpStatus.FORBIDDEN, "PENDING", "방장 승인 대기 중입니다. 승인 후 이용할 수 있어요.");
@@ -120,16 +145,27 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
-    public FindIdResponse findId(FindIdRequest req) {
+    public FindIdResponse findId(FindIdRequest req, String ip) {
+        rateLimiter.check("find-id:ip:" + ip, 10, Duration.ofHours(1), TOO_MANY);
         Member member = memberRepository.findByNameAndEmail(req.name().trim(), req.email().trim().toLowerCase())
                 .orElseThrow(() -> ApiException.notFound("일치하는 회원 정보가 없습니다."));
         return new FindIdResponse(mask(member.getLoginId()));
     }
 
+    /**
+     * 인증코드 메일 발송. 같은 회원은 1분에 1번·1시간에 5번, 같은 IP 는 1시간에 10번까지.
+     * (새 코드를 받으면 틀린 횟수가 초기화되므로, 발송 횟수를 막아야 코드 맞히기를 막을 수 있다)
+     */
     @Transactional
-    public void requestPasswordReset(ResetRequest req) {
+    public void requestPasswordReset(ResetRequest req, String ip) {
+        rateLimiter.check("reset-req:ip:" + ip, 10, Duration.ofHours(1), TOO_MANY);
         Member member = memberRepository.findByLoginIdAndEmail(req.loginId().trim(), req.email().trim().toLowerCase())
+                .filter(m -> m.isActive() || m.getStatus() == com.ssb.scheduler.domain.member.MemberStatus.PENDING)
                 .orElseThrow(() -> ApiException.notFound("일치하는 회원 정보가 없습니다."));
+        rateLimiter.check("reset-req:m1:" + member.getId(), 1, Duration.ofMinutes(1),
+                "인증코드는 1분에 한 번만 보낼 수 있어요. 메일함(스팸함 포함)을 먼저 확인해 주세요.");
+        rateLimiter.check("reset-req:m60:" + member.getId(), 5, Duration.ofHours(1),
+                "인증코드 요청이 너무 많아요. 1시간 뒤에 다시 시도해 주세요.");
         String code = Hashes.sixDigitCode();
         resetCodeRepository.save(new PasswordResetCode(member, Hashes.sha256(code), OffsetDateTime.now().plusMinutes(10)));
         mailService.send(member.getEmail(), "[수성보] 비밀번호 재설정 인증코드",
@@ -137,13 +173,17 @@ public class AuthService {
     }
 
     @Transactional(noRollbackFor = ApiException.class)
-    public void confirmPasswordReset(ResetConfirmRequest req) {
+    public void confirmPasswordReset(ResetConfirmRequest req, String ip) {
+        rateLimiter.check("reset-confirm:ip:" + ip, 20, Duration.ofMinutes(15), TOO_MANY);
+        Passwords.checkLength(req.newPassword());
         Member member = memberRepository.findByLoginId(req.loginId().trim())
                 .orElseThrow(() -> ApiException.badRequest("인증코드가 올바르지 않습니다."));
         PasswordResetCode code = resetCodeRepository.findFirstByMemberIdOrderByCreatedAtDesc(member.getId())
                 .filter(PasswordResetCode::isUsable)
                 .orElseThrow(() -> ApiException.badRequest("인증코드가 만료되었습니다. 다시 요청해 주세요."));
-        if (!code.getCodeHash().equals(Hashes.sha256(req.code().trim()))) {
+        boolean same = MessageDigest.isEqual(code.getCodeHash().getBytes(StandardCharsets.UTF_8),
+                Hashes.sha256(req.code().trim()).getBytes(StandardCharsets.UTF_8)); // 시간 차이로 추측 못 하게
+        if (!same) {
             code.fail(); // 틀린 횟수 기록 (롤백되지 않도록 noRollbackFor 지정)
             throw ApiException.badRequest("인증코드가 올바르지 않습니다.");
         }

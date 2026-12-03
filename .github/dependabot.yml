@@ -1,0 +1,15 @@
+# 라이브러리 보안 업데이트가 나오면 GitHub 가 자동으로 PR 을 만들어 줌
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /backend
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

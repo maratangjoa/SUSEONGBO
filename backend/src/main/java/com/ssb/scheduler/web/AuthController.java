@@ -21,6 +21,7 @@ import com.ssb.scheduler.web.dto.AuthDtos.ResetRequest;
 import com.ssb.scheduler.web.dto.AuthDtos.SignupRequest;
 import com.ssb.scheduler.web.dto.AuthDtos.TokenResponse;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -33,8 +34,8 @@ public class AuthController {
 
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
-    public MessageResponse signup(@Valid @RequestBody SignupRequest req) {
-        authService.signup(req);
+    public MessageResponse signup(@Valid @RequestBody SignupRequest req, HttpServletRequest http) {
+        authService.signup(req, http.getRemoteAddr());
         return new MessageResponse("가입 신청이 완료되었습니다. 방장 승인 후 로그인할 수 있어요.");
     }
 
@@ -44,8 +45,8 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public TokenResponse login(@Valid @RequestBody LoginRequest req) {
-        return authService.login(req);
+    public TokenResponse login(@Valid @RequestBody LoginRequest req, HttpServletRequest http) {
+        return authService.login(req, http.getRemoteAddr());
     }
 
     @PostMapping("/refresh")
@@ -60,19 +61,19 @@ public class AuthController {
     }
 
     @PostMapping("/find-id")
-    public FindIdResponse findId(@Valid @RequestBody FindIdRequest req) {
-        return authService.findId(req);
+    public FindIdResponse findId(@Valid @RequestBody FindIdRequest req, HttpServletRequest http) {
+        return authService.findId(req, http.getRemoteAddr());
     }
 
     @PostMapping("/password-reset/request")
-    public MessageResponse requestReset(@Valid @RequestBody ResetRequest req) {
-        authService.requestPasswordReset(req);
+    public MessageResponse requestReset(@Valid @RequestBody ResetRequest req, HttpServletRequest http) {
+        authService.requestPasswordReset(req, http.getRemoteAddr());
         return new MessageResponse("가입한 이메일로 인증코드를 보냈습니다. (10분 유효)");
     }
 
     @PostMapping("/password-reset/confirm")
-    public MessageResponse confirmReset(@Valid @RequestBody ResetConfirmRequest req) {
-        authService.confirmPasswordReset(req);
+    public MessageResponse confirmReset(@Valid @RequestBody ResetConfirmRequest req, HttpServletRequest http) {
+        authService.confirmPasswordReset(req, http.getRemoteAddr());
         return new MessageResponse("비밀번호가 변경되었습니다. 새 비밀번호로 로그인해 주세요.");
     }
 }

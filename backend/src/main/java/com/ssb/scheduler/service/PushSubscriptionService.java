@@ -28,8 +28,11 @@ public class PushSubscriptionService {
                         req.keys().auth(), userAgent)));
     }
 
-    public void unsubscribe(String endpoint) {
-        repository.deleteByEndpoint(endpoint);
+    /** 내 기기 구독만 해제할 수 있음 */
+    public void unsubscribe(Long memberId, String endpoint) {
+        repository.findByEndpoint(endpoint)
+                .filter(s -> s.getMember().getId().equals(memberId))
+                .ifPresent(repository::delete);
     }
 
     @Transactional(readOnly = true)
