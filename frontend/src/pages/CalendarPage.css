@@ -50,15 +50,25 @@
 }
 
 .cal-day {
-  height: 58px;
+  height: 60px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   padding-top: 4px;
-  border: none;
-  border-radius: 16px;
+  border: 2px solid transparent;
+  border-radius: 14px;
   background: none;
+}
+
+/* 오늘: 칸 테두리 빨간색 */
+.cal-day.today {
+  border-color: #e0564b;
+}
+
+/* 선택한 날: 연한 남색 바탕 */
+.cal-day.sel {
+  background: var(--primary-soft);
 }
 
 .cal-day .num {
@@ -72,21 +82,10 @@
   font-weight: 700;
 }
 
-.cal-day.joined .num {
-  box-shadow: inset 0 0 0 2px var(--primary);
-}
-
-.cal-day.today .num {
-  background: var(--accent);
-  color: var(--ink) !important;
-}
-
-.cal-day.sel {
-  background: var(--ink);
-}
-
-.cal-day.sel .num {
-  color: #fff !important;
+/* 내가 공식일정에 참여한 날: 숫자에 노란 원 테두리 */
+.cal-day .num.joined {
+  box-shadow: inset 0 0 0 2.5px var(--accent);
+  font-weight: 900;
 }
 
 .marks {
@@ -96,14 +95,13 @@
   height: 16px;
 }
 
-/* 연잎 모양 정모 표시 */
-.pad {
+/* 공식일정 인원(남색) · 벙 개수(노랑): 숫자로 표시 */
+.m-off,
+.m-meet {
   min-width: 16px;
   height: 16px;
-  padding: 0 3px;
-  border-radius: 50% 50% 50% 10%;
-  background: var(--primary);
-  color: #fff;
+  padding: 0 4px;
+  border-radius: 6px;
   font-size: 10px;
   font-weight: 900;
   display: inline-flex;
@@ -111,12 +109,14 @@
   justify-content: center;
 }
 
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+.m-off {
+  background: var(--primary);
+  color: #fff;
+}
+
+.m-meet {
   background: var(--accent);
-  display: inline-block;
+  color: var(--ink);
 }
 
 .cal-legend {
@@ -135,17 +135,27 @@
   margin-right: 2px;
 }
 
-.cal-legend i.pad {
+.cal-legend i.m-off,
+.cal-legend i.m-meet {
   min-width: 10px;
   width: 10px;
   height: 10px;
+  padding: 0;
+  border-radius: 3px;
 }
 
-.cal-legend i.ring {
-  width: 10px;
-  height: 10px;
+.cal-legend i.l-joined {
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 2px var(--primary);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.cal-legend i.l-today {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  border: 2px solid #e0564b;
 }
 
 .section-head button {
@@ -161,10 +171,14 @@
   border: 1.5px solid #f3d58a;
 }
 
-.official h3 {
-  font-size: 19px;
-  font-weight: 900;
-  margin: 8px 0 4px;
+.official-desc {
+  font-size: 15px;
+  font-weight: 800;
+  margin: 8px 0 6px;
+}
+
+.official-line {
+  margin-top: 4px;
 }
 
 .official .muted {
@@ -172,12 +186,6 @@
   align-items: center;
   gap: 4px;
   flex-wrap: wrap;
-}
-
-.official-memo {
-  margin-top: 8px;
-  font-size: 14px;
-  white-space: pre-wrap;
 }
 
 .official-mine {

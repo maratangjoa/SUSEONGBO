@@ -77,8 +77,9 @@ public class AdminService {
                 .toList();
 
         long managers = active.stream().filter(m -> m.getRole() != Role.MEMBER).count();
-        long upcoming = officialScheduleRepository
-                .findByScheduleDateBetweenOrderByScheduleDateAsc(today, today.plusDays(30)).size();
+        // 앞으로 30일 중 공식일정 참여자가 있는 날 수
+        long upcoming = officialParticipationRepository.findAllInRange(today, today.plusDays(30)).stream()
+                .map(p -> p.getOfficialSchedule().getScheduleDate()).distinct().count();
         long monthTotal = monthCounts.values().stream().mapToLong(Long::longValue).sum();
 
         return new Summary(active.size(), memberRepository.countByStatus(MemberStatus.PENDING), managers, monthTotal,
@@ -113,12 +114,14 @@ public class AdminService {
                 .collect(java.util.stream.Collectors.groupingBy(p -> p.getOfficialSchedule().getId()));
         return officialScheduleRepository
                 .findByScheduleDateBetweenOrderByScheduleDateAsc(ym.atDay(1), ym.atEndOfMonth()).stream()
+                .filter(s -> byId.containsKey(s.getId()))      // 참여자가 있는 날만
                 .map(s -> {
-                    List<OfficialParticipation> ps = byId.getOrDefault(s.getId(), List.of());
+                    List<OfficialParticipation> ps = byId.get(s.getId());
                     long guests = ps.stream().filter(OfficialParticipation::isGuest).count();
-                    return new OfficialItem(s.getId(), s.getScheduleDate(), s.getTitle(),
-                            s.getStartTime().toString(), s.getEndTime().toString(), s.getRoom(), s.getMemo(),
-                            ps.size() - guests, guests);
+                    String first = ps.stream().map(p -> p.getStartTime().toString()).min(String::compareTo).orElse(null);
+                    String last = ps.stream().map(p -> p.getEndTime().toString()).max(String::compareTo).orElse(null);
+                    return new OfficialItem(s.getId(), s.getScheduleDate(), s.getRoom(), ps.size() - guests, guests,
+                            first, last);
                 })
                 .toList();
     }

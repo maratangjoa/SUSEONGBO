@@ -30,7 +30,7 @@ export default function AdminBroadcast() {
     <>
       <AdminTabs />
       <section className="panel">
-        <div className="field"><label>제목</label><input className="input" maxLength={100} value={f.title} placeholder="예: 이번 주 정모 장소 변경!" onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
+        <div className="field"><label>제목</label><input className="input" maxLength={100} value={f.title} placeholder="예: 이번 주 공식일정은 2번 방이에요" onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
         <div className="field"><label>내용</label><textarea className="textarea" maxLength={300} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} /></div>
         <div className="field">
           <label>누르면 이동할 화면 (선택)</label>

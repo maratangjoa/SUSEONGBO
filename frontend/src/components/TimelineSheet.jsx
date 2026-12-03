@@ -6,7 +6,7 @@ import './TimelineSheet.css';
 
 const FILTERS = [
   { key: 'ALL', label: '전체' },
-  { key: 'OFFICIAL', label: '정모' },
+  { key: 'OFFICIAL', label: '공식일정' },
   { key: 'MEETUP', label: '벙' },
 ];
 
@@ -80,7 +80,7 @@ export default function TimelineSheet({ date, onClose }) {
               </div>
             ))}
           </div>
-          <p className="tiny" style={{ marginTop: 10 }}>남색 = 정모 · 노랑 = 벙</p>
+          <p className="tiny" style={{ marginTop: 10 }}>남색 = 공식일정 · 노랑 = 벙</p>
         </>
       )}
     </Sheet>

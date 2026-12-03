@@ -21,7 +21,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /**
- * 공식 일정 참여.
+ * 공식일정 참여.
  * guestName 이 null 이면 회원 본인, 값이 있으면 member 가 데려온 게스트.
  */
 @Entity

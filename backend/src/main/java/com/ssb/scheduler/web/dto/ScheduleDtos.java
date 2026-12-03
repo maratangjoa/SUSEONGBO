@@ -16,7 +16,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** 공식 일정 · 개별 일정 · 캘린더 관련 DTO */
+/** 공식일정 · 개별 일정 · 캘린더 관련 DTO */
 public final class ScheduleDtos {
 
     private ScheduleDtos() {
@@ -36,16 +36,7 @@ public final class ScheduleDtos {
                             String inviterName) {
     }
 
-    // ---------- 공식 일정 ----------
-
-    public record OfficialScheduleRequest(
-            @NotNull(message = "날짜를 선택해 주세요.") LocalDate date,
-            @Size(max = 100) String title,
-            @NotNull(message = "시작 시간을 입력해 주세요.") LocalTime startTime,
-            @NotNull(message = "종료 시간을 입력해 주세요.") LocalTime endTime,
-            @Size(max = 30, message = "방 번호는 30자 이하입니다.") String room,
-            @Size(max = 500) String memo) {
-    }
+    // ---------- 공식일정 ----------
 
     public record ParticipationRequest(
             @NotNull(message = "참여 시작 시간을 입력해 주세요.") LocalTime startTime,
@@ -56,9 +47,9 @@ public final class ScheduleDtos {
     public record MyParticipation(LocalTime startTime, LocalTime endTime, List<GuestDto> guests) {
     }
 
-    public record OfficialScheduleResponse(Long id, LocalDate date, String title, LocalTime startTime,
-                                           LocalTime endTime, String room, String memo,
-                                           int participantCount, MyParticipation myParticipation) {
+    /** 공식일정(날짜 단위). id 가 null 이면 아직 아무도 참여하지 않은 날 */
+    public record OfficialScheduleResponse(Long id, LocalDate date, String room, int participantCount,
+                                           LocalTime firstStart, LocalTime lastEnd, MyParticipation myParticipation) {
     }
 
     // ---------- 개별 일정 ----------
@@ -100,8 +91,9 @@ public final class ScheduleDtos {
 
     // ---------- 캘린더 ----------
 
-    public record CalendarDay(LocalDate date, boolean hasOfficial, int officialCount, int meetupCount,
-                              boolean joined) {
+    /** officialCount: 공식일정 참여 인원(게스트 포함), joinedOfficial: 내가 공식일정에 참여 */
+    public record CalendarDay(LocalDate date, int officialCount, int meetupCount, boolean joinedOfficial,
+                              boolean joinedMeetup) {
     }
 
     public record CalendarMonthResponse(int year, int month, List<CalendarDay> days) {

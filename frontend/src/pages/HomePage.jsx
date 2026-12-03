@@ -40,7 +40,7 @@ export default function HomePage() {
       {!install.installed && (
         <Link to="/notifications" className="setup">
           <Icon name="download" />
-          <span><b>앱으로 설치하고 알림 받기</b><small>새 벙·정모 소식을 휴대폰으로 바로 받아요</small></span>
+          <span><b>앱으로 설치하고 알림 받기</b><small>새 벙·공식일정 소식을 휴대폰으로 바로 받아요</small></span>
           <Icon name="right" size={18} />
         </Link>
       )}
@@ -65,7 +65,7 @@ export default function HomePage() {
                 <b>{i.title}</b>
                 <small>{timeRange(i.startTime, i.endTime)}</small>
                 <span className="up-tags">
-                  <span className="tag">{i.kind === 'OFFICIAL' ? '정모' : '벙'}</span>
+                  <span className="tag">{i.kind === 'OFFICIAL' ? '공식일정' : '벙'}</span>
                   {i.hosted && <span className="tag water">주최</span>}
                   {i.pending && <span className="tag accent">승인 대기</span>}
                 </span>

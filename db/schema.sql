@@ -1,6 +1,6 @@
 -- =========================================================
--- 수성보 스케줄러 (SSB Scheduler) - Supabase(PostgreSQL) 스키마 v1.3
--- (이미 만든 DB: v1.0→migration_v1_1, v1.1→migration_v1_2, v1.2→migration_v1_3 만 차례로 실행)
+-- 수성보 스케줄러 (SSB Scheduler) - Supabase(PostgreSQL) 스키마 v1.4
+-- (이미 만든 DB: v1.0→migration_v1_1, v1.1→v1_2, v1.2→v1_3, v1.3→v1_4 를 차례로 실행)
 -- Supabase 대시보드 > SQL Editor 에 붙여넣고 Run
 -- =========================================================
 
@@ -58,15 +58,11 @@ CREATE TABLE IF NOT EXISTS notices (
 );
 CREATE INDEX IF NOT EXISTS idx_notices_category ON notices (category, pinned, created_at DESC);
 
+-- 공식일정: 날짜당 1행. 누구나 원하는 시간에 참여 등록(자유 모임), 그날 처음 등록 시 자동 생성
 CREATE TABLE IF NOT EXISTS official_schedules (
     id             BIGSERIAL PRIMARY KEY,
     schedule_date  DATE         NOT NULL UNIQUE,
-    title          VARCHAR(100) NOT NULL DEFAULT '공식 일정',
-    start_time     TIME         NOT NULL,
-    end_time       TIME         NOT NULL,
-    room           VARCHAR(30),              -- 방 번호 (장소는 고정, 나중에 정해도 됨)
-    memo           VARCHAR(500),
-    created_by     BIGINT       REFERENCES members (id) ON DELETE SET NULL,
+    room           VARCHAR(30),              -- 그날 방 번호 (장소는 고정, 나중에 정해도 됨)
     created_at     TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 

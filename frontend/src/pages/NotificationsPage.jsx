@@ -10,7 +10,7 @@ import './NotificationsPage.css';
 const TYPE_ICON = {
   MEETUP_CREATED: ['dice', 'water'], MEETUP_UPDATED: ['edit', 'water'], MEETUP_CANCELED: ['x', 'danger'],
   MEETUP_APPLIED: ['users', 'accent'], MEETUP_APPROVED: ['check', 'primary'], MEETUP_REJECTED: ['x', 'danger'],
-  OFFICIAL_CREATED: ['calendar', 'primary'], OFFICIAL_UPDATED: ['edit', 'primary'], BROADCAST: ['megaphone', 'lotus'],
+  OFFICIAL_JOINED: ['calendar', 'primary'], OFFICIAL_UPDATED: ['edit', 'primary'], OFFICIAL_CANCELED: ['x', 'danger'], BROADCAST: ['megaphone', 'lotus'],
 };
 
 const PUSH_TEXT = {

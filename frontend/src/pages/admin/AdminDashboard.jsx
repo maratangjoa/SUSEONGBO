@@ -36,7 +36,7 @@ export default function AdminDashboard() {
             <div className={`kpi ${s.pendingMembers ? 'alert' : ''}`}><b>{s.pendingMembers}</b><span>가입 대기</span></div>
             <div className="kpi"><b>{s.managers}</b><span>방장·부방장</span></div>
             <div className="kpi"><b>{s.thisMonthParticipations}</b><span>이번 달 참여(건)</span></div>
-            <div className="kpi"><b>{s.upcomingOfficials}</b><span>30일 내 정모</span></div>
+            <div className="kpi"><b>{s.upcomingOfficials}</b><span>30일 내 공식일정(일)</span></div>
             <div className="kpi"><b>{s.openMeetups}</b><span>모집 중 벙</span></div>
           </div>
 

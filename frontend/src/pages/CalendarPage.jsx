@@ -4,11 +4,10 @@ import api, { errorMessage } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import Icon from '../components/Icon';
 import MeetupCard from '../components/MeetupCard';
-import OfficialFormSheet from '../components/OfficialFormSheet';
 import OfficialJoinSheet from '../components/OfficialJoinSheet';
 import RoomSheet from '../components/RoomSheet';
 import TimelineSheet from '../components/TimelineSheet';
-import { WEEKDAYS, formatShortDate, parseDate, roomText, timeRange, todayIso } from '../utils/format';
+import { WEEKDAYS, formatShortDate, formatTime, parseDate, roomText, timeRange, todayIso } from '../utils/format';
 import './CalendarPage.css';
 
 export default function CalendarPage() {
@@ -53,6 +52,8 @@ export default function CalendarPage() {
   while (cells.length % 7) cells.push(null);
   const today = todayIso();
   const o = detail?.official;
+  const past = selected < today;
+  const canRoom = Boolean(o?.myParticipation) || isManager;
 
   return (
     <>
@@ -72,23 +73,25 @@ export default function CalendarPage() {
           {cells.map((d, i) => {
             if (!d) return <span key={`b${i}`} />;
             const dow = parseDate(d.date).getDay();
-            const cls = ['cal-day', d.date === selected && 'sel', d.date === today && 'today', d.joined && 'joined',
+            const cls = ['cal-day', d.date === selected && 'sel', d.date === today && 'today',
               dow === 0 && 'sun', dow === 6 && 'sat'].filter(Boolean).join(' ');
             return (
-              <button key={d.date} className={cls} onClick={() => pick(d.date)}>
-                <span className="num">{Number(d.date.slice(8))}</span>
+              <button key={d.date} className={cls} onClick={() => pick(d.date)}
+                aria-label={`${d.date} 공식일정 ${d.officialCount}명, 벙 ${d.meetupCount}개${d.joinedOfficial ? ', 내가 공식일정 참여' : ''}`}>
+                <span className={`num ${d.joinedOfficial ? 'joined' : ''}`}>{Number(d.date.slice(8))}</span>
                 <span className="marks">
-                  {d.hasOfficial && <span className="pad">{d.officialCount || ''}</span>}
-                  {Array.from({ length: Math.min(d.meetupCount, 3) }).map((_, k) => <span key={k} className="dot" />)}
+                  {d.officialCount > 0 && <span className="m-off">{d.officialCount}</span>}
+                  {d.meetupCount > 0 && <span className="m-meet">{d.meetupCount}</span>}
                 </span>
               </button>
             );
           })}
         </div>
         <div className="cal-legend">
-          <span><i className="pad" /> 정모 (숫자=참여 인원)</span>
-          <span><i className="dot" /> 벙</span>
-          <span><i className="ring" /> 내가 참여</span>
+          <span><i className="m-off" /> 공식일정 인원</span>
+          <span><i className="m-meet" /> 벙 개수</span>
+          <span><i className="l-joined" /> 내가 공식일정 참여</span>
+          <span><i className="l-today" /> 오늘</span>
         </div>
       </section>
 
@@ -99,52 +102,44 @@ export default function CalendarPage() {
 
       {!detail ? <div className="loading">불러오는 중…</div> : (
         <div className="stack">
-          {o ? (
-            <div className="official">
-              <div className="between">
-                <span className="tag primary">정모</span>
-                <span className="muted">{o.participantCount}명 참여</span>
-              </div>
-              <h3>{o.title}</h3>
-              <p className="muted"><Icon name="clock" size={14} /> {timeRange(o.startTime, o.endTime)}
-                {' · '}<Icon name="door" size={14} /> {roomText(o.room)}
-                {isManager && <button className="room-edit" onClick={() => setSheet('room')}>수정</button>}</p>
-              {o.memo && <p className="official-memo">{o.memo}</p>}
-              {o.myParticipation && (
-                <p className="official-mine">내 참여 {timeRange(o.myParticipation.startTime, o.myParticipation.endTime)} 참여
-                  {o.myParticipation.guests.length > 0 && ` + 게스트 ${o.myParticipation.guests.length}명`}</p>
-              )}
-              <div className="row" style={{ marginTop: 12 }}>
-                <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => setSheet('join')}>
-                  {o.myParticipation ? '참여 시간 바꾸기' : '정모 참여하기'}
-                </button>
-                {isManager && <button className="btn" onClick={() => setSheet('edit')}><Icon name="edit" size={18} /></button>}
-              </div>
+          <div className="official">
+            <div className="between">
+              <span className="tag primary">공식일정</span>
+              <span className="muted">{o.participantCount ? `${o.participantCount}명 참여` : '아직 참여자 없음'}</span>
             </div>
-          ) : (
-            <div className="panel empty" style={{ padding: 18 }}>
-              이 날은 정모가 없어요.
-              {isManager && <button className="btn btn-soft btn-sm" onClick={() => setSheet('create')}>공식 일정 열기</button>}
-            </div>
-          )}
+            <p className="official-desc">원하는 시간에 모여 아무 게임이나 해요</p>
+            <p className="muted official-line">
+              <Icon name="door" size={14} /> {roomText(o.room)}
+              {canRoom && !past && <button className="room-edit" onClick={() => setSheet('room')}>방 번호 수정</button>}
+            </p>
+            {o.firstStart && (
+              <p className="muted official-line"><Icon name="clock" size={14} /> 참여 시간대 {formatTime(o.firstStart)} ~ {formatTime(o.lastEnd)}</p>
+            )}
+            {o.myParticipation && (
+              <p className="official-mine">내 참여 {timeRange(o.myParticipation.startTime, o.myParticipation.endTime)}
+                {o.myParticipation.guests.length > 0 && ` + 게스트 ${o.myParticipation.guests.length}명`}</p>
+            )}
+            {!past && (
+              <button className="btn btn-primary btn-block" style={{ marginTop: 12 }} onClick={() => setSheet('join')}>
+                {o.myParticipation ? '내 시간 바꾸기' : '이 날 공식일정 참여하기'}
+              </button>
+            )}
+          </div>
 
           {detail.meetups.map((m) => <MeetupCard key={m.id} meetup={m} />)}
-          {selected >= today && (
+          {!past && (
             <Link to={`/meetups/new?date=${selected}`} className="btn btn-block add-meetup">
-              <Icon name="plus" size={18} /> 이 날 벙 만들기
+              <Icon name="plus" size={18} /> 이 날 벙 만들기 (게임 정해서 모집)
             </Link>
           )}
         </div>
       )}
 
       {sheet === 'timeline' && <TimelineSheet date={selected} onClose={() => setSheet(null)} />}
+      {sheet === 'join' && <OfficialJoinSheet date={selected} official={o} onClose={() => setSheet(null)} onSaved={reload} />}
       {sheet === 'room' && (
-        <RoomSheet url={`/official-schedules/${o.id}/room`} room={o.room} onClose={() => setSheet(null)} onSaved={reload}
-          notice="저장하면 이 정모에 참여한 회원에게 알림이 가요." />
-      )}
-      {sheet === 'join' && <OfficialJoinSheet official={o} onClose={() => setSheet(null)} onSaved={reload} />}
-      {(sheet === 'edit' || sheet === 'create') && (
-        <OfficialFormSheet date={selected} official={sheet === 'edit' ? o : null} onClose={() => setSheet(null)} onSaved={reload} />
+        <RoomSheet url={`/official/${selected}/room`} room={o.room} onClose={() => setSheet(null)} onSaved={reload}
+          notice="저장하면 같은 날 공식일정 참여자에게 알림이 가요." />
       )}
     </>
   );

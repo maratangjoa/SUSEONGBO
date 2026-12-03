@@ -40,7 +40,7 @@ public class MyScheduleService {
         officialParticipationRepository.findSelfInRange(memberId, from, to).forEach(p -> {
             OfficialSchedule s = p.getOfficialSchedule();
             items.add(new MyScheduleItem("OFFICIAL", s.getId(), s.getScheduleDate(), p.getStartTime(),
-                    p.getEndTime(), s.getTitle(), s.getRoom(), false, false));
+                    p.getEndTime(), "공식일정", s.getRoom(), false, false));
         });
         meetupParticipantRepository.findSelfInRange(memberId, from, to).forEach(p -> {
             Meetup m = p.getMeetup();

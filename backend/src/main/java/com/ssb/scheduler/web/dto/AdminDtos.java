@@ -33,7 +33,8 @@ public final class AdminDtos {
                                   long thisMonthCount, OffsetDateTime lastLoginAt, OffsetDateTime joinedAt) {
     }
 
-    public record OfficialItem(Long id, LocalDate date, String title, String startTime, String endTime,
-                               String room, String memo, long participantCount, long guestCount) {
+    /** 공식일정(날짜별) 현황: 참여 인원, 가장 이른 시작~가장 늦은 종료 */
+    public record OfficialItem(Long id, LocalDate date, String room, long participantCount, long guestCount,
+                               String firstStart, String lastEnd) {
     }
 }

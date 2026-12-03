@@ -7,7 +7,7 @@ const QUICK = ['1', '2', '3', '4', '5', '6'];
 
 /**
  * 방 번호만 빠르게 수정 (장소는 항상 같아서 방 번호만 관리)
- * url: '/meetups/3/room' 또는 '/official-schedules/5/room'
+ * url: '/meetups/3/room' 또는 '/official/2026-12-06/room'
  */
 export default function RoomSheet({ url, room, notice, onClose, onSaved }) {
   const [value, setValue] = useState(room || '');

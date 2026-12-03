@@ -26,7 +26,6 @@ import com.ssb.scheduler.domain.meetup.MeetupRepository;
 import com.ssb.scheduler.domain.member.Member;
 import com.ssb.scheduler.domain.official.OfficialParticipation;
 import com.ssb.scheduler.domain.official.OfficialParticipationRepository;
-import com.ssb.scheduler.domain.official.OfficialSchedule;
 import com.ssb.scheduler.domain.official.OfficialScheduleRepository;
 import com.ssb.scheduler.web.dto.ScheduleDtos.CalendarDay;
 import com.ssb.scheduler.web.dto.ScheduleDtos.CalendarMonthResponse;
@@ -52,7 +51,7 @@ public class CalendarService {
     private final OfficialService officialService;
     private final MeetupService meetupService;
 
-    /** 월간 캘린더: 날짜별 공식 일정 인원(N명) / 개별 일정 수(N건) / 내 참여 여부 */
+    /** 월간 캘린더: 날짜별 공식일정 인원(N명) / 개별 일정 수(N건) / 내 참여 여부 */
     public CalendarMonthResponse month(int year, int month, Long viewerId) {
         if (month < 1 || month > 12) {
             throw ApiException.badRequest("월을 확인해 주세요.");
@@ -61,17 +60,14 @@ public class CalendarService {
         LocalDate from = ym.atDay(1);
         LocalDate to = ym.atEndOfMonth();
 
-        Set<LocalDate> officialDates = new HashSet<>();
-        officialScheduleRepository.findByScheduleDateBetweenOrderByScheduleDateAsc(from, to)
-                .forEach(s -> officialDates.add(s.getScheduleDate()));
-
         Map<LocalDate, Integer> officialCount = new HashMap<>();
-        Set<LocalDate> joined = new HashSet<>();
+        Set<LocalDate> joinedOfficial = new HashSet<>();
+        Set<LocalDate> joinedMeetup = new HashSet<>();
         for (OfficialParticipation p : officialParticipationRepository.findAllInRange(from, to)) {
             LocalDate d = p.getOfficialSchedule().getScheduleDate();
             officialCount.merge(d, 1, Integer::sum);
             if (!p.isGuest() && p.getMember().getId().equals(viewerId)) {
-                joined.add(d);
+                joinedOfficial.add(d);
             }
         }
 
@@ -81,26 +77,26 @@ public class CalendarService {
         }
         for (MeetupParticipant p : meetupParticipantRepository.findSelfInRange(viewerId, from, to)) {
             if (p.isConfirmed()) {
-                joined.add(p.getMeetup().getMeetupDate());
+                joinedMeetup.add(p.getMeetup().getMeetupDate());
             }
         }
 
         List<CalendarDay> days = new ArrayList<>();
         for (LocalDate d = from; !d.isAfter(to); d = d.plusDays(1)) {
-            days.add(new CalendarDay(d, officialDates.contains(d), officialCount.getOrDefault(d, 0),
-                    meetupCount.getOrDefault(d, 0), joined.contains(d)));
+            days.add(new CalendarDay(d, officialCount.getOrDefault(d, 0), meetupCount.getOrDefault(d, 0),
+                    joinedOfficial.contains(d), joinedMeetup.contains(d)));
         }
         return new CalendarMonthResponse(year, month, days);
     }
 
-    /** 날짜 상세: 공식 일정 + 그날의 개별 일정 */
+    /** 날짜 상세: 공식일정 + 그날의 개별 일정 */
     public DayDetailResponse day(LocalDate date, Long viewerId) {
         LocalDate today = Times.today();
         List<MeetupResponse> meetups = meetupRepository.findActiveInRange(date, date).stream()
                 .sorted(Comparator.comparing(Meetup::getStartTime))
                 .map(m -> meetupService.toResponse(m, viewerId, today))
                 .toList();
-        return new DayDetailResponse(date, officialService.findByDate(date, viewerId).orElse(null), meetups);
+        return new DayDetailResponse(date, officialService.day(date, viewerId), meetups);
     }
 
     /**
@@ -112,9 +108,8 @@ public class CalendarService {
         Map<String, RowBuilder> rows = new LinkedHashMap<>();
 
         for (OfficialParticipation p : officialParticipationRepository.findAllInRange(date, date)) {
-            OfficialSchedule s = p.getOfficialSchedule();
             row(rows, p.getMember(), p.getGuestName(), p.getGuestBirthYear(), p.getGuestGender())
-                    .bars.add(new TimelineBar("OFFICIAL", s.getTitle(), p.getStartTime(), p.getEndTime()));
+                    .bars.add(new TimelineBar("OFFICIAL", "공식일정", p.getStartTime(), p.getEndTime()));
         }
         for (MeetupParticipant p : meetupParticipantRepository.findAllInRange(date, date)) {
             Meetup m = p.getMeetup();

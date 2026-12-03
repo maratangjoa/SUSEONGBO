@@ -1,13 +1,19 @@
-# SUSEONGBO — 수성보 (수원 성인 보드게임) v1.2
+# SUSEONGBO — 수성보 (수원 성인 보드게임) v1.4
 
 > 수원 성인 보드게임 모임 전용 웹앱. 크롬·사파리에서 **앱으로 설치(PWA)** 하고 **휴대폰 푸시 알림**을 받을 수 있어요.
+
+## v1.4 변경
+1. **공식일정**: 방장이 여는 일정이 아니라, 회원 누구나 원하는 날·시간에 참여를 등록하는 자유 모임(아무 게임). 날짜를 고르고 바로 참여
+2. **방 번호**: 장소는 항상 같으므로 장소 대신 방 번호, 나중에 수정 가능
+3. **캘린더**: 공식일정 인원·벙 개수를 숫자로, 내가 공식일정 참여한 날은 노란 원, 오늘은 빨간 테두리
+4. **색상**: 남색(메인) + 노랑(포인트)
 
 ## v1.2 새 기능
 1. **새 디자인**: 주사위 로고, 하단 고정 탭(홈·캘린더·벙·알림·내 정보), 시간표(시간대별 인원)
 2. **앱 설치**: 크롬/엣지/안드로이드는 상단 '앱 설치' 버튼, 아이폰은 공유 → 홈 화면에 추가
 3. **알림(알림함 + 휴대폰 푸시)**
    - 벙 등록 → 전체 / 벙 수정 → 참여 확정자 / 벙 삭제 → 참여 확정자
-   - 공식 일정 등록 → 전체 / 수정 → 그날 정모 참여자
+   - 공식일정 참여 등록 → 전체 / 참여 시간 수정·취소·방 번호 변경 → 같은 날짜 참여자
    - 참여 신청 → 주최자 / 승인·거절 → 신청자(+주최자가 직접 처리하지 않은 경우 주최자)
    - 관리자 전체 알림
 4. **관리자 페이지(/admin, 방장·부방장)**: 한눈에(지표·가입 대기·TOP5·장기 미참여), 회원(상태별·부방장 지정·이름 변경·강퇴/해제), 공식 일정, 벙, 알림 보내기
@@ -19,7 +25,7 @@
 4. 푸시는 **HTTPS 주소**(배포 후) 또는 localhost 에서만 동작합니다. 아이폰은 iOS 16.4+ 에서 홈 화면에 추가한 앱으로만 받을 수 있어요.
 
 
-보드게임 모임의 공지 · 공식 일정(정모) · 개별 일정(벙) · 회원을 관리하는 모바일 웹/앱(PWA)
+보드게임 모임의 공지 · 공식일정(원하는 시간에 모여 아무 게임이나) · 벙(게임 정해서 모집) · 회원을 관리하는 모바일 웹/앱(PWA)
 
 | 영역 | 기술 |
 |---|---|
@@ -49,7 +55,7 @@ ssb-scheduler/
 
 1. supabase.com → New project (Region: Northeast Asia (Seoul) 추천), DB 비밀번호 기록
 2. 왼쪽 메뉴 **SQL Editor** → `db/schema.sql` 전체 붙여넣기 → Run
-   - 이미 테이블이 있다면: v1.0 → `migration_v1_1.sql`, v1.1 → `migration_v1_2.sql` 만 실행
+   - 이미 테이블이 있다면 버전에 맞게 `migration_v1_1` → `v1_2` → `v1_3` → `v1_4` 순서로 실행
 3. 상단 **Connect** → **Session pooler** 선택 → 아래처럼 JDBC 형식으로 바꿔 `.env` 에 입력
    - 화면 값: `postgresql://postgres.abcd1234:[PW]@aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres`
    - `DB_URL=jdbc:postgresql://aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres?sslmode=require`
@@ -163,8 +169,10 @@ ssb-scheduler/
 | GET/PUT | /api/me, /api/me/password, /api/me/stats, /api/me/schedules | 내 정보 |
 | GET | /api/dashboard | 홈 요약 카드 |
 | GET | /api/calendar?year=&month= · /api/calendar/{date} · /api/calendar/{date}/timeline | 캘린더·참여 현황 |
-| POST/PUT/DELETE | /api/official-schedules(/{id}) | 공식 일정 (방장·운영진) |
-| PUT/DELETE | /api/official-schedules/{id}/participation | 공식 일정 참여 |
+| GET | /api/official/{date} | 그날 공식일정 (참여 인원·시간대·방 번호·내 참여) |
+| PUT/DELETE | /api/official/{date}/participation | 공식일정 참여 등록·수정·취소 (누구나) |
+| PATCH | /api/official/{date}/room | 방 번호 수정 (그날 참여자·방장·부방장) |
+| PATCH | /api/meetups/{id}/room | 벙 방 번호 수정 (주최자·방장·부방장) |
 | GET/POST/PUT/DELETE | /api/meetups(/{id}), /join, /status | 개별 일정 (참여 신청 = 승인 대기) |
 | POST / PATCH | /api/meetups/{id}/guests, /participants/{pid}/approve·reject | 게스트 추가, 참여 승인·거절 |
 | GET/PATCH | /api/members, /pending, /{id}/profile, /{id}/approve·reject·ban·role·name | 회원 관리·프로필 보기 |
