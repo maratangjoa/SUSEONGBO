@@ -86,3 +86,22 @@
   border-radius: 50%;
   background: var(--lotus);
 }
+
+.noti-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.push-nudge {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  border: none;
+  background: var(--accent-soft);
+  color: #8a5b00;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}

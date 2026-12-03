@@ -11,6 +11,7 @@ import CalendarPage from './pages/CalendarPage';
 import MeetupsPage from './pages/MeetupsPage';
 import MeetupDetailPage from './pages/MeetupDetailPage';
 import MeetupFormPage from './pages/MeetupFormPage';
+import NotificationSettingsPage from './pages/NotificationSettingsPage';
 import NotificationsPage from './pages/NotificationsPage';
 import MePage from './pages/MePage';
 import ProfileEditPage from './pages/ProfileEditPage';
@@ -59,6 +60,7 @@ export default function App() {
       <Route path="/calendar" element={<Private><CalendarPage /></Private>} />
       <Route path="/meetups" element={<Private><MeetupsPage /></Private>} />
       <Route path="/notifications" element={<Private><NotificationsPage /></Private>} />
+      <Route path="/notifications/settings" element={<Private><NotificationSettingsPage /></Private>} />
       <Route path="/me" element={<Private><MePage /></Private>} />
 
       <Route path="/meetups/new" element={<Private nav={false} title="벙 열기"><MeetupFormPage /></Private>} />

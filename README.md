@@ -1,6 +1,12 @@
-# SUSEONGBO — 수성보 (수원 성인 보드게임) v1.4
+# SUSEONGBO — 수성보 (수원 성인 보드게임) v1.5
 
 > 수원 성인 보드게임 모임 전용 웹앱. 크롬·사파리에서 **앱으로 설치(PWA)** 하고 **휴대폰 푸시 알림**을 받을 수 있어요.
+
+## v1.5 변경
+1. **알림 설정**: 알림 → 설정(또는 내 정보 → 알림 설정)에서 알림 종류별 on/off. 끈 알림은 알림함·푸시 모두 안 옴. 방장·부방장 공지는 끌 수 없음
+2. **공식일정 참여 알림**: 전체 회원 알림 제거 → 같은 날짜 참여자에게만
+3. **API**: `GET /api/notifications/settings`, `PUT /api/notifications/settings` `{type, enabled}`
+4. **DB**: `db/migration_v1_5.sql` (notification_settings 테이블)
 
 ## v1.4 변경
 1. **공식일정**: 방장이 여는 일정이 아니라, 회원 누구나 원하는 날·시간에 참여를 등록하는 자유 모임(아무 게임). 날짜를 고르고 바로 참여
@@ -13,7 +19,7 @@
 2. **앱 설치**: 크롬/엣지/안드로이드는 상단 '앱 설치' 버튼, 아이폰은 공유 → 홈 화면에 추가
 3. **알림(알림함 + 휴대폰 푸시)**
    - 벙 등록 → 전체 / 벙 수정 → 참여 확정자 / 벙 삭제 → 참여 확정자
-   - 공식일정 참여 등록 → 전체 / 참여 시간 수정·취소·방 번호 변경 → 같은 날짜 참여자
+   - 공식일정 참여 등록 → 같은 날짜 참여자(v1.5) / 참여 시간 수정·취소·방 번호 변경 → 같은 날짜 참여자
    - 참여 신청 → 주최자 / 승인·거절 → 신청자(+주최자가 직접 처리하지 않은 경우 주최자)
    - 관리자 전체 알림
 4. **관리자 페이지(/admin, 방장·부방장)**: 한눈에(지표·가입 대기·TOP5·장기 미참여), 회원(상태별·부방장 지정·이름 변경·강퇴/해제), 공식 일정, 벙, 알림 보내기
@@ -55,7 +61,7 @@ ssb-scheduler/
 
 1. supabase.com → New project (Region: Northeast Asia (Seoul) 추천), DB 비밀번호 기록
 2. 왼쪽 메뉴 **SQL Editor** → `db/schema.sql` 전체 붙여넣기 → Run
-   - 이미 테이블이 있다면 버전에 맞게 `migration_v1_1` → `v1_2` → `v1_3` → `v1_4` 순서로 실행
+   - 이미 테이블이 있다면 버전에 맞게 `migration_v1_1` → `v1_2` → `v1_3` → `v1_4` → `v1_5` 순서로 실행
 3. 상단 **Connect** → **Session pooler** 선택 → 아래처럼 JDBC 형식으로 바꿔 `.env` 에 입력
    - 화면 값: `postgresql://postgres.abcd1234:[PW]@aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres`
    - `DB_URL=jdbc:postgresql://aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres?sslmode=require`

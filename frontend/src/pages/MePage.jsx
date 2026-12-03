@@ -28,7 +28,7 @@ export default function MePage() {
     { to: '/me/schedules', icon: 'calendar', label: '나의 일정' },
     { to: '/members', icon: 'users', label: '회원 명단' },
     { to: '/notices', icon: 'megaphone', label: '공지 · 모임 규칙 · 가이드' },
-    { to: '/notifications', icon: 'bell', label: '알림 설정' },
+    { to: '/notifications/settings', icon: 'bell', label: '알림 설정' },
   ];
 
   return (

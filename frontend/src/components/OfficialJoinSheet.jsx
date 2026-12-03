@@ -54,7 +54,7 @@ export default function OfficialJoinSheet({ date, official, onClose, onSaved }) 
         <span className="label">같이 오는 게스트</span>
         <GuestEditor guests={guests} onChange={setGuests} />
       </div>
-      <p className="hint">{mine ? '시간을 바꾸면 같은 날 참여한 사람에게 알림이 가요.' : '참여하면 전체 회원에게 알림이 가요.'}</p>
+      <p className="hint">{mine ? '시간을 바꾸면 같은 날 참여한 사람에게 알림이 가요.' : '참여하면 같은 날 참여한 사람에게만 알림이 가요.'}</p>
       {error && <p className="error">{error}</p>}
     </Sheet>
   );

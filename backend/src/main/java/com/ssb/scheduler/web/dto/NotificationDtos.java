@@ -27,6 +27,12 @@ public final class NotificationDtos {
     public record UnreadCount(long count) {
     }
 
+    public record SettingItem(NotificationType type, boolean enabled) {
+    }
+
+    public record SettingRequest(@NotNull NotificationType type, @NotNull Boolean enabled) {
+    }
+
     public record PushConfig(boolean enabled, String publicKey, long myDevices) {
     }
 

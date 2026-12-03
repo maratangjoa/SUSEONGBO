@@ -1,6 +1,6 @@
 -- =========================================================
--- 수성보 스케줄러 (SSB Scheduler) - Supabase(PostgreSQL) 스키마 v1.4
--- (이미 만든 DB: v1.0→migration_v1_1, v1.1→v1_2, v1.2→v1_3, v1.3→v1_4 를 차례로 실행)
+-- 수성보 스케줄러 (SSB Scheduler) - Supabase(PostgreSQL) 스키마 v1.5
+-- (이미 만든 DB: v1.0→migration_v1_1, v1.1→v1_2, v1.2→v1_3, v1.3→v1_4, v1.4→v1_5 를 차례로 실행)
 -- Supabase 대시보드 > SQL Editor 에 붙여넣고 Run
 -- =========================================================
 
@@ -149,8 +149,20 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
 );
 CREATE INDEX IF NOT EXISTS idx_push_subscriptions_member ON push_subscriptions (member_id);
 
+-- 알림 종류별 on/off (행이 없으면 기본 ON)
+CREATE TABLE IF NOT EXISTS notification_settings (
+    id          BIGSERIAL PRIMARY KEY,
+    member_id   BIGINT      NOT NULL REFERENCES members (id) ON DELETE CASCADE,
+    type        VARCHAR(30) NOT NULL,
+    enabled     BOOLEAN     NOT NULL DEFAULT TRUE,
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT uq_notification_settings UNIQUE (member_id, type)
+);
+CREATE INDEX IF NOT EXISTS idx_notification_settings_off ON notification_settings (type) WHERE enabled = FALSE;
+
 ALTER TABLE notifications      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE push_subscriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE notification_settings ENABLE ROW LEVEL SECURITY;
 
 -- ---------------------------------------------------------
 -- 최초 방장 지정: 앱에서 회원가입한 뒤 아래 실행 (아이디 바꿔서)

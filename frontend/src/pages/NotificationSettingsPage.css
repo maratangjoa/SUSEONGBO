@@ -1,0 +1,44 @@
+.setting-help {
+  margin: 0 4px 12px;
+  font-size: 13px;
+  color: var(--sub);
+}
+
+.setting-group {
+  margin-bottom: 14px;
+}
+
+.setting-group h2 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: var(--primary-dark);
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.setting-group h2 + .setting-row {
+  border-top: none;
+}
+
+.setting-row b {
+  display: block;
+  font-size: 15px;
+}
+
+.setting-row small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.setting-row.locked {
+  color: var(--muted);
+}
