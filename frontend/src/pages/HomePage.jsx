@@ -40,7 +40,7 @@ export default function HomePage() {
       {!install.installed && (
         <Link to="/notifications" className="setup">
           <Icon name="download" />
-          <span><b>앱으로 설치하고 알림 받기</b><small>새 벙·공식일정 소식을 휴대폰으로 바로 받아요</small></span>
+          <span><b>앱으로 설치하고 알림 받기</b><small>새 벙과 내 일정 소식을 휴대폰으로 바로 받아요</small></span>
           <Icon name="right" size={18} />
         </Link>
       )}
