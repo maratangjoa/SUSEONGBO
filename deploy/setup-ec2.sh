@@ -2,9 +2,10 @@
 # EC2(Ubuntu 26.04 LTS 권장, 24.04 도 가능) 처음 한 번만 실행: 프로그램 설치 + 서비스 등록
 # 사용: bash setup-ec2.sh
 set -e
-echo "== 1. 프로그램 설치 (Java 17, Nginx, HTTPS 인증서 도구, Git)"
+echo "== 1. 프로그램 설치 (Java 25, Nginx, HTTPS 인증서 도구, Git)"
 sudo apt-get update -y
-sudo apt-get install -y openjdk-17-jdk-headless nginx certbot python3-certbot-nginx git maven
+sudo apt-get install -y openjdk-25-jdk-headless nginx certbot python3-certbot-nginx git maven
+java -version 2>&1 | head -1   # openjdk 25 이어야 함
 echo "== 2. Node.js 22 (방안 B: 서버에서 화면 빌드할 때 필요)"
 . /etc/os-release
 if [ "${VERSION_ID%%.*}" -ge 26 ]; then

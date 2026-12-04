@@ -18,7 +18,7 @@
     <description>수성보 모임 일정 관리 API</description>
 
     <properties>
-        <java.version>17</java.version>
+        <java.version>25</java.version>
         <jjwt.version>0.12.6</jjwt.version>
     </properties>
 

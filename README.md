@@ -60,7 +60,7 @@
 | 영역 | 기술 |
 |---|---|
 | 프론트 | React 18 + Vite, React Router, Axios, 일반 CSS 파일 |
-| 백엔드 | Java 17, Spring Boot 3.5, Spring Security(JWT), Spring Data JPA |
+| 백엔드 | Java 25, Spring Boot 4.1, Spring Security(JWT), Spring Data JPA |
 | DB | Supabase (PostgreSQL) |
 | 서버 | AWS |
 
@@ -101,7 +101,13 @@ ssb-scheduler/
 2. 코드 올리기 (둘 중 하나)
    - GitHub 에 올린 뒤: `git clone https://github.com/내계정/ssb-scheduler.git`
    - 또는 터미널 우측 `⋮` 메뉴 → **Upload** 로 zip 업로드 → `unzip ssb-scheduler.zip`
-3. 버전 확인: `java -version` (17 이상), `mvn -v`, `node -v` (18 이상)
+3. 버전 확인: `java -version` (**25**), `mvn -v`, `node -v` (20 이상)
+   - Java 가 25 가 아니면 SDKMAN 으로 설치 (처음 한 번):
+     ```bash
+     curl -s "https://get.sdkman.io" | bash && source ~/.sdkman/bin/sdkman-init.sh
+     sdk list java | grep "25.*-tem"     # 목록에서 25.x.x-tem 이름 확인
+     sdk install java 25.x.x-tem         # 위에서 본 이름으로 바꿔 입력
+     ```
 4. 백엔드 실행 (터미널 1)
    ```bash
    cd ~/ssb-scheduler/backend
@@ -124,7 +130,7 @@ ssb-scheduler/
 ### 방안 B. GitHub Codespaces
 
 1. 코드를 GitHub 저장소에 올림 → 저장소 화면 **Code → Codespaces → Create**
-2. 터미널에서 `java -version` 으로 17 이상인지 확인 (기본 이미지에 Java·Node 포함, 없으면 `.devcontainer` 로 추가) 후 위 4~5번과 동일
+2. 터미널에서 `java -version` 으로 25 인지 확인 (기본 이미지에 Java·Node 포함, 없으면 `.devcontainer` 로 추가) 후 위 4~5번과 동일
 3. **PORTS** 탭에서 5173 주소 열기
 4. 장점: 아이패드에서 VS Code 사용감이 더 좋음 / 단점: 무료 사용량 초과 시 과금
 
