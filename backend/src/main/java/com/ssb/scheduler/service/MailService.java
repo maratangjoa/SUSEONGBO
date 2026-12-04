@@ -5,8 +5,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import com.ssb.scheduler.common.ApiException;
 
@@ -17,15 +21,39 @@ public class MailService {
     private static final Logger log = LoggerFactory.getLogger(MailService.class);
 
     private final ObjectProvider<JavaMailSender> mailSender;
+    private final ApplicationEventPublisher events;
     private final boolean enabled;
     private final String from;
 
-    public MailService(ObjectProvider<JavaMailSender> mailSender,
+    public MailService(ObjectProvider<JavaMailSender> mailSender, ApplicationEventPublisher events,
                        @Value("${app.mail.enabled}") boolean enabled,
                        @Value("${app.mail.from}") String from) {
         this.mailSender = mailSender;
+        this.events = events;
         this.enabled = enabled;
         this.from = from;
+    }
+
+    /** 메일 한 통 */
+    public record Mail(String to, String subject, String text) {
+    }
+
+    /**
+     * DB 저장이 끝난 뒤 백그라운드로 발송.
+     * 회원이 있든 없든 응답 시간이 같아져서, 응답 속도로 회원 여부를 알아낼 수 없다.
+     */
+    public void sendLater(String to, String subject, String text) {
+        events.publishEvent(new Mail(to, subject, text));
+    }
+
+    @Async
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void onMail(Mail mail) {
+        try {
+            send(mail.to(), mail.subject(), mail.text());
+        } catch (Exception e) {
+            log.error("메일 백그라운드 발송 실패: to={}", mail.to(), e);
+        }
     }
 
     @jakarta.annotation.PostConstruct

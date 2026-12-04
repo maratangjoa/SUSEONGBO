@@ -17,7 +17,7 @@ public final class NoticeDtos {
     public record NoticeRequest(
             @NotNull(message = "분류를 선택해 주세요.") NoticeCategory category,
             @NotBlank(message = "제목을 입력해 주세요.") @Size(max = 100) String title,
-            @NotBlank(message = "내용을 입력해 주세요.") String content,
+            @NotBlank(message = "내용을 입력해 주세요.") @Size(max = 5000, message = "내용은 5000자 이내입니다.") String content,
             boolean pinned) {
     }
 

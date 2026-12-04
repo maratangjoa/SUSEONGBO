@@ -76,3 +76,10 @@
   font-size: 22px;
   letter-spacing: 1px;
 }
+
+.result b.result-msg {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.5;
+}

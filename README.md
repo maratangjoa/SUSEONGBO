@@ -4,11 +4,19 @@
 
 ## 배포 전 보안 체크리스트
 1. `JWT_SECRET` 32자 이상 무작위 값 (기본값 없음, 비우면 서버 시작 안 됨)
-2. `MAIL_ENABLED=true` + Gmail 앱 비밀번호 (false 면 인증코드 메일이 안 감)
-3. HTTPS 적용 (Nginx + Let's Encrypt), `CORS_ORIGINS` 를 실제 도메인으로
-4. `.env`, VAPID 개인키, DB 비밀번호는 GitHub 에 올리지 않기 (GitHub Secrets 사용)
-5. Supabase DB 비밀번호 강하게, RLS 켜짐 유지
-6. CI 테스트(비밀번호 재설정 흐름 8개) 통과 확인, Dependabot 보안 PR 확인
+2. 메일: `MAIL_ENABLED=true`(기본값) + Gmail 앱 비밀번호. 메일 계정 없이 개발할 때만 false
+3. 도메인 `suseongbo.com` → EC2 고정 IP 연결, `deploy/nginx/` 설정 + certbot 으로 HTTPS
+4. 배포 서버 `.env` 에 `SERVER_ADDRESS=127.0.0.1` (Nginx 를 거쳐야만 접속)
+5. `.env`, VAPID 개인키, DB 비밀번호는 GitHub 에 올리지 않기 (GitHub Secrets 사용)
+6. EC2 보안 그룹: 80·443 만 전체 공개, 22(SSH)는 내 IP 만
+7. CI 테스트 통과 확인, Dependabot 보안 PR 확인
+
+## 보안 구조 요약
+- 접근 토큰(30분)은 메모리에만, 로그인 유지 토큰은 HttpOnly·Secure·SameSite=Strict 쿠키
+- 쿠키 요청은 `X-Requested-With` 헤더 필수 (CSRF 이중 방어)
+- CSP·HSTS·X-Frame-Options 등 보안 헤더, Nginx 요청 제한 + 서버 요청 횟수 제한
+- 아이디 찾기·비밀번호 재설정은 회원이 있든 없든 같은 응답 (회원 정보 노출 방지)
+- 푸시 주소는 실제 푸시 서버(구글·애플·모질라·MS)만 허용 (SSRF 방지)
 
 ## v1.5 변경
 1. **알림 설정**: 알림 → 설정(또는 내 정보 → 알림 설정)에서 알림 종류별 on/off. 끈 알림은 알림함·푸시 모두 안 옴. 방장·부방장 공지는 끌 수 없음

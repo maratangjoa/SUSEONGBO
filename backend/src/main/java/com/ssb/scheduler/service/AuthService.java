@@ -21,10 +21,10 @@ import com.ssb.scheduler.domain.auth.RefreshToken;
 import com.ssb.scheduler.domain.auth.RefreshTokenRepository;
 import com.ssb.scheduler.domain.member.Member;
 import com.ssb.scheduler.domain.member.MemberRepository;
+import com.ssb.scheduler.domain.member.MemberStatus;
 import com.ssb.scheduler.security.JwtProvider;
 import com.ssb.scheduler.security.RateLimiter;
 import com.ssb.scheduler.web.dto.AuthDtos.FindIdRequest;
-import com.ssb.scheduler.web.dto.AuthDtos.FindIdResponse;
 import com.ssb.scheduler.web.dto.AuthDtos.LoginRequest;
 import com.ssb.scheduler.web.dto.AuthDtos.ResetConfirmRequest;
 import com.ssb.scheduler.web.dto.AuthDtos.ResetRequest;
@@ -86,7 +86,8 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
-    public boolean isLoginIdAvailable(String loginId) {
+    public boolean isLoginIdAvailable(String loginId, String ip) {
+        rateLimiter.check("check-id:ip:" + ip, 30, Duration.ofMinutes(10), TOO_MANY);
         return loginId != null && !loginId.isBlank() && !memberRepository.existsByLoginId(loginId.trim());
     }
 
@@ -144,32 +145,53 @@ public class AuthService {
         }
     }
 
+    /**
+     * 아이디 찾기: 화면에 보여주지 않고 가입한 이메일로 보낸다.
+     * 회원이 있든 없든 같은 응답 → 이름·이메일로 회원 여부를 알아낼 수 없음
+     */
     @Transactional(readOnly = true)
-    public FindIdResponse findId(FindIdRequest req, String ip) {
+    public void findId(FindIdRequest req, String ip) {
         rateLimiter.check("find-id:ip:" + ip, 10, Duration.ofHours(1), TOO_MANY);
-        Member member = memberRepository.findByNameAndEmail(req.name().trim(), req.email().trim().toLowerCase())
-                .orElseThrow(() -> ApiException.notFound("일치하는 회원 정보가 없습니다."));
-        return new FindIdResponse(mask(member.getLoginId()));
+        memberRepository.findByNameAndEmail(req.name().trim(), req.email().trim().toLowerCase())
+                .filter(m -> m.isActive() || m.getStatus() == MemberStatus.PENDING)
+                .ifPresent(m -> {
+                    try {
+                        rateLimiter.check("find-id:m:" + m.getId(), 3, Duration.ofHours(1), TOO_MANY);
+                    } catch (ApiException limited) {
+                        return; // 조용히 무시 (응답은 똑같이)
+                    }
+                    mailService.sendLater(m.getEmail(), "[수성보] 아이디 안내",
+                            m.getName() + "님의 수성보 아이디는 " + m.getLoginId() + " 입니다.\n"
+                                    + "본인이 요청하지 않았다면 이 메일은 무시하셔도 됩니다.");
+                });
     }
 
     /**
-     * 인증코드 메일 발송. 같은 회원은 1분에 1번·1시간에 5번, 같은 IP 는 1시간에 10번까지.
-     * (새 코드를 받으면 틀린 횟수가 초기화되므로, 발송 횟수를 막아야 코드 맞히기를 막을 수 있다)
+     * 인증코드 메일 발송. 같은 IP 는 1시간에 10번까지.
+     * 같은 회원은 1분에 1번·1시간에 5번만 실제 발송하고, 넘으면 조용히 건너뜀
+     * (새 코드를 받으면 틀린 횟수가 초기화되므로, 발송 횟수를 막아야 코드 맞히기를 막을 수 있다).
+     * 회원이 없어도 같은 응답 → 회원 여부를 알아낼 수 없음
      */
     @Transactional
     public void requestPasswordReset(ResetRequest req, String ip) {
         rateLimiter.check("reset-req:ip:" + ip, 10, Duration.ofHours(1), TOO_MANY);
         Member member = memberRepository.findByLoginIdAndEmail(req.loginId().trim(), req.email().trim().toLowerCase())
-                .filter(m -> m.isActive() || m.getStatus() == com.ssb.scheduler.domain.member.MemberStatus.PENDING)
-                .orElseThrow(() -> ApiException.notFound("일치하는 회원 정보가 없습니다."));
-        rateLimiter.check("reset-req:m1:" + member.getId(), 1, Duration.ofMinutes(1),
-                "인증코드는 1분에 한 번만 보낼 수 있어요. 메일함(스팸함 포함)을 먼저 확인해 주세요.");
-        rateLimiter.check("reset-req:m60:" + member.getId(), 5, Duration.ofHours(1),
-                "인증코드 요청이 너무 많아요. 1시간 뒤에 다시 시도해 주세요.");
+                .filter(m -> m.isActive() || m.getStatus() == MemberStatus.PENDING)
+                .orElse(null);
+        if (member == null) {
+            return;
+        }
+        try {
+            rateLimiter.check("reset-req:m1:" + member.getId(), 1, Duration.ofMinutes(1), TOO_MANY);
+            rateLimiter.check("reset-req:m60:" + member.getId(), 5, Duration.ofHours(1), TOO_MANY);
+        } catch (ApiException limited) {
+            return;
+        }
         String code = Hashes.sixDigitCode();
         resetCodeRepository.save(new PasswordResetCode(member, Hashes.sha256(code), OffsetDateTime.now().plusMinutes(10)));
-        mailService.send(member.getEmail(), "[수성보] 비밀번호 재설정 인증코드",
-                member.getName() + "님, 인증코드는 " + code + " 입니다.\n10분 안에 입력해 주세요.");
+        mailService.sendLater(member.getEmail(), "[수성보] 비밀번호 재설정 인증코드",
+                member.getName() + "님, 인증코드는 " + code + " 입니다.\n10분 안에 입력해 주세요.\n"
+                        + "본인이 요청하지 않았다면 이 메일은 무시하셔도 됩니다.");
     }
 
     @Transactional(noRollbackFor = ApiException.class)
@@ -199,9 +221,4 @@ public class AuthService {
                 MemberResponse.of(member));
     }
 
-    /** ssbclub -> ssb**** */
-    private String mask(String loginId) {
-        int visible = Math.max(2, loginId.length() / 2);
-        return loginId.substring(0, visible) + "*".repeat(loginId.length() - visible);
-    }
 }

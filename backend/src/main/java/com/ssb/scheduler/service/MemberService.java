@@ -109,7 +109,7 @@ public class MemberService {
         m.withdraw();
     }
 
-    public void changePassword(Long id, PasswordChangeRequest req) {
+    public void changePassword(Long id, PasswordChangeRequest req, String currentRefreshToken) {
         Member m = get(id);
         if (!passwordEncoder.matches(req.currentPassword(), m.getPasswordHash())) {
             throw ApiException.badRequest("현재 비밀번호가 올바르지 않습니다.");
@@ -117,7 +117,7 @@ public class MemberService {
         Passwords.checkLength(req.newPassword());
         m.changePassword(passwordEncoder.encode(req.newPassword()));
         // 비밀번호를 바꾸면 다른 기기는 로그아웃 (비밀번호가 새어 나간 경우 대비)
-        String keep = req.refreshToken() == null || req.refreshToken().isBlank() ? "" : Hashes.sha256(req.refreshToken());
+        String keep = currentRefreshToken == null || currentRefreshToken.isBlank() ? "" : Hashes.sha256(currentRefreshToken);
         refreshTokenRepository.deleteAllByMemberIdExcept(id, keep);
     }
 

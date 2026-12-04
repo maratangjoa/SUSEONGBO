@@ -12,16 +12,15 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ssb.scheduler.service.AuthService;
 import com.ssb.scheduler.web.dto.AuthDtos.AvailableResponse;
 import com.ssb.scheduler.web.dto.AuthDtos.FindIdRequest;
-import com.ssb.scheduler.web.dto.AuthDtos.FindIdResponse;
 import com.ssb.scheduler.web.dto.AuthDtos.LoginRequest;
 import com.ssb.scheduler.web.dto.AuthDtos.MessageResponse;
-import com.ssb.scheduler.web.dto.AuthDtos.RefreshRequest;
 import com.ssb.scheduler.web.dto.AuthDtos.ResetConfirmRequest;
 import com.ssb.scheduler.web.dto.AuthDtos.ResetRequest;
 import com.ssb.scheduler.web.dto.AuthDtos.SignupRequest;
 import com.ssb.scheduler.web.dto.AuthDtos.TokenResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -31,6 +30,7 @@ import lombok.RequiredArgsConstructor;
 public class AuthController {
 
     private final AuthService authService;
+    private final AuthCookies cookies;
 
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
@@ -40,35 +40,59 @@ public class AuthController {
     }
 
     @GetMapping("/check-id")
-    public AvailableResponse checkId(@RequestParam String loginId) {
-        return new AvailableResponse(authService.isLoginIdAvailable(loginId));
+    public AvailableResponse checkId(@RequestParam String loginId, HttpServletRequest http) {
+        return new AvailableResponse(authService.isLoginIdAvailable(loginId, http.getRemoteAddr()));
     }
 
+    /** 로그인: 접근 토큰은 응답 본문, 갱신 토큰은 HttpOnly 쿠키로 */
     @PostMapping("/login")
-    public TokenResponse login(@Valid @RequestBody LoginRequest req, HttpServletRequest http) {
-        return authService.login(req, http.getRemoteAddr());
+    public TokenResponse login(@Valid @RequestBody LoginRequest req, HttpServletRequest http, HttpServletResponse res) {
+        TokenResponse t = authService.login(req, http.getRemoteAddr());
+        cookies.write(res, t.refreshToken(), t.refreshExpiresAt(), req.keepLogin());
+        return withoutRefresh(t);
     }
 
+    /** 쿠키의 갱신 토큰으로 새 접근 토큰 발급 (앱을 새로 열 때·30분마다) */
     @PostMapping("/refresh")
-    public TokenResponse refresh(@Valid @RequestBody RefreshRequest req) {
-        return authService.refresh(req.refreshToken());
+    public TokenResponse refresh(HttpServletRequest http, HttpServletResponse res) {
+        cookies.requireCsrfHeader(http);
+        AuthCookies.Found found = cookies.read(http);
+        if (found == null) {
+            throw com.ssb.scheduler.common.ApiException.unauthorized("INVALID_REFRESH", "다시 로그인해 주세요.");
+        }
+        try {
+            TokenResponse t = authService.refresh(found.token());
+            cookies.write(res, t.refreshToken(), t.refreshExpiresAt(), found.keep());
+            return withoutRefresh(t);
+        } catch (com.ssb.scheduler.common.ApiException e) {
+            cookies.clear(res);
+            throw e;
+        }
     }
 
     @PostMapping("/logout")
-    public MessageResponse logout(@RequestBody(required = false) RefreshRequest req) {
-        authService.logout(req == null ? null : req.refreshToken());
+    public MessageResponse logout(HttpServletRequest http, HttpServletResponse res) {
+        cookies.requireCsrfHeader(http);
+        AuthCookies.Found found = cookies.read(http);
+        authService.logout(found == null ? null : found.token());
+        cookies.clear(res);
         return new MessageResponse("로그아웃되었습니다.");
     }
 
+    private static TokenResponse withoutRefresh(TokenResponse t) {
+        return new TokenResponse(t.accessToken(), null, t.refreshExpiresAt(), t.member());
+    }
+
     @PostMapping("/find-id")
-    public FindIdResponse findId(@Valid @RequestBody FindIdRequest req, HttpServletRequest http) {
-        return authService.findId(req, http.getRemoteAddr());
+    public MessageResponse findId(@Valid @RequestBody FindIdRequest req, HttpServletRequest http) {
+        authService.findId(req, http.getRemoteAddr());
+        return new MessageResponse("입력한 정보와 일치하는 회원이 있으면 가입한 이메일로 아이디를 보냈어요.");
     }
 
     @PostMapping("/password-reset/request")
     public MessageResponse requestReset(@Valid @RequestBody ResetRequest req, HttpServletRequest http) {
         authService.requestPasswordReset(req, http.getRemoteAddr());
-        return new MessageResponse("가입한 이메일로 인증코드를 보냈습니다. (10분 유효)");
+        return new MessageResponse("입력한 아이디·이메일이 맞으면 가입한 이메일로 인증코드를 보냈어요. (10분 유효)");
     }
 
     @PostMapping("/password-reset/confirm")

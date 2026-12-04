@@ -65,7 +65,7 @@ public final class ScheduleDtos {
             @NotNull(message = "모집 인원을 입력해 주세요.")
             @Min(value = 2, message = "모집 인원은 2명 이상입니다.")
             @Max(value = 30, message = "모집 인원은 30명 이하입니다.") Integer capacity,
-            String description) {
+            @Size(max = 2000, message = "설명은 2000자 이내입니다.") String description) {
     }
 
     /** 일정 참여자 한 줄 (확정 / 신청 대기 공통) */

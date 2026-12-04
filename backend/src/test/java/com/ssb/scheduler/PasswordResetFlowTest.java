@@ -32,6 +32,7 @@ import com.ssb.scheduler.domain.member.MemberRepository;
 import com.ssb.scheduler.security.RateLimiter;
 
 import jakarta.mail.internet.MimeMessage;
+import jakarta.servlet.http.Cookie;
 
 /**
  * 비밀번호 재설정 전체 흐름을 실제로 실행해 보는 테스트.
@@ -47,6 +48,7 @@ import jakarta.mail.internet.MimeMessage;
         "spring.mail.username=ssb",
         "spring.mail.password=secret",
         "spring.mail.properties.mail.smtp.starttls.enable=false",
+        "spring.mail.properties.mail.smtp.starttls.required=false",
         "spring.sql.init.mode=always",
         "spring.sql.init.schema-locations=file:../db/schema.sql",
 })
@@ -145,22 +147,24 @@ class PasswordResetFlowTest {
     }
 
     @Test
-    @DisplayName("1분 안에 다시 요청하면 429, 메일은 1통만")
+    @DisplayName("1분 안에 다시 요청하면 응답은 같지만 메일은 1통만")
     void resendTooFast() throws Exception {
         Member m = newMember("oldPassword1");
         requestReset(m).andExpect(status().isOk());
-        requestReset(m).andExpect(status().isTooManyRequests());
+        requestReset(m).andExpect(status().isOk());
         assertThat(greenMail.waitForIncomingEmail(3000, 1)).isTrue();
+        Thread.sleep(1500);
         assertThat(greenMail.getReceivedMessages()).hasSize(1);
     }
 
     @Test
-    @DisplayName("아이디·이메일이 맞지 않으면 404, 메일 안 보냄")
+    @DisplayName("아이디·이메일이 맞지 않아도 같은 응답(200), 메일은 안 보냄 → 회원 여부 노출 없음")
     void unknownMember() throws Exception {
         Member m = newMember("oldPassword1");
         mvc.perform(post("/api/auth/password-reset/request").contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(Map.of("loginId", m.getLoginId(), "email", "other@suseongbo.test"))))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk());
+        Thread.sleep(1500);
         assertThat(greenMail.getReceivedMessages()).isEmpty();
     }
 
@@ -168,16 +172,85 @@ class PasswordResetFlowTest {
     @DisplayName("재설정하면 다른 기기의 로그인 유지가 풀림")
     void resetLogsOutOtherDevices() throws Exception {
         Member m = newMember("oldPassword1");
-        String body = login(m.getLoginId(), "oldPassword1", true).andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        String refresh = json.readTree(body).get("refreshToken").asText();
+        Cookie rt = login(m.getLoginId(), "oldPassword1", true).andExpect(status().isOk())
+                .andReturn().getResponse().getCookie("ssb_rt");
+        assertThat(rt).isNotNull();
 
         requestReset(m).andExpect(status().isOk());
         confirm(m, codeFrom(lastMail()), "newPassword1").andExpect(status().isOk());
 
-        mvc.perform(post("/api/auth/refresh").contentType(MediaType.APPLICATION_JSON)
-                        .content(json.writeValueAsString(Map.of("refreshToken", refresh))))
-                .andExpect(status().isUnauthorized());
+        refresh(rt).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("로그인 유지 토큰은 HttpOnly 쿠키로만 전달, 본문에는 없음 + 쿠키로 갱신")
+    void refreshTokenInHttpOnlyCookie() throws Exception {
+        Member m = newMember("oldPassword1");
+        var res = login(m.getLoginId(), "oldPassword1", true).andExpect(status().isOk())
+                .andExpect(jsonPath("$.refreshToken").doesNotExist())
+                .andReturn().getResponse();
+        String setCookie = res.getHeaders("Set-Cookie").stream().filter(h -> h.startsWith("ssb_rt=") && h.length() > 10)
+                .findFirst().orElseThrow();
+        assertThat(setCookie).contains("HttpOnly").contains("Secure").contains("SameSite=Strict").contains("Max-Age");
+        Cookie rt = res.getCookie("ssb_rt");
+
+        // 다른 사이트에서 보낸 것처럼 X-Requested-With 없으면 거절
+        mvc.perform(post("/api/auth/refresh").cookie(rt)).andExpect(status().isForbidden());
+        // 정상 갱신 → 새 접근 토큰 + 새 쿠키, 옛 쿠키는 다시 못 씀
+        var again = refresh(rt).andExpect(status().isOk()).andExpect(jsonPath("$.accessToken").isNotEmpty())
+                .andReturn().getResponse();
+        assertThat(again.getCookie("ssb_rt").getValue()).isNotEqualTo(rt.getValue());
+        refresh(rt).andExpect(status().isUnauthorized());
+
+        // 로그인 유지 안 하면 브라우저 닫으면 사라지는 쿠키 (Max-Age 없음)
+        String session = login(m.getLoginId(), "oldPassword1", false).andReturn().getResponse()
+                .getHeaders("Set-Cookie").stream().filter(h -> h.startsWith("ssb_rts=") && h.length() > 10)
+                .findFirst().orElseThrow();
+        assertThat(session).doesNotContain("Max-Age");
+    }
+
+    @Test
+    @DisplayName("아이디 찾기: 화면에 안 보여주고 이메일로 발송, 없는 회원도 같은 응답")
+    void findIdByEmail() throws Exception {
+        Member m = newMember("oldPassword1");
+        mvc.perform(post("/api/auth/find-id").contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("name", m.getName(), "email", m.getEmail()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.maskedLoginId").doesNotExist());
+        assertThat(lastMail().getContent().toString()).contains(m.getLoginId());
+
+        greenMail.purgeEmailFromAllMailboxes();
+        mvc.perform(post("/api/auth/find-id").contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("name", "없는사람", "email", "nobody@suseongbo.test"))))
+                .andExpect(status().isOk());
+        Thread.sleep(1500);
+        assertThat(greenMail.getReceivedMessages()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("푸시 주소는 실제 푸시 서버만 허용 (내부망 공격 SSRF 차단)")
+    void pushEndpointWhitelist() throws Exception {
+        Member m = newMember("oldPassword1");
+        String access = json.readTree(login(m.getLoginId(), "oldPassword1", false).andReturn().getResponse()
+                .getContentAsString()).get("accessToken").asText();
+        for (String bad : new String[] {"http://169.254.169.254/latest/meta-data", "https://localhost/x",
+                "https://fcm.googleapis.com.evil.com/x", "http://fcm.googleapis.com/x"}) {
+            subscribe(access, bad).andExpect(status().isBadRequest());
+        }
+        subscribe(access, "https://fcm.googleapis.com/fcm/send/abc123").andExpect(status().isNoContent());
+    }
+
+    @Test
+    @DisplayName("보안 헤더(CSP·클릭재킹 방지 등)가 붙음")
+    void securityHeaders() throws Exception {
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/auth/check-id")
+                        .param("loginId", "someone"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string("Content-Security-Policy", org.hamcrest.Matchers.containsString("frame-ancestors 'none'")))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string("X-Frame-Options", "DENY"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string("X-Content-Type-Options", "nosniff"));
     }
 
     @Test
@@ -222,6 +295,17 @@ class PasswordResetFlowTest {
     private ResultActions login(String loginId, String password, boolean keep) throws Exception {
         return mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("loginId", loginId, "password", password, "keepLogin", keep))));
+    }
+
+    private ResultActions refresh(Cookie rt) throws Exception {
+        return mvc.perform(post("/api/auth/refresh").cookie(rt).header("X-Requested-With", "XMLHttpRequest"));
+    }
+
+    private ResultActions subscribe(String access, String endpoint) throws Exception {
+        return mvc.perform(post("/api/push/subscribe").header("Authorization", "Bearer " + access)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("endpoint", endpoint,
+                        "keys", Map.of("p256dh", "BPtestkey", "auth", "authsecret")))));
     }
 
     private MimeMessage lastMail() {

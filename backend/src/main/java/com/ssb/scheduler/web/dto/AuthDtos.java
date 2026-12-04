@@ -42,6 +42,7 @@ public final class AuthDtos {
             boolean keepLogin) {
     }
 
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
     public record TokenResponse(String accessToken, String refreshToken, OffsetDateTime refreshExpiresAt,
                                 MemberDtos.MemberResponse member) {
     }

@@ -81,9 +81,7 @@ public final class MemberDtos {
 
     public record PasswordChangeRequest(
             @NotBlank(message = "현재 비밀번호를 입력해 주세요.") String currentPassword,
-            @NotBlank @Size(min = 8, max = 72, message = "비밀번호는 8~72자입니다.") String newPassword,
-            /** 지금 기기의 갱신 토큰. 이 기기만 로그인 유지하고 다른 기기는 로그아웃 */
-            String refreshToken) {
+            @NotBlank @Size(min = 8, max = 72, message = "비밀번호는 8~72자입니다.") String newPassword) {
     }
 
     public record RoleChangeRequest(@NotNull Role role) {

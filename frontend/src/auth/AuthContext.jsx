@@ -1,13 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import api from '../api/client';
-import {
-  clearSavedLoginId,
-  clearTokens,
-  getAccessToken,
-  getRefreshToken,
-  saveLoginId,
-  saveTokens,
-} from './tokenStore';
+import api, { refreshAccessToken } from '../api/client';
+import { clearSavedLoginId, clearTokens, hasSessionHint, markLoggedIn, saveLoginId } from './tokenStore';
 
 const AuthContext = createContext(null);
 
@@ -21,16 +14,17 @@ export function AuthProvider({ children }) {
     return data;
   }, []);
 
-  // 앱 시작 시 저장된 토큰으로 자동 로그인
+  // 앱 시작 시: 로그인한 적 있으면 쿠키로 접근 토큰을 받아 자동 로그인
   useEffect(() => {
-    if (!getAccessToken() && !getRefreshToken()) {
+    if (!hasSessionHint()) {
       setLoading(false);
       return;
     }
-    loadMe()
+    refreshAccessToken()
+      .then((data) => setMember(data.member))
       .catch(() => clearTokens())
       .finally(() => setLoading(false));
-  }, [loadMe]);
+  }, []);
 
   // 토큰 갱신 실패 시 로그아웃
   useEffect(() => {
@@ -41,7 +35,7 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async ({ loginId, password, keepLogin, rememberId }) => {
     const { data } = await api.post('/auth/login', { loginId, password, keepLogin });
-    saveTokens(data, keepLogin);
+    markLoggedIn(data.accessToken, keepLogin);
     if (rememberId) saveLoginId(loginId);
     else clearSavedLoginId();
     setMember(data.member);
@@ -50,7 +44,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     try {
-      await api.post('/auth/logout', { refreshToken: getRefreshToken() });
+      await api.post('/auth/logout');
     } catch {
       /* 서버 오류여도 기기에서는 로그아웃 */
     }

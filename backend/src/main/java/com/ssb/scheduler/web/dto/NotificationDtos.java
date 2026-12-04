@@ -37,7 +37,7 @@ public final class NotificationDtos {
     public record PushConfig(boolean enabled, String publicKey, long myDevices) {
     }
 
-    public record SubscribeKeys(@NotBlank String p256dh, @NotBlank String auth) {
+    public record SubscribeKeys(@NotBlank @Size(max = 200) String p256dh, @NotBlank @Size(max = 100) String auth) {
     }
 
     public record SubscribeRequest(@NotBlank @Size(max = 500) String endpoint, @NotNull @Valid SubscribeKeys keys) {

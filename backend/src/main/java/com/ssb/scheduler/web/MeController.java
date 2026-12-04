@@ -23,6 +23,8 @@ import com.ssb.scheduler.web.dto.MemberDtos.WithdrawRequest;
 import com.ssb.scheduler.web.dto.ScheduleDtos.DashboardResponse;
 import com.ssb.scheduler.web.dto.ScheduleDtos.MyScheduleItem;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -32,6 +34,7 @@ import lombok.RequiredArgsConstructor;
 public class MeController {
 
     private final MemberService memberService;
+    private final AuthCookies cookies;
     private final StatsService statsService;
     private final MyScheduleService myScheduleService;
 
@@ -47,15 +50,19 @@ public class MeController {
 
     @PutMapping("/me/password")
     public MessageResponse changePassword(@AuthenticationPrincipal AuthMember me,
-                                          @Valid @RequestBody PasswordChangeRequest req) {
-        memberService.changePassword(me.id(), req);
+                                          @Valid @RequestBody PasswordChangeRequest req,
+                                          HttpServletRequest http) {
+        AuthCookies.Found current = cookies.read(http); // 지금 기기는 로그인 유지
+        memberService.changePassword(me.id(), req, current == null ? null : current.token());
         return new MessageResponse("비밀번호가 변경되었습니다.");
     }
 
     /** 회원 탈퇴 */
     @DeleteMapping("/me")
-    public MessageResponse withdraw(@AuthenticationPrincipal AuthMember me, @Valid @RequestBody WithdrawRequest req) {
+    public MessageResponse withdraw(@AuthenticationPrincipal AuthMember me, @Valid @RequestBody WithdrawRequest req,
+                                    HttpServletResponse res) {
         memberService.withdraw(me.id(), req.password());
+        cookies.clear(res);
         return new MessageResponse("탈퇴가 완료되었습니다. 그동안 함께해 주셔서 감사합니다.");
     }
 

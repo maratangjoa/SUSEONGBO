@@ -1,7 +1,12 @@
 # 민감한 값은 환경변수로 넣습니다. (backend/.env.example 참고)
 server:
   port: ${PORT:8080}
-  forward-headers-strategy: framework   # Nginx/로드밸런서 뒤에서 https 인식
+  # 배포 서버에서는 127.0.0.1 → Nginx 를 거치지 않은 직접 접속 차단 (IP 위조로 요청 제한 우회 방지)
+  address: ${SERVER_ADDRESS:0.0.0.0}
+  forward-headers-strategy: framework   # Nginx 뒤에서 https·실제 접속 IP 인식
+  error:
+    include-stacktrace: never
+    include-message: never
 
 spring:
   application:
@@ -33,6 +38,10 @@ spring:
     properties:
       mail.smtp.auth: true
       mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: ${MAIL_STARTTLS_REQUIRED:true}   # 암호화 안 되면 보내지 않음
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
 
 app:
   jwt:
@@ -42,12 +51,14 @@ app:
     keep-days: 30      # '로그인 유지' 체크 시
     session-hours: 12  # 체크 안 했을 때
   mail:
-    enabled: ${MAIL_ENABLED:false}   # false 면 인증코드를 서버 로그에만 출력 (개발용)
-    from: ${MAIL_FROM:no-reply@ssb.local}
+    enabled: ${MAIL_ENABLED:true}    # 실제 메일 발송. false 면 인증코드를 서버 로그에만 출력 (개발용)
+    from: ${MAIL_FROM:${MAIL_USERNAME:}}
   push:
     # 푸시 알림 키. 만드는 법: npx web-push generate-vapid-keys  (비워두면 푸시만 꺼지고 알림함은 동작)
     public-key: ${VAPID_PUBLIC_KEY:}
     private-key: ${VAPID_PRIVATE_KEY:}
-    subject: ${VAPID_SUBJECT:mailto:admin@suseongbo.local}
+    subject: ${VAPID_SUBJECT:https://suseongbo.com}
   cors:
-    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+    allowed-origins: ${CORS_ORIGINS:https://suseongbo.com,https://www.suseongbo.com,http://localhost:5173}
+  cookie:
+    secure: ${COOKIE_SECURE:true}   # 로그인 쿠키는 HTTPS 에서만 (localhost 개발은 브라우저가 예외로 허용)
