@@ -107,8 +107,18 @@ export const dateParts = (s) => {
 };
 
 /** 방 번호 표시: '3' → '3번 방', 빈 값 → '방 미정' (장소는 항상 같음) */
+/** 입력을 방 번호 목록으로: "30, 28 29번" → ['28','29','30'] (숫자가 아닌 글자가 있으면 null) */
+export const parseRooms = (input) => {
+  if (!input || !input.trim()) return [];
+  const parts = input.replace(/[번방호]/g, ' ').split(/[\s,·/.、~-]+/).filter(Boolean);
+  if (parts.some((p) => !/^\d{1,3}$/.test(p) || Number(p) < 1)) return null;
+  return [...new Set(parts.map(Number))].sort((a, b) => a - b).map(String);
+};
+
+/** "28,29,30" → "28·29·30번 방", 비어 있으면 "방 미정" */
 export const roomText = (room) => {
   if (!room || !room.trim()) return '방 미정';
-  const r = room.trim();
-  return /^\d+$/.test(r) ? `${r}번 방` : r;
+  const rooms = parseRooms(room);
+  if (!rooms) return room.trim();
+  return rooms.length ? `${rooms.join('·')}번 방` : '방 미정';
 };

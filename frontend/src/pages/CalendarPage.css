@@ -90,12 +90,13 @@
 
 .marks {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 3px;
-  height: 16px;
+  gap: 2px;
+  min-height: 34px;
 }
 
-/* 공식일정 인원(남색) · 벙 개수(노랑): 숫자로 표시 */
+/* 공식일정 인원(남색 '공') · 벙 개수(노랑 '벙'): 따로 표시해서 서로 다른 숫자임을 구분 */
 .m-off,
 .m-meet {
   min-width: 16px;
@@ -107,6 +108,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.m-off em,
+.m-meet em {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 9px;
+  margin-right: 2px;
+  opacity: 0.85;
 }
 
 .m-off {
@@ -137,11 +147,12 @@
 
 .cal-legend i.m-off,
 .cal-legend i.m-meet {
-  min-width: 10px;
-  width: 10px;
-  height: 10px;
-  padding: 0;
-  border-radius: 3px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 4px;
+  font-style: normal;
+  font-size: 9px;
 }
 
 .cal-legend i.l-joined {

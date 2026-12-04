@@ -1,0 +1,33 @@
+.room-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 26px;
+  margin-top: 8px;
+}
+
+.room-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.room-empty {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.room-error {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.room-warn {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #a16a00;
+}

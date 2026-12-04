@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ssb.scheduler.common.ApiException;
+import com.ssb.scheduler.common.Rooms;
 import com.ssb.scheduler.common.BirthYears;
 import com.ssb.scheduler.common.Times;
 import com.ssb.scheduler.domain.member.Member;
@@ -109,11 +110,11 @@ public class OfficialService {
         if (s == null) {
             s = scheduleRepository.save(new OfficialSchedule(date));
         }
-        String value = room == null || room.isBlank() ? null : room.trim();
+        String value = Rooms.normalize(room);
         if (!Objects.equals(value, s.getRoom())) {
             s.changeRoom(value);
             notificationService.notify(sameDayMemberIds(s), me.id(), NotificationType.OFFICIAL_UPDATED,
-                    value == null ? "🚪 공식일정 방 번호가 미정으로 바뀌었어요" : "🚪 공식일정 방 번호: " + value,
+                    value == null ? "🚪 공식일정 방 번호가 미정으로 바뀌었어요" : "🚪 공식일정 방 번호: " + Rooms.label(value),
                     describe(date, null, null, value), link(date));
         }
         return toResponse(s, date, me.id());
@@ -150,7 +151,7 @@ public class OfficialService {
             sb.append(' ').append(start.toString(), 0, 5).append('~')
                     .append(end.toString().startsWith("23:59") ? "24:00" : end.toString().substring(0, 5));
         }
-        sb.append(" · ").append(room == null ? "방 미정" : (room.matches("\\d+") ? room + "번 방" : room));
+        sb.append(" · ").append(Rooms.label(room));
         return sb.toString();
     }
 

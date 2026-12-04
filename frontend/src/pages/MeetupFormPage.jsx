@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
-import { CATEGORY_COLOR, CATEGORY_OPTIONS, roomText, todayIso } from '../utils/format';
+import RoomInput, { roomValue } from '../components/RoomInput';
+import { CATEGORY_COLOR, CATEGORY_OPTIONS, todayIso } from '../utils/format';
 import './MeetupFormPage.css';
 
 export default function MeetupFormPage() {
@@ -21,17 +22,22 @@ export default function MeetupFormPage() {
     if (!editing) return;
     api.get(`/meetups/${id}`).then(({ data: m }) => setF({
       category: m.category, title: m.title, gmName: m.gmName || '', date: m.date,
-      startTime: m.startTime.slice(0, 5), endTime: m.endTime.slice(0, 5), room: m.room || '',
+      startTime: m.startTime.slice(0, 5), endTime: m.endTime.slice(0, 5), room: m.room ? m.room.split(',').join(', ') : '',
       capacity: m.capacity, description: m.description || '',
     })).catch((e) => setError(errorMessage(e)));
   }, [editing, id]);
 
   const submit = async (e) => {
     e.preventDefault();
+    const room = roomValue(f.room);
+    if (room === null) {
+      setError('방 번호는 숫자로 입력해 주세요. (예: 28, 29, 30)');
+      return;
+    }
     setBusy(true);
     setError('');
     try {
-      const body = { ...f, capacity: Number(f.capacity) };
+      const body = { ...f, room, capacity: Number(f.capacity) };
       const { data } = editing ? await api.put(`/meetups/${id}`, body) : await api.post('/meetups', body);
       navigate(`/meetups/${data.id}`, { replace: true });
     } catch (err) {
@@ -77,11 +83,7 @@ export default function MeetupFormPage() {
             <input type="time" className="input" value={f.endTime} onChange={set('endTime')} />
           </div>
         </div>
-        <div className="field">
-          <label>방 번호 (나중에 정해도 돼요)</label>
-          <input className="input" value={f.room} onChange={set('room')} maxLength={30} placeholder="예: 3 · 비워두면 방 미정" />
-          <p className="hint">{roomText(f.room)} · 방이 정해지면 벙 화면에서 바로 바꿀 수 있어요</p>
-        </div>
+        <RoomInput value={f.room} onChange={(v) => setF({ ...f, room: v })} />
         <div className="field">
           <label>모집 인원 (나 포함)</label>
           <div className="stepper">

@@ -80,16 +80,16 @@ export default function CalendarPage() {
                 aria-label={`${d.date} 공식일정 ${d.officialCount}명, 벙 ${d.meetupCount}개${d.joinedOfficial ? ', 내가 공식일정 참여' : ''}`}>
                 <span className={`num ${d.joinedOfficial ? 'joined' : ''}`}>{Number(d.date.slice(8))}</span>
                 <span className="marks">
-                  {d.officialCount > 0 && <span className="m-off">{d.officialCount}</span>}
-                  {d.meetupCount > 0 && <span className="m-meet">{d.meetupCount}</span>}
+                  {d.officialCount > 0 && <span className="m-off"><em>공</em>{d.officialCount}</span>}
+                  {d.meetupCount > 0 && <span className="m-meet"><em>벙</em>{d.meetupCount}</span>}
                 </span>
               </button>
             );
           })}
         </div>
         <div className="cal-legend">
-          <span><i className="m-off" /> 공식일정 인원</span>
-          <span><i className="m-meet" /> 벙 개수</span>
+          <span><i className="m-off">공</i> 공식일정 참여 인원</span>
+          <span><i className="m-meet">벙</i> 벙 개수 (공식일정과 별개)</span>
           <span><i className="l-joined" /> 내가 공식일정 참여</span>
           <span><i className="l-today" /> 오늘</span>
         </div>

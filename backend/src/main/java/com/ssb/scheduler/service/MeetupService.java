@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ssb.scheduler.common.ApiException;
+import com.ssb.scheduler.common.Rooms;
 import com.ssb.scheduler.common.BirthYears;
 import com.ssb.scheduler.common.Times;
 import com.ssb.scheduler.domain.meetup.Meetup;
@@ -88,7 +89,7 @@ public class MeetupService {
         }
         Member host = memberRepository.getReferenceById(hostId);
         Meetup meetup = new Meetup(req.category(), req.title().trim(), blankToNull(req.gmName()), req.date(),
-                req.startTime(), req.endTime(), blankToNull(req.room()), req.capacity().shortValue(),
+                req.startTime(), req.endTime(), Rooms.normalize(req.room()), req.capacity().shortValue(),
                 req.description(), host);
         // 주최자는 자동으로 확정 참여자에 포함
         meetup.addParticipant(MeetupParticipant.self(meetup, host, ParticipantStatus.CONFIRMED));
@@ -107,7 +108,7 @@ public class MeetupService {
             throw ApiException.badRequest("현재 확정 인원(" + meetup.participantCount() + "명)보다 적게 줄일 수 없습니다.");
         }
         meetup.update(req.category(), req.title().trim(), blankToNull(req.gmName()), req.date(), req.startTime(),
-                req.endTime(), blankToNull(req.room()), req.capacity().shortValue(), req.description());
+                req.endTime(), Rooms.normalize(req.room()), req.capacity().shortValue(), req.description());
         // 알림 ①: 벙 수정 → 참여 확정된 사람만
         notificationService.notify(confirmedMemberIds(meetup), me.id(), NotificationType.MEETUP_UPDATED,
                 "✏️ 참여 중인 벙이 수정됐어요", label(meetup) + " · " + whenText(meetup), link(meetup));
@@ -134,13 +135,13 @@ public class MeetupService {
     public MeetupResponse changeRoom(Long id, AuthMember me, String room) {
         Meetup meetup = find(id);
         checkHostOrManager(meetup, me);
-        String value = blankToNull(room);
+        String value = Rooms.normalize(room);
         if (java.util.Objects.equals(value, meetup.getRoom())) {
             return toResponse(meetup, me.id(), Times.today());
         }
         meetup.changeRoom(value);
         notificationService.notify(confirmedMemberIds(meetup), me.id(), NotificationType.MEETUP_UPDATED,
-                value == null ? "🚪 벙 방 번호가 미정으로 바뀌었어요" : "🚪 벙 방 번호가 정해졌어요: " + value,
+                value == null ? "🚪 벙 방 번호가 미정으로 바뀌었어요" : "🚪 벙 방 번호가 정해졌어요: " + Rooms.label(value),
                 label(meetup) + " · " + whenText(meetup), link(meetup));
         return toResponse(meetup, me.id(), Times.today());
     }
