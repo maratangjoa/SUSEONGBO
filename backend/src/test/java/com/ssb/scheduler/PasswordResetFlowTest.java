@@ -15,7 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -23,7 +23,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.icegreen.greenmail.configuration.GreenMailConfiguration;
 import com.icegreen.greenmail.junit5.GreenMailExtension;
 import com.icegreen.greenmail.util.ServerSetupTest;
@@ -231,7 +231,7 @@ class PasswordResetFlowTest {
     void pushEndpointWhitelist() throws Exception {
         Member m = newMember("oldPassword1");
         String access = json.readTree(login(m.getLoginId(), "oldPassword1", false).andReturn().getResponse()
-                .getContentAsString()).get("accessToken").asText();
+                .getContentAsString()).get("accessToken").asString();
         for (String bad : new String[] {"http://169.254.169.254/latest/meta-data", "https://localhost/x",
                 "https://fcm.googleapis.com.evil.com/x", "http://fcm.googleapis.com/x"}) {
             subscribe(access, bad).andExpect(status().isBadRequest());
