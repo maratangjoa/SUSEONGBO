@@ -102,11 +102,9 @@ ssb-scheduler/
    - GitHub 에 올린 뒤: `git clone https://github.com/내계정/ssb-scheduler.git`
    - 또는 터미널 우측 `⋮` 메뉴 → **Upload** 로 zip 업로드 → `unzip ssb-scheduler.zip`
 3. 버전 확인: `java -version` (**25**), `mvn -v`, `node -v` (20 이상)
-   - Java 가 25 가 아니면 SDKMAN 으로 설치 (처음 한 번):
+   - Java 가 25 가 아니면 저장소 폴더에서 한 줄 실행 (자동 확인·설치, 여러 번 실행해도 안전):
      ```bash
-     curl -s "https://get.sdkman.io" | bash && source ~/.sdkman/bin/sdkman-init.sh
-     sdk list java | grep "25.*-tem"     # 목록에서 25.x.x-tem 이름 확인
-     sdk install java 25.x.x-tem         # 위에서 본 이름으로 바꿔 입력
+     bash scripts/setup-cloudshell.sh && source ~/.sdkman/bin/sdkman-init.sh
      ```
 4. 백엔드 실행 (터미널 1)
    ```bash
