@@ -33,6 +33,12 @@ jobs:
           DB_USERNAME: postgres
           DB_PASSWORD: postgres
         run: mvn -B package
+      - name: Upload jar (7일 보관, Actions 실행 화면에서 내려받기)
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-jar
+          path: backend/target/scheduler-1.0.0.jar
+          retention-days: 7
 
   frontend:
     runs-on: ubuntu-latest

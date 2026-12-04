@@ -6,8 +6,11 @@ After=network.target
 [Service]
 User=ubuntu
 WorkingDirectory=/opt/suseongbo
+# 메모리 1GB 서버(NCP Micro) 기준 기본값. 큰 서버는 .env 에 JAVA_OPTS 를 넣어 덮어쓰기
+#   예) JAVA_OPTS=-Xms256m -Xmx1024m
+Environment="JAVA_OPTS=-Xms128m -Xmx384m -XX:MaxMetaspaceSize=192m -Xss512k -XX:+UseSerialGC"
 EnvironmentFile=/opt/suseongbo/.env
-ExecStart=/usr/bin/java -Xms256m -Xmx640m -jar /opt/suseongbo/app.jar
+ExecStart=/usr/bin/java $JAVA_OPTS -jar /opt/suseongbo/app.jar
 Restart=always
 RestartSec=5
 

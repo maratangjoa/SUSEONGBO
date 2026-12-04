@@ -5,6 +5,9 @@ server:
   address: ${SERVER_ADDRESS:0.0.0.0}
   forward-headers-strategy: framework   # Nginx 뒤에서 https·실제 접속 IP 인식
   max-http-request-header-size: 16KB   # 비정상적으로 큰 요청 헤더 차단
+  tomcat:
+    threads:
+      max: ${TOMCAT_MAX_THREADS:50}   # 동시 처리 수 (기본 200 → 소형 서버 메모리 절약, 모임 규모엔 충분)
   error:
     include-stacktrace: never
     include-message: never
