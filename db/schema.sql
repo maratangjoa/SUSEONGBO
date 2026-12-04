@@ -1,12 +1,11 @@
 -- =========================================================
--- 수성보 스케줄러 (SSB Scheduler) - Supabase(PostgreSQL) 스키마 v1.5
--- (이미 만든 DB: v1.0→migration_v1_1, v1.1→v1_2, v1.2→v1_3, v1.3→v1_4, v1.4→v1_5 를 차례로 실행)
+-- 수성보 스케줄러 (SSB Scheduler) - Supabase(PostgreSQL) 스키마 v1.7
+-- (이미 만든 DB: v1.0→migration_v1_1, v1.1→v1_2, v1.2→v1_3, v1.3→v1_4, v1.4→v1_5, v1.5·v1.6→v1_7 을 차례로 실행)
 -- Supabase 대시보드 > SQL Editor 에 붙여넣고 Run
 -- =========================================================
 
 CREATE TABLE IF NOT EXISTS members (
     id               BIGSERIAL PRIMARY KEY,
-    login_id         VARCHAR(30)  NOT NULL,
     password_hash    VARCHAR(100) NOT NULL,
     name             VARCHAR(20)  NOT NULL,
     birth_year       SMALLINT     NOT NULL,
@@ -16,17 +15,30 @@ CREATE TABLE IF NOT EXISTS members (
     bio              VARCHAR(100),            -- 기타 사항
     profile_public   BOOLEAN      NOT NULL DEFAULT true,  -- 추가 정보 공개 여부
     role             VARCHAR(10)  NOT NULL DEFAULT 'MEMBER'  CHECK (role IN ('OWNER', 'MANAGER', 'MEMBER')),
-    status           VARCHAR(10)  NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'ACTIVE', 'REJECTED', 'BANNED', 'WITHDRAWN')),
+    status           VARCHAR(10)  NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'ACTIVE')),
     approved_at      TIMESTAMPTZ,
     last_login_at    TIMESTAMPTZ,
-    withdrawn_at     TIMESTAMPTZ,
     created_at       TIMESTAMPTZ  NOT NULL DEFAULT now(),
     updated_at       TIMESTAMPTZ  NOT NULL DEFAULT now(),
-    CONSTRAINT uq_members_login_id UNIQUE (login_id),
     CONSTRAINT uq_members_name     UNIQUE (name),
     CONSTRAINT uq_members_email    UNIQUE (email)
 );
 CREATE INDEX IF NOT EXISTS idx_members_status ON members (status);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_members_email_lower ON members (lower(email));
+
+-- 이전 회원 (탈퇴·추방·가입 거절): 회원 테이블에서 지우고 최소 정보만 보관, 재가입 차단 확인용
+CREATE TABLE IF NOT EXISTS former_members (
+    id          BIGINT       PRIMARY KEY,               -- 원래 회원번호
+    name        VARCHAR(20)  NOT NULL,
+    email       VARCHAR(100) NOT NULL,
+    gender      CHAR(1)      NOT NULL CHECK (gender IN ('M', 'F')),
+    birth_year  SMALLINT     NOT NULL,
+    status      VARCHAR(10)  NOT NULL CHECK (status IN ('WITHDRAWN', 'BANNED', 'REJECTED')),
+    removed_at  TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    removed_by  BIGINT,
+    joined_at   TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_former_members_email ON former_members (lower(email));
 
 CREATE TABLE IF NOT EXISTS refresh_tokens (
     id          BIGSERIAL PRIMARY KEY,
@@ -91,7 +103,7 @@ CREATE TABLE IF NOT EXISTS meetups (
     room         VARCHAR(30),                -- 방 번호 (장소는 고정, 나중에 정해도 됨)
     capacity     SMALLINT     NOT NULL CHECK (capacity BETWEEN 2 AND 30),
     description  TEXT,
-    host_id      BIGINT       NOT NULL REFERENCES members (id) ON DELETE CASCADE,
+    host_id      BIGINT       REFERENCES members (id) ON DELETE SET NULL,   -- 주최자 삭제 시 빈칸, 지난 벙 기록은 남김
     status       VARCHAR(10)  NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN', 'CLOSED', 'CANCELED')),
     created_at   TIMESTAMPTZ  NOT NULL DEFAULT now(),
     updated_at   TIMESTAMPTZ  NOT NULL DEFAULT now()
@@ -116,6 +128,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_meetup_member_self
 -- Supabase 자동 REST API 로 외부에서 직접 읽고 쓰는 것을 막기 위해 RLS 를 켭니다.
 -- (Spring 서버는 postgres 계정(테이블 소유자)으로 접속하므로 영향 없음)
 ALTER TABLE members                 ENABLE ROW LEVEL SECURITY;
+ALTER TABLE former_members          ENABLE ROW LEVEL SECURITY;
 ALTER TABLE refresh_tokens          ENABLE ROW LEVEL SECURITY;
 ALTER TABLE password_reset_codes    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE notices                 ENABLE ROW LEVEL SECURITY;
@@ -166,5 +179,5 @@ ALTER TABLE notification_settings ENABLE ROW LEVEL SECURITY;
 
 -- ---------------------------------------------------------
 -- 최초 방장 지정: 앱에서 회원가입한 뒤 아래 실행 (아이디 바꿔서)
--- UPDATE members SET role = 'OWNER', status = 'ACTIVE', approved_at = now() WHERE login_id = '내아이디';
+-- UPDATE members SET role = 'OWNER', status = 'ACTIVE', approved_at = now() WHERE email = '내이메일@gmail.com';
 -- ---------------------------------------------------------

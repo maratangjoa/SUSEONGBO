@@ -18,7 +18,7 @@ public interface MeetupRepository extends JpaRepository<Meetup, Long> {
     @Query("select m from Meetup m where m.id = :id")
     Optional<Meetup> findByIdForUpdate(@Param("id") Long id);
 
-    @Query("select distinct m from Meetup m join fetch m.host "
+    @Query("select distinct m from Meetup m left join fetch m.host "
             + "where m.status <> com.ssb.scheduler.domain.meetup.MeetupStatus.CANCELED "
             + "and m.meetupDate between :from and :to")
     List<Meetup> findActiveInRange(@Param("from") LocalDate from, @Param("to") LocalDate to);

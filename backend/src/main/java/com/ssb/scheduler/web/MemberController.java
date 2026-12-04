@@ -63,8 +63,8 @@ public class MemberController {
 
     @PatchMapping("/{id}/reject")
     @PreAuthorize("hasAnyRole('OWNER','MANAGER')")
-    public MessageResponse reject(@PathVariable Long id) {
-        memberService.reject(id);
+    public MessageResponse reject(@AuthenticationPrincipal AuthMember me, @PathVariable Long id) {
+        memberService.reject(me, id);
         return new MessageResponse("가입을 거절했습니다.");
     }
 
@@ -72,7 +72,7 @@ public class MemberController {
     @PreAuthorize("hasRole('OWNER')")
     public MessageResponse ban(@AuthenticationPrincipal AuthMember me, @PathVariable Long id) {
         memberService.ban(me, id);
-        return new MessageResponse("강퇴 처리했습니다.");
+        return new MessageResponse("추방했습니다.");
     }
 
     @PatchMapping("/{id}/role")

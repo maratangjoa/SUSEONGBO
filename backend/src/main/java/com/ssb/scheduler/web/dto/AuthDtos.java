@@ -15,9 +15,6 @@ public final class AuthDtos {
     }
 
     public record SignupRequest(
-            @NotBlank(message = "아이디를 입력해 주세요.")
-            @Pattern(regexp = "^[a-zA-Z0-9]{4,20}$", message = "아이디는 영문·숫자 4~20자입니다.")
-            String loginId,
             @NotBlank(message = "비밀번호를 입력해 주세요.")
             @Size(min = 8, max = 72, message = "비밀번호는 8~72자입니다.")
             String password,
@@ -32,13 +29,14 @@ public final class AuthDtos {
             String gender,
             @NotBlank(message = "이메일을 입력해 주세요.")
             @Email(message = "이메일 형식이 올바르지 않습니다.")
+            @Size(max = 100, message = "이메일은 100자 이하입니다.")
             String email,
-            List<String> preferredGames) {
+            @Size(max = 4) List<@Size(max = 20) String> preferredGames) {
     }
 
     public record LoginRequest(
-            @NotBlank(message = "아이디를 입력해 주세요.") String loginId,
-            @NotBlank(message = "비밀번호를 입력해 주세요.") String password,
+            @NotBlank(message = "이메일을 입력해 주세요.") @Size(max = 100) String email,
+            @NotBlank(message = "비밀번호를 입력해 주세요.") @Size(max = 72) String password,
             boolean keepLogin) {
     }
 
@@ -47,29 +45,18 @@ public final class AuthDtos {
                                 MemberDtos.MemberResponse member) {
     }
 
-    public record RefreshRequest(@NotBlank String refreshToken) {
-    }
-
-    public record FindIdRequest(
-            @NotBlank(message = "이름을 입력해 주세요.") String name,
-            @NotBlank(message = "이메일을 입력해 주세요.") @Email(message = "이메일 형식이 올바르지 않습니다.") String email) {
-    }
-
-    public record FindIdResponse(String maskedLoginId) {
-    }
-
     public record ResetRequest(
-            @NotBlank(message = "아이디를 입력해 주세요.") String loginId,
-            @NotBlank(message = "이메일을 입력해 주세요.") @Email(message = "이메일 형식이 올바르지 않습니다.") String email) {
+            @NotBlank(message = "이메일을 입력해 주세요.") @Email(message = "이메일 형식이 올바르지 않습니다.") @Size(max = 100) String email) {
     }
 
     public record ResetConfirmRequest(
-            @NotBlank(message = "아이디를 입력해 주세요.") String loginId,
+            @NotBlank(message = "이메일을 입력해 주세요.") @Size(max = 100) String email,
             @NotBlank(message = "인증코드를 입력해 주세요.") @Pattern(regexp = "^\\s*\\d{6}\\s*$", message = "인증코드는 숫자 6자리입니다.") String code,
             @NotBlank @Size(min = 8, max = 72, message = "비밀번호는 8~72자입니다.") String newPassword) {
     }
 
-    public record AvailableResponse(boolean available) {
+    /** 이메일 사용 가능 여부 + 안 되는 이유 */
+    public record AvailableResponse(boolean available, String reason) {
     }
 
     public record MessageResponse(String message) {

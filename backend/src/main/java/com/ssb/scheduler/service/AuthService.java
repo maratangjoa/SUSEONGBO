@@ -24,7 +24,7 @@ import com.ssb.scheduler.domain.member.MemberRepository;
 import com.ssb.scheduler.domain.member.MemberStatus;
 import com.ssb.scheduler.security.JwtProvider;
 import com.ssb.scheduler.security.RateLimiter;
-import com.ssb.scheduler.web.dto.AuthDtos.FindIdRequest;
+import com.ssb.scheduler.web.dto.AuthDtos.AvailableResponse;
 import com.ssb.scheduler.web.dto.AuthDtos.LoginRequest;
 import com.ssb.scheduler.web.dto.AuthDtos.ResetConfirmRequest;
 import com.ssb.scheduler.web.dto.AuthDtos.ResetRequest;
@@ -43,12 +43,13 @@ public class AuthService {
     private final JwtProvider jwtProvider;
     private final MailService mailService;
     private final RateLimiter rateLimiter;
+    private final EmailPolicy emailPolicy;
     private final long keepDays;
     private final long sessionHours;
 
     public AuthService(MemberRepository memberRepository, RefreshTokenRepository refreshTokenRepository,
                        PasswordResetCodeRepository resetCodeRepository, PasswordEncoder passwordEncoder,
-                       JwtProvider jwtProvider, MailService mailService, RateLimiter rateLimiter,
+                       JwtProvider jwtProvider, MailService mailService, RateLimiter rateLimiter, EmailPolicy emailPolicy,
                        @Value("${app.refresh.keep-days}") long keepDays,
                        @Value("${app.refresh.session-hours}") long sessionHours) {
         this.memberRepository = memberRepository;
@@ -58,65 +59,62 @@ public class AuthService {
         this.jwtProvider = jwtProvider;
         this.mailService = mailService;
         this.rateLimiter = rateLimiter;
+        this.emailPolicy = emailPolicy;
         this.keepDays = keepDays;
         this.sessionHours = sessionHours;
     }
 
     private static final String TOO_MANY = "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.";
 
+    /** 회원가입: 이메일이 로그인 아이디. 회원·이전 회원 테이블 모두 확인 */
     @Transactional
     public void signup(SignupRequest req, String ip) {
         rateLimiter.check("signup:ip:" + ip, 10, Duration.ofHours(1), TOO_MANY);
         Passwords.checkLength(req.password());
-        String loginId = req.loginId().trim();
         String name = req.name().trim();
-        String email = req.email().trim().toLowerCase();
-        if (memberRepository.existsByLoginId(loginId)) {
-            throw ApiException.conflict("이미 사용 중인 아이디입니다.");
-        }
+        String email = EmailPolicy.normalize(req.email());
+        emailPolicy.checkAvailable(email, null);
         if (memberRepository.existsByName(name)) {
             throw ApiException.conflict("이미 사용 중인 이름입니다. 구분할 수 있게 바꿔 주세요. (예: 유진A)");
         }
-        if (memberRepository.existsByEmail(email)) {
-            throw ApiException.conflict("이미 가입된 이메일입니다.");
-        }
-        Member member = new Member(loginId, passwordEncoder.encode(req.password()), name,
-                BirthYears.toFullYear(req.birthYear()), req.gender(), email, MemberDtos.joinGames(req.preferredGames()));
+        Member member = new Member(email, passwordEncoder.encode(req.password()), name,
+                BirthYears.toFullYear(req.birthYear()), req.gender(), MemberDtos.joinGames(req.preferredGames()));
         memberRepository.save(member);
     }
 
+    /** 가입 화면 '중복 확인': 사용 가능 여부와 이유 */
     @Transactional(readOnly = true)
-    public boolean isLoginIdAvailable(String loginId, String ip) {
-        rateLimiter.check("check-id:ip:" + ip, 30, Duration.ofMinutes(10), TOO_MANY);
-        return loginId != null && !loginId.isBlank() && !memberRepository.existsByLoginId(loginId.trim());
+    public AvailableResponse checkEmail(String email, String ip) {
+        rateLimiter.check("check-email:ip:" + ip, 30, Duration.ofMinutes(10), TOO_MANY);
+        if (email == null || email.isBlank() || email.length() > 100 || !email.contains("@")) {
+            return new AvailableResponse(false, "이메일 형식이 올바르지 않습니다.");
+        }
+        String reason = emailPolicy.reasonIfUnavailable(email);
+        return new AvailableResponse(reason == null, reason);
     }
 
     /**
-     * 로그인. 같은 아이디로 15분에 10번 틀리면 15분 동안 막고,
+     * 로그인(이메일 + 비밀번호). 같은 이메일로 15분에 10번 틀리면 15분 동안 막고,
      * 같은 IP 에서는 15분에 30번까지만 시도할 수 있다 (비밀번호 맞히기 공격 방지).
      */
     @Transactional
     public TokenResponse login(LoginRequest req, String ip) {
-        String loginId = req.loginId().trim();
-        String failKey = "login-fail:id:" + loginId.toLowerCase();
+        String email = EmailPolicy.normalize(req.email());
+        String failKey = "login-fail:" + email;
         rateLimiter.check("login:ip:" + ip, 30, Duration.ofMinutes(15), TOO_MANY);
         rateLimiter.ensureBelow(failKey, 10, Duration.ofMinutes(15),
                 "비밀번호를 여러 번 틀려 15분 동안 로그인이 제한됩니다. 비밀번호를 잊었다면 재설정해 주세요.");
-        Member member = memberRepository.findByLoginId(loginId)
+        Member member = memberRepository.findByEmailIgnoreCase(email)
                 .filter(m -> passwordEncoder.matches(req.password(), m.getPasswordHash()))
                 .orElse(null);
         if (member == null) {
             rateLimiter.record(failKey);
-            throw ApiException.unauthorized("BAD_CREDENTIALS", "아이디 또는 비밀번호가 올바르지 않습니다.");
+            throw ApiException.unauthorized("BAD_CREDENTIALS", "이메일 또는 비밀번호가 올바르지 않습니다.");
         }
         rateLimiter.reset(failKey);
 
-        switch (member.getStatus()) {
-            case PENDING -> throw new ApiException(HttpStatus.FORBIDDEN, "PENDING", "방장 승인 대기 중입니다. 승인 후 이용할 수 있어요.");
-            case REJECTED -> throw new ApiException(HttpStatus.FORBIDDEN, "REJECTED", "가입이 거절된 계정입니다.");
-            case BANNED -> throw new ApiException(HttpStatus.FORBIDDEN, "BANNED", "이용이 제한된 계정입니다.");
-            case WITHDRAWN -> throw new ApiException(HttpStatus.FORBIDDEN, "WITHDRAWN", "탈퇴한 계정입니다.");
-            default -> { }
+        if (member.getStatus() == MemberStatus.PENDING) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "PENDING", "방장 승인 대기 중입니다. 승인 후 이용할 수 있어요.");
         }
         member.markLogin();
         OffsetDateTime expiresAt = req.keepLogin()
@@ -146,27 +144,6 @@ public class AuthService {
     }
 
     /**
-     * 아이디 찾기: 화면에 보여주지 않고 가입한 이메일로 보낸다.
-     * 회원이 있든 없든 같은 응답 → 이름·이메일로 회원 여부를 알아낼 수 없음
-     */
-    @Transactional(readOnly = true)
-    public void findId(FindIdRequest req, String ip) {
-        rateLimiter.check("find-id:ip:" + ip, 10, Duration.ofHours(1), TOO_MANY);
-        memberRepository.findByNameAndEmail(req.name().trim(), req.email().trim().toLowerCase())
-                .filter(m -> m.isActive() || m.getStatus() == MemberStatus.PENDING)
-                .ifPresent(m -> {
-                    try {
-                        rateLimiter.check("find-id:m:" + m.getId(), 3, Duration.ofHours(1), TOO_MANY);
-                    } catch (ApiException limited) {
-                        return; // 조용히 무시 (응답은 똑같이)
-                    }
-                    mailService.sendLater(m.getEmail(), "[수성보] 아이디 안내",
-                            m.getName() + "님의 수성보 아이디는 " + m.getLoginId() + " 입니다.\n"
-                                    + "본인이 요청하지 않았다면 이 메일은 무시하셔도 됩니다.");
-                });
-    }
-
-    /**
      * 인증코드 메일 발송. 같은 IP 는 1시간에 10번까지.
      * 같은 회원은 1분에 1번·1시간에 5번만 실제 발송하고, 넘으면 조용히 건너뜀
      * (새 코드를 받으면 틀린 횟수가 초기화되므로, 발송 횟수를 막아야 코드 맞히기를 막을 수 있다).
@@ -175,9 +152,7 @@ public class AuthService {
     @Transactional
     public void requestPasswordReset(ResetRequest req, String ip) {
         rateLimiter.check("reset-req:ip:" + ip, 10, Duration.ofHours(1), TOO_MANY);
-        Member member = memberRepository.findByLoginIdAndEmail(req.loginId().trim(), req.email().trim().toLowerCase())
-                .filter(m -> m.isActive() || m.getStatus() == MemberStatus.PENDING)
-                .orElse(null);
+        Member member = memberRepository.findByEmailIgnoreCase(EmailPolicy.normalize(req.email())).orElse(null);
         if (member == null) {
             return;
         }
@@ -198,7 +173,7 @@ public class AuthService {
     public void confirmPasswordReset(ResetConfirmRequest req, String ip) {
         rateLimiter.check("reset-confirm:ip:" + ip, 20, Duration.ofMinutes(15), TOO_MANY);
         Passwords.checkLength(req.newPassword());
-        Member member = memberRepository.findByLoginId(req.loginId().trim())
+        Member member = memberRepository.findByEmailIgnoreCase(EmailPolicy.normalize(req.email()))
                 .orElseThrow(() -> ApiException.badRequest("인증코드가 올바르지 않습니다."));
         PasswordResetCode code = resetCodeRepository.findFirstByMemberIdOrderByCreatedAtDesc(member.getId())
                 .filter(PasswordResetCode::isUsable)

@@ -40,12 +40,12 @@ public final class MemberDtos {
     }
 
     /** 내 정보 (이메일 포함) */
-    public record MemberResponse(Long id, String loginId, String name, int birthYear, String gender, String email,
-                                 List<String> preferredGames, String bio, boolean profilePublic,
+    public record MemberResponse(Long id, String name, int birthYear, String gender, String email,
+                                 @Size(max = 4) List<@Size(max = 20) String> preferredGames, String bio, boolean profilePublic,
                                  Role role, MemberStatus status) {
 
         public static MemberResponse of(Member m) {
-            return new MemberResponse(m.getId(), m.getLoginId(), m.getName(), m.getBirthYear(), m.getGender(),
+            return new MemberResponse(m.getId(), m.getName(), m.getBirthYear(), m.getGender(),
                     m.getEmail(), splitGames(m.getPreferredGames()), m.getBio(), m.isProfilePublic(),
                     m.getRole(), m.getStatus());
         }
@@ -53,11 +53,11 @@ public final class MemberDtos {
 
     /** 다른 회원 프로필 보기. 비공개면 preferredGames·bio 는 null */
     public record ProfileView(Long id, String name, int birthYear, String gender, Role role, boolean profilePublic,
-                              List<String> preferredGames, String bio) {
+                              @Size(max = 4) List<@Size(max = 20) String> preferredGames, String bio) {
     }
 
     /** 인원 명단 한 줄 */
-    public record MemberListItem(Long id, String name, int birthYear, String gender, List<String> preferredGames,
+    public record MemberListItem(Long id, String name, int birthYear, String gender, @Size(max = 4) List<@Size(max = 20) String> preferredGames,
                                  boolean profilePublic, Role role, MemberStatus status, LocalDate lastParticipationDate,
                                  long thisMonthCount, String email, OffsetDateTime joinedAt) {
     }
@@ -66,8 +66,8 @@ public final class MemberDtos {
     public record ProfileUpdateRequest(
             @NotNull(message = "출생연도 뒤 2자리를 입력해 주세요.") Integer birthYear,
             @NotBlank @Pattern(regexp = "^[MF]$", message = "성별을 선택해 주세요.") String gender,
-            @Email(message = "이메일 형식이 올바르지 않습니다.") String email,
-            List<String> preferredGames,
+            @Email(message = "이메일 형식이 올바르지 않습니다.") @Size(max = 100, message = "이메일은 100자 이하입니다.") String email,
+            @Size(max = 4) List<@Size(max = 20) String> preferredGames,
             @Size(max = 100, message = "기타 사항은 100자 이내입니다.") String bio,
             boolean profilePublic) {
     }
@@ -76,11 +76,11 @@ public final class MemberDtos {
             @NotBlank(message = "이름을 입력해 주세요.") @Size(max = 20, message = "이름은 20자 이하입니다.") String name) {
     }
 
-    public record WithdrawRequest(@NotBlank(message = "비밀번호를 입력해 주세요.") String password) {
+    public record WithdrawRequest(@NotBlank(message = "비밀번호를 입력해 주세요.") @Size(max = 72) String password) {
     }
 
     public record PasswordChangeRequest(
-            @NotBlank(message = "현재 비밀번호를 입력해 주세요.") String currentPassword,
+            @NotBlank(message = "현재 비밀번호를 입력해 주세요.") @Size(max = 72) String currentPassword,
             @NotBlank @Size(min = 8, max = 72, message = "비밀번호는 8~72자입니다.") String newPassword) {
     }
 

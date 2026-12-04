@@ -9,17 +9,14 @@ import org.springframework.data.repository.query.Param;
 
 public interface MemberRepository extends JpaRepository<Member, Long> {
 
-    Optional<Member> findByLoginId(String loginId);
-
-    Optional<Member> findByNameAndEmail(String name, String email);
-
-    Optional<Member> findByLoginIdAndEmail(String loginId, String email);
-
-    boolean existsByLoginId(String loginId);
+    Optional<Member> findByEmailIgnoreCase(String email);
 
     boolean existsByName(String name);
 
-    boolean existsByEmail(String email);
+    /** 회원 삭제 (참여·알림 등은 DB 에서 함께 삭제, 지난 벙의 주최자는 빈칸으로) */
+    @org.springframework.data.jpa.repository.Modifying
+    @Query("delete from Member m where m.id = :id")
+    void hardDelete(@Param("id") Long id);
 
     List<Member> findByStatusOrderByNameAsc(MemberStatus status);
 

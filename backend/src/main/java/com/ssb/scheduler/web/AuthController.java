@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ssb.scheduler.service.AuthService;
 import com.ssb.scheduler.web.dto.AuthDtos.AvailableResponse;
-import com.ssb.scheduler.web.dto.AuthDtos.FindIdRequest;
 import com.ssb.scheduler.web.dto.AuthDtos.LoginRequest;
 import com.ssb.scheduler.web.dto.AuthDtos.MessageResponse;
 import com.ssb.scheduler.web.dto.AuthDtos.ResetConfirmRequest;
@@ -39,9 +38,9 @@ public class AuthController {
         return new MessageResponse("가입 신청이 완료되었습니다. 방장 승인 후 로그인할 수 있어요.");
     }
 
-    @GetMapping("/check-id")
-    public AvailableResponse checkId(@RequestParam String loginId, HttpServletRequest http) {
-        return new AvailableResponse(authService.isLoginIdAvailable(loginId, http.getRemoteAddr()));
+    @GetMapping("/check-email")
+    public AvailableResponse checkEmail(@RequestParam String email, HttpServletRequest http) {
+        return authService.checkEmail(email, http.getRemoteAddr());
     }
 
     /** 로그인: 접근 토큰은 응답 본문, 갱신 토큰은 HttpOnly 쿠키로 */
@@ -81,12 +80,6 @@ public class AuthController {
 
     private static TokenResponse withoutRefresh(TokenResponse t) {
         return new TokenResponse(t.accessToken(), null, t.refreshExpiresAt(), t.member());
-    }
-
-    @PostMapping("/find-id")
-    public MessageResponse findId(@Valid @RequestBody FindIdRequest req, HttpServletRequest http) {
-        authService.findId(req, http.getRemoteAddr());
-        return new MessageResponse("입력한 정보와 일치하는 회원이 있으면 가입한 이메일로 아이디를 보냈어요.");
     }
 
     @PostMapping("/password-reset/request")

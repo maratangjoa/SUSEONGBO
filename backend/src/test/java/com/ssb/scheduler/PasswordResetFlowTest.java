@@ -100,15 +100,15 @@ class PasswordResetFlowTest {
         String wrong = code.equals("000000") ? "111111" : "000000";
         confirm(m, wrong, "newPassword1").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("인증코드가 올바르지 않습니다."));
-        login(m.getLoginId(), "oldPassword1", false).andExpect(status().isOk());
+        login(m.getEmail(), "oldPassword1", false).andExpect(status().isOk());
 
         // 4) 맞는 코드 → 변경 성공
         confirm(m, code, "newPassword1").andExpect(status().isOk());
 
         // 5) 새 비밀번호로 로그인 성공, 옛 비밀번호는 실패
-        login(m.getLoginId(), "newPassword1", false).andExpect(status().isOk())
+        login(m.getEmail(), "newPassword1", false).andExpect(status().isOk())
                 .andExpect(jsonPath("$.accessToken").isNotEmpty());
-        login(m.getLoginId(), "oldPassword1", false).andExpect(status().isUnauthorized());
+        login(m.getEmail(), "oldPassword1", false).andExpect(status().isUnauthorized());
 
         // 6) 같은 코드는 다시 못 씀
         confirm(m, code, "anotherPass1").andExpect(status().isBadRequest());
@@ -158,11 +158,11 @@ class PasswordResetFlowTest {
     }
 
     @Test
-    @DisplayName("아이디·이메일이 맞지 않아도 같은 응답(200), 메일은 안 보냄 → 회원 여부 노출 없음")
+    @DisplayName("가입하지 않은 이메일도 같은 응답(200), 메일은 안 보냄 → 회원 여부 노출 없음")
     void unknownMember() throws Exception {
         Member m = newMember("oldPassword1");
         mvc.perform(post("/api/auth/password-reset/request").contentType(MediaType.APPLICATION_JSON)
-                        .content(json.writeValueAsString(Map.of("loginId", m.getLoginId(), "email", "other@suseongbo.test"))))
+                        .content(json.writeValueAsString(Map.of("email", "other@suseongbo.test"))))
                 .andExpect(status().isOk());
         Thread.sleep(1500);
         assertThat(greenMail.getReceivedMessages()).isEmpty();
@@ -172,7 +172,7 @@ class PasswordResetFlowTest {
     @DisplayName("재설정하면 다른 기기의 로그인 유지가 풀림")
     void resetLogsOutOtherDevices() throws Exception {
         Member m = newMember("oldPassword1");
-        Cookie rt = tokenCookie(login(m.getLoginId(), "oldPassword1", true).andExpect(status().isOk())
+        Cookie rt = tokenCookie(login(m.getEmail(), "oldPassword1", true).andExpect(status().isOk())
                 .andReturn().getResponse(), "ssb_rt");
         rt = tokenCookie(refresh(rt).andExpect(status().isOk()).andReturn().getResponse(), "ssb_rt"); // 쿠키 동작 확인 + 갱신된 쿠키
 
@@ -186,7 +186,7 @@ class PasswordResetFlowTest {
     @DisplayName("로그인 유지 토큰은 HttpOnly 쿠키로만 전달, 본문에는 없음 + 쿠키로 갱신")
     void refreshTokenInHttpOnlyCookie() throws Exception {
         Member m = newMember("oldPassword1");
-        var res = login(m.getLoginId(), "oldPassword1", true).andExpect(status().isOk())
+        var res = login(m.getEmail(), "oldPassword1", true).andExpect(status().isOk())
                 .andExpect(jsonPath("$.refreshToken").doesNotExist())
                 .andReturn().getResponse();
         String setCookie = res.getHeaders("Set-Cookie").stream().filter(h -> h.startsWith("ssb_rt=") && h.length() > 10)
@@ -203,34 +203,17 @@ class PasswordResetFlowTest {
         refresh(rt).andExpect(status().isUnauthorized());
 
         // 로그인 유지 안 하면 브라우저 닫으면 사라지는 쿠키 (Max-Age 없음)
-        String session = login(m.getLoginId(), "oldPassword1", false).andReturn().getResponse()
+        String session = login(m.getEmail(), "oldPassword1", false).andReturn().getResponse()
                 .getHeaders("Set-Cookie").stream().filter(h -> h.startsWith("ssb_rts=") && h.length() > 10)
                 .findFirst().orElseThrow();
         assertThat(session).doesNotContain("Max-Age");
     }
 
     @Test
-    @DisplayName("아이디 찾기: 화면에 안 보여주고 이메일로 발송, 없는 회원도 같은 응답")
-    void findIdByEmail() throws Exception {
-        Member m = newMember("oldPassword1");
-        mvc.perform(post("/api/auth/find-id").contentType(MediaType.APPLICATION_JSON)
-                        .content(json.writeValueAsString(Map.of("name", m.getName(), "email", m.getEmail()))))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.maskedLoginId").doesNotExist());
-        assertThat(lastMail().getContent().toString()).contains(m.getLoginId());
-
-        greenMail.purgeEmailFromAllMailboxes();
-        mvc.perform(post("/api/auth/find-id").contentType(MediaType.APPLICATION_JSON)
-                        .content(json.writeValueAsString(Map.of("name", "없는사람", "email", "nobody@suseongbo.test"))))
-                .andExpect(status().isOk());
-        Thread.sleep(1500);
-        assertThat(greenMail.getReceivedMessages()).isEmpty();
-    }
-
-    @Test
     @DisplayName("푸시 주소는 실제 푸시 서버만 허용 (내부망 공격 SSRF 차단)")
     void pushEndpointWhitelist() throws Exception {
         Member m = newMember("oldPassword1");
-        String access = json.readTree(login(m.getLoginId(), "oldPassword1", false).andReturn().getResponse()
+        String access = json.readTree(login(m.getEmail(), "oldPassword1", false).andReturn().getResponse()
                 .getContentAsString()).get("accessToken").asString();
         for (String bad : new String[] {"http://169.254.169.254/latest/meta-data", "https://localhost/x",
                 "https://fcm.googleapis.com.evil.com/x", "http://fcm.googleapis.com/x"}) {
@@ -242,8 +225,8 @@ class PasswordResetFlowTest {
     @Test
     @DisplayName("보안 헤더(CSP·클릭재킹 방지 등)가 붙음")
     void securityHeaders() throws Exception {
-        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/auth/check-id")
-                        .param("loginId", "someone"))
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/auth/check-email")
+                        .param("email", "someone@suseongbo.test"))
                 .andExpect(status().isOk())
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
                         .string("Content-Security-Policy", org.hamcrest.Matchers.containsString("frame-ancestors 'none'")))
@@ -267,34 +250,33 @@ class PasswordResetFlowTest {
     void loginLockout() throws Exception {
         Member m = newMember("oldPassword1");
         for (int i = 0; i < 10; i++) {
-            login(m.getLoginId(), "wrongPass" + i, false).andExpect(status().isUnauthorized());
+            login(m.getEmail(), "wrongPass" + i, false).andExpect(status().isUnauthorized());
         }
-        login(m.getLoginId(), "oldPassword1", false).andExpect(status().isTooManyRequests());
+        login(m.getEmail(), "oldPassword1", false).andExpect(status().isTooManyRequests());
     }
 
     // ---------- 도우미 ----------
 
     private Member newMember(String rawPassword) {
         String id = "t" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
-        Member m = new Member(id, passwordEncoder.encode(rawPassword), id, (short) 1998, "M",
-                id + "@suseongbo.test", null);
+        Member m = new Member(id + "@suseongbo.test", passwordEncoder.encode(rawPassword), id, (short) 1998, "M", null);
         m.approve();
         return memberRepository.save(m);
     }
 
     private ResultActions requestReset(Member m) throws Exception {
         return mvc.perform(post("/api/auth/password-reset/request").contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(Map.of("loginId", m.getLoginId(), "email", m.getEmail()))));
+                .content(json.writeValueAsString(Map.of("email", m.getEmail()))));
     }
 
     private ResultActions confirm(Member m, String code, String newPassword) throws Exception {
         return mvc.perform(post("/api/auth/password-reset/confirm").contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(Map.of("loginId", m.getLoginId(), "code", code, "newPassword", newPassword))));
+                .content(json.writeValueAsString(Map.of("email", m.getEmail(), "code", code, "newPassword", newPassword))));
     }
 
-    private ResultActions login(String loginId, String password, boolean keep) throws Exception {
+    private ResultActions login(String email, String password, boolean keep) throws Exception {
         return mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(Map.of("loginId", loginId, "password", password, "keepLogin", keep))));
+                .content(json.writeValueAsString(Map.of("email", email, "password", password, "keepLogin", keep))));
     }
 
     /** 응답에서 값이 있는 로그인 쿠키 꺼내기 */

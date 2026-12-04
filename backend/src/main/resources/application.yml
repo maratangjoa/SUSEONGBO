@@ -4,6 +4,7 @@ server:
   # 배포 서버에서는 127.0.0.1 → Nginx 를 거치지 않은 직접 접속 차단 (IP 위조로 요청 제한 우회 방지)
   address: ${SERVER_ADDRESS:0.0.0.0}
   forward-headers-strategy: framework   # Nginx 뒤에서 https·실제 접속 IP 인식
+  max-http-request-header-size: 16KB   # 비정상적으로 큰 요청 헤더 차단
   error:
     include-stacktrace: never
     include-message: never
@@ -60,5 +61,6 @@ app:
     subject: ${VAPID_SUBJECT:https://suseongbo.com}
   cors:
     allowed-origins: ${CORS_ORIGINS:https://suseongbo.com,https://www.suseongbo.com,http://localhost:5173}
+  admin-contact: ${ADMIN_CONTACT:형원, 린아}   # 재가입 문의 안내에 나오는 관리자 이름
   cookie:
     secure: ${COOKIE_SECURE:true}   # 로그인 쿠키는 HTTPS 에서만 (localhost 개발은 브라우저가 예외로 허용)

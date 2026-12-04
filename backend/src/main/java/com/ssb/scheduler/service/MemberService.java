@@ -17,6 +17,9 @@ import com.ssb.scheduler.common.Hashes;
 import com.ssb.scheduler.common.Passwords;
 import com.ssb.scheduler.common.Times;
 import com.ssb.scheduler.domain.auth.RefreshTokenRepository;
+import com.ssb.scheduler.domain.former.FormerMember;
+import com.ssb.scheduler.domain.former.FormerMemberRepository;
+import com.ssb.scheduler.domain.former.FormerStatus;
 import com.ssb.scheduler.domain.meetup.MeetupParticipant;
 import com.ssb.scheduler.domain.meetup.MeetupParticipantRepository;
 import com.ssb.scheduler.domain.meetup.MeetupStatus;
@@ -50,6 +53,9 @@ public class MemberService {
     private final StatsService statsService;
     private final PasswordEncoder passwordEncoder;
     private final PushSubscriptionRepository pushSubscriptionRepository;
+    private final FormerMemberRepository formerMemberRepository;
+    private final EmailPolicy emailPolicy;
+    private final jakarta.persistence.EntityManager entityManager;
 
     public Member get(Long id) {
         return memberRepository.findById(id).orElseThrow(() -> ApiException.notFound("회원을 찾을 수 없습니다."));
@@ -63,9 +69,9 @@ public class MemberService {
     /** 내 프로필 수정. 이름은 방장만 바꿀 수 있어 제외 */
     public MemberResponse updateProfile(Long id, ProfileUpdateRequest req) {
         Member m = get(id);
-        String email = req.email() == null || req.email().isBlank() ? m.getEmail() : req.email().trim().toLowerCase();
-        if (!m.getEmail().equals(email) && memberRepository.existsByEmail(email)) {
-            throw ApiException.conflict("이미 사용 중인 이메일입니다.");
+        String email = req.email() == null || req.email().isBlank() ? m.getEmail() : EmailPolicy.normalize(req.email());
+        if (!m.getEmail().equalsIgnoreCase(email)) {
+            emailPolicy.checkAvailable(email, id); // 회원·이전 회원 테이블 모두 확인 (이메일 = 로그인 아이디)
         }
         String bio = req.bio() == null || req.bio().isBlank() ? null : req.bio().trim();
         m.updateProfile(BirthYears.toFullYear(req.birthYear()), req.gender(), email,
@@ -105,8 +111,7 @@ public class MemberService {
         if (!passwordEncoder.matches(password, m.getPasswordHash())) {
             throw ApiException.badRequest("비밀번호가 올바르지 않습니다.");
         }
-        cancelUpcoming(id);
-        m.withdraw();
+        remove(m, FormerStatus.WITHDRAWN, null);
     }
 
     public void changePassword(Long id, PasswordChangeRequest req, String currentRefreshToken) {
@@ -141,28 +146,44 @@ public class MemberService {
 
     public void approve(Long id) {
         Member m = get(id);
-        if (m.getStatus() != MemberStatus.PENDING && m.getStatus() != MemberStatus.REJECTED) {
+        if (m.getStatus() != MemberStatus.PENDING) {
             throw ApiException.badRequest("승인 대기 중인 회원이 아닙니다.");
         }
         m.approve();
     }
 
-    public void reject(Long id) {
+    /** 가입 거절: 회원 테이블에서 삭제 → 이전 회원(가입 거절)으로 기록, 같은 이메일 재가입 불가 */
+    public void reject(AuthMember manager, Long id) {
         Member m = get(id);
         if (m.getStatus() != MemberStatus.PENDING) {
             throw ApiException.badRequest("승인 대기 중인 회원이 아닙니다.");
         }
-        m.reject();
+        remove(m, FormerStatus.REJECTED, manager.id());
     }
 
-    /** 강퇴: 로그인 차단 + 앞으로의 참여 취소 + 주최한 앞으로의 일정 취소 */
+    /** 추방(강퇴): 앞으로의 일정 정리 → 회원 테이블에서 삭제 → 이전 회원(추방)으로 기록, 재가입 불가 */
     public void ban(AuthMember owner, Long id) {
         Member m = get(id);
         if (m.getId().equals(owner.id()) || m.getRole() == Role.OWNER) {
-            throw ApiException.badRequest("방장은 강퇴할 수 없습니다.");
+            throw ApiException.badRequest("방장은 추방할 수 없습니다.");
         }
-        m.ban();
+        remove(m, FormerStatus.BANNED, owner.id());
+    }
+
+    /**
+     * 회원 삭제 공통 처리.
+     * 1) 앞으로의 참여 취소·주최한 앞으로의 벙 취소
+     * 2) 이전 회원 테이블에 최소 정보(회원번호·이름·이메일·성별·출생연도·상태) 기록
+     * 3) 회원 테이블에서 삭제 → 참여 기록·알림·로그인 토큰 등은 DB 가 함께 삭제,
+     *    지난 벙의 주최자 칸은 빈칸('(탈퇴 회원)'으로 표시)
+     */
+    private void remove(Member m, FormerStatus status, Long byId) {
+        Long id = m.getId();
         cancelUpcoming(id);
+        formerMemberRepository.save(new FormerMember(m, status, byId));
+        entityManager.flush();
+        entityManager.clear(); // DB 에서 함께 지워질 값이 메모리에 남지 않게
+        memberRepository.hardDelete(id);
     }
 
     /** 로그인 토큰 폐기 + 앞으로의 참여 취소 + 주최한 앞으로의 일정 취소 */

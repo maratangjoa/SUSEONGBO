@@ -28,9 +28,14 @@ public final class AdminDtos {
     }
 
     /** 관리자용 회원 목록 한 줄 (이메일·최근 로그인 포함) */
-    public record AdminMemberItem(Long id, String loginId, String name, int birthYear, String gender, String email,
+    public record AdminMemberItem(Long id, String name, int birthYear, String gender, String email,
                                   Role role, MemberStatus status, LocalDate lastParticipationDate,
                                   long thisMonthCount, OffsetDateTime lastLoginAt, OffsetDateTime joinedAt) {
+    }
+
+    /** 이전 회원(탈퇴·추방·가입 거절) 한 줄 */
+    public record FormerItem(Long id, String name, String email, String gender, int birthYear, String status,
+                             String statusLabel, OffsetDateTime removedAt, OffsetDateTime rejoinFrom) {
     }
 
     /** 공식일정(날짜별) 현황: 참여 인원, 가장 이른 시작~가장 늦은 종료 */

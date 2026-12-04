@@ -160,7 +160,7 @@ public class MeetupService {
         meetup.addParticipant(MeetupParticipant.self(meetup, applicant, ParticipantStatus.PENDING));
         meetupRepository.flush();
         // (보충) 새 참여 신청 → 주최자
-        notificationService.notifyOne(meetup.getHost().getId(), NotificationType.MEETUP_APPLIED,
+        if (meetup.getHost() != null) notificationService.notifyOne(meetup.getHost().getId(), NotificationType.MEETUP_APPLIED,
                 "🙋 새 참여 신청이 있어요", applicant.displayName() + "님 · " + label(meetup), link(meetup));
         return toResponse(meetup, memberId, today);
     }
@@ -253,8 +253,8 @@ public class MeetupService {
         notificationService.notifyOne(applicant.getId(), type,
                 approved ? "✅ 벙 참여가 확정됐어요" : "😢 벙 참여 신청이 거절됐어요",
                 (p.isGuest() ? who + " · " : "") + label(meetup) + " · " + whenText(meetup), link(meetup));
-        Long hostId = meetup.getHost().getId();
-        if (!hostId.equals(decider.id()) && !hostId.equals(applicant.getId())) {
+        Long hostId = meetup.getHost() == null ? null : meetup.getHost().getId();
+        if (hostId != null && !hostId.equals(decider.id()) && !hostId.equals(applicant.getId())) {
             notificationService.notifyOne(hostId, type,
                     approved ? "✅ 내 벙 참여를 승인했어요" : "❎ 내 벙 참여 신청을 거절했어요",
                     who + " · " + decider.name() + "님이 처리", link(meetup));
@@ -283,8 +283,9 @@ public class MeetupService {
 
     MeetupResponse toResponse(Meetup m, Long viewerId, LocalDate today) {
         Member host = m.getHost();
-        PersonDto hostDto = new PersonDto(host.getId(), host.displayName(), host.getBirthYear().intValue(),
-                host.getGender(), false, null);
+        PersonDto hostDto = host == null
+                ? new PersonDto(null, "(탈퇴 회원)", 0, null, false, null)
+                : new PersonDto(host.getId(), host.displayName(), host.getBirthYear().intValue(), host.getGender(), false, null);
         List<ParticipantDto> confirmed = m.getParticipants().stream()
                 .filter(MeetupParticipant::isConfirmed).map(p -> toParticipant(p, m)).toList();
         List<ParticipantDto> pending = m.getParticipants().stream()

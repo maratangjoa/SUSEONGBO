@@ -43,7 +43,7 @@ public final class NotificationDtos {
     public record SubscribeRequest(@NotBlank @Size(max = 500) String endpoint, @NotNull @Valid SubscribeKeys keys) {
     }
 
-    public record UnsubscribeRequest(@NotBlank String endpoint) {
+    public record UnsubscribeRequest(@NotBlank @Size(max = 500) String endpoint) {
     }
 
     public record BroadcastRequest(

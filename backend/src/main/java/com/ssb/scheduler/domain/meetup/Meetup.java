@@ -69,8 +69,8 @@ public class Meetup {
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "host_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "host_id") // 주최자 삭제 시 null (지난 벙 기록은 남김)
     private Member host;
 
     @Enumerated(EnumType.STRING)
@@ -137,7 +137,7 @@ public class Meetup {
     }
 
     public boolean isHost(Long memberId) {
-        return host.getId().equals(memberId);
+        return host != null && host.getId().equals(memberId); // 주최자가 탈퇴·추방되면 host 는 null
     }
 
     /** 신청 대기 포함, 이 회원 본인 행이 있는지 */

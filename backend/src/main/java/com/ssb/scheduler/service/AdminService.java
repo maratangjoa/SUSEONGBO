@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ssb.scheduler.common.ApiException;
 import com.ssb.scheduler.common.Times;
 import com.ssb.scheduler.domain.meetup.MeetupRepository;
+import com.ssb.scheduler.domain.former.FormerMemberRepository;
 import com.ssb.scheduler.domain.member.Member;
 import com.ssb.scheduler.domain.member.MemberRepository;
 import com.ssb.scheduler.domain.member.MemberStatus;
@@ -24,6 +25,7 @@ import com.ssb.scheduler.domain.official.OfficialParticipation;
 import com.ssb.scheduler.domain.official.OfficialParticipationRepository;
 import com.ssb.scheduler.domain.official.OfficialScheduleRepository;
 import com.ssb.scheduler.web.dto.AdminDtos.AdminMemberItem;
+import com.ssb.scheduler.web.dto.AdminDtos.FormerItem;
 import com.ssb.scheduler.web.dto.AdminDtos.InactiveMember;
 import com.ssb.scheduler.web.dto.AdminDtos.OfficialItem;
 import com.ssb.scheduler.web.dto.AdminDtos.Summary;
@@ -49,6 +51,7 @@ public class AdminService {
     private final MeetupService meetupService;
     private final StatsService statsService;
     private final NotificationService notificationService;
+    private final FormerMemberRepository formerMemberRepository;
 
     public Summary summary() {
         LocalDate today = Times.today();
@@ -91,20 +94,31 @@ public class AdminService {
         Map<Long, Long> monthCounts = statsService.thisMonthCounts();
         return memberRepository.findByStatusOrderByNameAsc(status).stream()
                 .sorted(Comparator.comparing(Member::getName, KOREAN))
-                .map(m -> new AdminMemberItem(m.getId(), m.getLoginId(), m.displayName(), m.getBirthYear(),
+                .map(m -> new AdminMemberItem(m.getId(), m.displayName(), m.getBirthYear(),
                         m.getGender(), m.getEmail(), m.getRole(), m.getStatus(), lastDates.get(m.getId()),
                         monthCounts.getOrDefault(m.getId(), 0L), m.getLastLoginAt(), m.getCreatedAt()))
                 .toList();
     }
 
-    /** (방장) 강퇴 해제 */
+    /** 이전 회원 목록 (최근 순) */
+    public List<FormerItem> formerMembers() {
+        return formerMemberRepository.findAllByOrderByRemovedAtDesc().stream()
+                .map(f -> new FormerItem(f.getId(), f.getName(), f.getEmail(), f.getGender(), f.getBirthYear(),
+                        f.getStatus().name(), f.getStatus().getLabel(), f.getRemovedAt(),
+                        f.getStatus().isPermanent() ? null : f.getRemovedAt().plusDays(EmailPolicy.REJOIN_DAYS)))
+                .toList();
+    }
+
+    /**
+     * (방장·부방장) 재가입 허용: 이전 회원 기록을 지워서 같은 이메일로 다시 가입할 수 있게 한다.
+     * 피치 못할 사정으로 문의가 온 경우에만 사용.
+     */
     @Transactional
-    public void unban(Long id) {
-        Member m = memberRepository.findById(id).orElseThrow(() -> ApiException.notFound("회원을 찾을 수 없습니다."));
-        if (m.getStatus() != MemberStatus.BANNED) {
-            throw ApiException.badRequest("강퇴된 회원이 아닙니다.");
+    public void allowRejoin(Long formerId) {
+        if (!formerMemberRepository.existsById(formerId)) {
+            throw ApiException.notFound("이전 회원 기록을 찾을 수 없습니다.");
         }
-        m.approve();
+        formerMemberRepository.deleteById(formerId);
     }
 
     public List<OfficialItem> officials(int year, int month) {
