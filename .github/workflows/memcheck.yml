@@ -1,0 +1,88 @@
+# 소형 서버(1 vCPU · 메모리 1GB, NCP Micro) 에서 앱이 버티는지 점검
+# 실행: GitHub → Actions → Memory check → Run workflow
+#   - CPU 1개로 제한(taskset), 앱 메모리 상한 650MB(스왑 없음) — 나머지는 OS·Nginx 몫
+#   - 서버와 같은 JAVA_OPTS 로 실행 → 동시 요청 부하 → 최대 메모리·시작 시간 출력
+name: Memory check
+
+on:
+  workflow_dispatch:
+    inputs:
+      java_opts:
+        description: JAVA_OPTS (비우면 deploy/suseongbo.service 기본값)
+        required: false
+      mem_limit:
+        description: 앱 메모리 상한
+        default: 650M
+
+jobs:
+  memcheck:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ssb
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25', cache: maven }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - name: Build (화면 + 서버 → jar 하나, 실제 배포와 동일)
+        run: bash build-all.sh
+      - name: DB 스키마
+        run: PGPASSWORD=postgres psql -h localhost -U postgres -d ssb -q -f db/schema.sql
+      - name: 실행 + 부하 + 측정
+        env:
+          IN_OPTS: ${{ inputs.java_opts }}
+          MEM_LIMIT: ${{ inputs.mem_limit || '650M' }}
+        run: |
+          DEFAULT_OPTS=$(sed -n 's/^Environment="JAVA_OPTS=\(.*\)"$/\1/p' deploy/suseongbo.service)
+          OPTS="${IN_OPTS:-$DEFAULT_OPTS}"
+          echo "JAVA_OPTS=$OPTS / 메모리 상한=$MEM_LIMIT / CPU 1개"
+          cat > app.env <<EOF
+          DB_URL=jdbc:postgresql://localhost:5432/ssb
+          DB_USERNAME=postgres
+          DB_PASSWORD=postgres
+          JWT_SECRET=$(openssl rand -base64 48)
+          MAIL_ENABLED=false
+          SERVER_ADDRESS=127.0.0.1
+          EOF
+          sed -i 's/^ *//' app.env
+          start=$(date +%s)
+          sudo systemd-run --unit=ssbtest -p MemoryMax=$MEM_LIMIT -p MemorySwapMax=0 \
+            -p EnvironmentFile=$PWD/app.env -p WorkingDirectory=$PWD \
+            taskset -c 0 $(command -v java) $OPTS -jar backend/target/scheduler-1.0.0.jar
+          for i in $(seq 1 90); do
+            curl -fs -o /dev/null http://127.0.0.1:8080/ && break; sleep 2
+          done
+          echo "시작 시간: $(( $(date +%s) - start ))초"
+          curl -fs -o /dev/null http://127.0.0.1:8080/ || { sudo journalctl -u ssbtest -n 80 --no-pager; exit 1; }
+
+          # 부하: 회원가입 40, 로그인 300, 이메일 확인 300, 화면 300 (동시 20)
+          hit() {
+            case $(( $1 % 4 )) in
+              0) curl -s -o /dev/null -X POST http://127.0.0.1:8080/api/auth/signup -H 'Content-Type: application/json' \
+                   -d "{\"password\":\"Passw0rd!$1\",\"name\":\"user$1\",\"birthYear\":98,\"gender\":\"M\",\"email\":\"u$1@test.com\",\"preferredGames\":[]}" ;;
+              1) curl -s -o /dev/null -X POST http://127.0.0.1:8080/api/auth/login -H 'Content-Type: application/json' \
+                   -d "{\"email\":\"u$1@test.com\",\"password\":\"wrong-password\",\"keepLogin\":false}" ;;
+              2) curl -s -o /dev/null "http://127.0.0.1:8080/api/auth/check-email?email=x$1@test.com" ;;
+              3) curl -s -o /dev/null http://127.0.0.1:8080/ ;;
+            esac
+          }
+          export -f hit
+          seq 1 1200 | xargs -P 20 -I{} bash -c 'hit {}'
+          sleep 5
+
+          PID=$(systemctl show -p MainPID --value ssbtest)
+          echo "---- 결과 ----"
+          echo "앱 상태: $(systemctl is-active ssbtest)"
+          grep -E 'VmHWM|VmRSS' /proc/$PID/status | sed 's/VmHWM/최대 메모리(VmHWM)/; s/VmRSS/현재 메모리(VmRSS)/'
+          echo "cgroup 최대 사용량: $(( $(cat /sys/fs/cgroup/system.slice/ssbtest.service/memory.peak 2>/dev/null || echo 0) / 1024 / 1024 ))MB"
+          echo "메모리 부족 종료(OOM) 횟수: $(grep oom_kill /sys/fs/cgroup/system.slice/ssbtest.service/memory.events 2>/dev/null | awk '{print $2}')"
+          sudo journalctl -u ssbtest --no-pager | grep -iE 'OutOfMemory|Exception' | head -5 || true
+          systemctl is-active ssbtest
