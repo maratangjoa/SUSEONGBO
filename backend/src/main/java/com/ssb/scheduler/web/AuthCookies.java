@@ -36,7 +36,7 @@ public class AuthCookies {
     }
 
     public void write(HttpServletResponse res, String token, OffsetDateTime expiresAt, boolean keep) {
-        clear(res);
+        expire(res, keep ? SESSION : KEEP); // 다른 종류 쿠키만 지움
         ResponseCookie.ResponseCookieBuilder b = ResponseCookie.from(keep ? KEEP : SESSION, token)
                 .httpOnly(true).secure(secure).sameSite("Strict").path("/api");
         if (keep) {
@@ -46,10 +46,13 @@ public class AuthCookies {
     }
 
     public void clear(HttpServletResponse res) {
-        for (String name : new String[] {KEEP, SESSION}) {
-            res.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from(name, "")
-                    .httpOnly(true).secure(secure).sameSite("Strict").path("/api").maxAge(0).build().toString());
-        }
+        expire(res, KEEP);
+        expire(res, SESSION);
+    }
+
+    private void expire(HttpServletResponse res, String name) {
+        res.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from(name, "")
+                .httpOnly(true).secure(secure).sameSite("Strict").path("/api").maxAge(0).build().toString());
     }
 
     /** [토큰, 유지형 여부] 또는 null */

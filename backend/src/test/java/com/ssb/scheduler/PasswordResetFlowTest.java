@@ -172,9 +172,9 @@ class PasswordResetFlowTest {
     @DisplayName("재설정하면 다른 기기의 로그인 유지가 풀림")
     void resetLogsOutOtherDevices() throws Exception {
         Member m = newMember("oldPassword1");
-        Cookie rt = login(m.getLoginId(), "oldPassword1", true).andExpect(status().isOk())
-                .andReturn().getResponse().getCookie("ssb_rt");
-        assertThat(rt).isNotNull();
+        Cookie rt = tokenCookie(login(m.getLoginId(), "oldPassword1", true).andExpect(status().isOk())
+                .andReturn().getResponse(), "ssb_rt");
+        rt = tokenCookie(refresh(rt).andExpect(status().isOk()).andReturn().getResponse(), "ssb_rt"); // 쿠키 동작 확인 + 갱신된 쿠키
 
         requestReset(m).andExpect(status().isOk());
         confirm(m, codeFrom(lastMail()), "newPassword1").andExpect(status().isOk());
@@ -192,14 +192,14 @@ class PasswordResetFlowTest {
         String setCookie = res.getHeaders("Set-Cookie").stream().filter(h -> h.startsWith("ssb_rt=") && h.length() > 10)
                 .findFirst().orElseThrow();
         assertThat(setCookie).contains("HttpOnly").contains("Secure").contains("SameSite=Strict").contains("Max-Age");
-        Cookie rt = res.getCookie("ssb_rt");
+        Cookie rt = tokenCookie(res, "ssb_rt");
 
         // 다른 사이트에서 보낸 것처럼 X-Requested-With 없으면 거절
         mvc.perform(post("/api/auth/refresh").cookie(rt)).andExpect(status().isForbidden());
         // 정상 갱신 → 새 접근 토큰 + 새 쿠키, 옛 쿠키는 다시 못 씀
         var again = refresh(rt).andExpect(status().isOk()).andExpect(jsonPath("$.accessToken").isNotEmpty())
                 .andReturn().getResponse();
-        assertThat(again.getCookie("ssb_rt").getValue()).isNotEqualTo(rt.getValue());
+        assertThat(tokenCookie(again, "ssb_rt").getValue()).isNotEqualTo(rt.getValue());
         refresh(rt).andExpect(status().isUnauthorized());
 
         // 로그인 유지 안 하면 브라우저 닫으면 사라지는 쿠키 (Max-Age 없음)
@@ -295,6 +295,13 @@ class PasswordResetFlowTest {
     private ResultActions login(String loginId, String password, boolean keep) throws Exception {
         return mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("loginId", loginId, "password", password, "keepLogin", keep))));
+    }
+
+    /** 응답에서 값이 있는 로그인 쿠키 꺼내기 */
+    private Cookie tokenCookie(org.springframework.mock.web.MockHttpServletResponse res, String name) {
+        return java.util.Arrays.stream(res.getCookies())
+                .filter(c -> c.getName().equals(name) && !c.getValue().isBlank())
+                .reduce((a, b) -> b).orElseThrow(() -> new AssertionError("쿠키 없음: " + name));
     }
 
     private ResultActions refresh(Cookie rt) throws Exception {
