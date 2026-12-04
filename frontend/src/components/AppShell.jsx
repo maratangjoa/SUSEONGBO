@@ -4,6 +4,7 @@ import useInstall from '../hooks/useInstall';
 import useUnread from '../hooks/useUnread';
 import Logo from './Logo';
 import Icon from './Icon';
+import NotificationPrompt from './NotificationPrompt';
 import Tutorial from './Tutorial';
 import './AppShell.css';
 
@@ -57,6 +58,7 @@ export default function AppShell({ children, nav = true, title }) {
 
       <main className={`container ${nav ? '' : 'no-nav'}`}>{children}</main>
       <Tutorial />
+      <NotificationPrompt />
 
       {nav && (
         <nav className="tabbar">

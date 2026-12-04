@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import useInstall from '../hooks/useInstall';
 import Icon from './Icon';
@@ -9,12 +8,18 @@ import './Tutorial.css';
 /** 다른 화면에서 튜토리얼 다시 열기: openTutorial() */
 export const openTutorial = () => window.dispatchEvent(new Event('ssb:tutorial'));
 const doneKey = (id) => `ssb_tutorial_done_${id}`;
+export const isTutorialDone = (id) => {
+  try {
+    return localStorage.getItem(doneKey(id)) === '1';
+  } catch {
+    return true;
+  }
+};
 
 /** 처음 쓰는 회원을 위한 6단계 안내. 로그인 후 한 번 자동으로 열리고, 내 정보에서 다시 볼 수 있다. */
 export default function Tutorial() {
   const { member } = useAuth();
   const install = useInstall();
-  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
   const touchX = useRef(null);
@@ -40,6 +45,7 @@ export default function Tutorial() {
       /* 무시 */
     }
     setOpen(false);
+    window.dispatchEvent(new Event('ssb:tutorial-closed')); // 처음이면 다음에 알림 켜기 안내
   };
 
   if (!open || !member) return null;
@@ -105,18 +111,15 @@ export default function Tutorial() {
     },
     {
       art: <div className="tu-art tu-bell"><Icon name="bell" size={56} /></div>,
-      title: '알림 켜고 시작해요',
+      title: '마지막으로, 알림!',
       body: (
         <>
-          <p>새 벙, 참여 승인, 방 번호 변경을 휴대폰으로 받아보세요. 필요 없는 알림은 종류별로 끌 수 있어요.</p>
-          <div className="tu-actions">
-            <button className="btn btn-soft" onClick={() => { close(); navigate('/notifications/settings'); }}>
-              <Icon name="bell" size={16} /> 알림 설정 열기
-            </button>
-            {install.canPrompt && (
-              <button className="btn btn-ink" onClick={install.prompt}><Icon name="download" size={16} /> 앱 설치</button>
-            )}
-          </div>
+          <p>새 벙, 참여 승인, 방 번호 변경을 휴대폰으로 받을 수 있어요. <b>시작하기</b>를 누르면 알림을 켤지 물어볼게요.</p>
+          {install.canPrompt && (
+            <div className="tu-actions">
+              <button className="btn btn-ink" onClick={install.prompt}><Icon name="download" size={16} /> 앱으로 설치하기</button>
+            </div>
+          )}
           {install.needsManual && <p className="tiny">아이폰은 Safari 공유(□↑) → 홈 화면에 추가 후 알림을 켤 수 있어요.</p>}
         </>
       ),
