@@ -2,6 +2,14 @@
 
 > 수원 성인 보드게임 모임 전용 웹앱. 크롬·사파리에서 **앱으로 설치(PWA)** 하고 **휴대폰 푸시 알림**을 받을 수 있어요.
 
+## v1.7 변경
+1. **이메일 로그인**: 아이디 없음. 가입·로그인·비밀번호 재설정 모두 이메일
+2. **이전 회원(former_members)**: 가입 거절·추방·탈퇴 시 회원 테이블에서 삭제하고 최소 정보만 기록
+   - 추방·가입 거절: 같은 이메일 재가입 불가 / 탈퇴: 30일 동안 불가 / 관리자가 '재가입 허용' 가능
+3. **방 번호**: 20~33번 중 하나만
+4. **튜토리얼**: 첫 로그인 시 6단계 안내, 내 정보 → 사용법 보기
+5. **DB**: `db/migration_v1_7.sql`
+
 ## 배포 전 보안 체크리스트
 1. `JWT_SECRET` 32자 이상 무작위 값 (기본값 없음, 비우면 서버 시작 안 됨)
 2. 메일: `MAIL_ENABLED=true`(기본값) + Gmail 앱 비밀번호. 메일 계정 없이 개발할 때만 false
@@ -131,50 +139,11 @@ ssb-scheduler/
 
 ## 5. AWS 배포
 
-### 방안 A. EC2 1대 (추천: 가장 단순)
+👉 처음 하는 사람용 단계별 설명: **[docs/배포가이드.md](docs/배포가이드.md)**
 
-1. `./build-all.sh` → `backend/target/scheduler-1.0.0.jar` (React 화면 포함)
-2. EC2 생성: Amazon Linux 2023, t3.micro, 보안그룹 22(SSH, 내 IP) · 80 · 443 허용
-3. 서버 준비
-   ```bash
-   sudo dnf install -y java-17-amazon-corretto nginx
-   mkdir -p ~/app   # jar 와 .env 업로드 (scp 또는 GitHub 에서 받아 서버에서 빌드)
-   ```
-4. 서비스 등록 `/etc/systemd/system/ssb.service`
-   ```ini
-   [Unit]
-   Description=SSB Scheduler
-   After=network.target
-   [Service]
-   User=ec2-user
-   WorkingDirectory=/home/ec2-user/app
-   EnvironmentFile=/home/ec2-user/app/.env
-   ExecStart=/usr/bin/java -Xms256m -Xmx512m -jar /home/ec2-user/app/scheduler-1.0.0.jar
-   Restart=always
-   [Install]
-   WantedBy=multi-user.target
-   ```
-   `sudo systemctl daemon-reload && sudo systemctl enable --now ssb`
-5. Nginx 가 80/443 → 8080 으로 전달 (`/etc/nginx/conf.d/ssb.conf`)
-   ```nginx
-   server {
-       listen 80;
-       server_name 내도메인.com;
-       location / {
-           proxy_pass http://127.0.0.1:8080;
-           proxy_set_header Host $host;
-           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-           proxy_set_header X-Forwarded-Proto $scheme;
-       }
-   }
-   ```
-6. HTTPS: 도메인 연결 후 certbot(Let's Encrypt) 으로 인증서 발급 — **PWA 설치는 HTTPS 필수**
-
-### 방안 B. S3 + CloudFront(프론트) / Elastic Beanstalk(백엔드)
-
-1. 백엔드: `mvn package` 한 jar 를 Beanstalk(Java 17 Corretto) 에 업로드, 환경변수에 `.env` 값 입력, `CORS_ORIGINS=https://프론트도메인`
-2. 프론트: `frontend/.env.production` 에 `VITE_API_BASE=https://api.도메인/api` → `npm run build` → `dist/` 를 S3 업로드 → CloudFront 연결
-3. CloudFront 오류 페이지 403/404 → `/index.html` (200) 로 설정 (새로고침 시 화면 유지)
+- 서버 준비: `deploy/setup-ec2.sh` (EC2 Ubuntu 24.04, 처음 한 번)
+- 방안 A 자동 배포: `.github/workflows/deploy.yml` (Secrets `EC2_HOST`, `EC2_SSH_KEY` + Variable `DEPLOY_ENABLED=true`)
+- 방안 B 수동 배포: 서버에서 `bash /opt/suseongbo/src/deploy/update.sh`
 
 ## 6. 휴대폰에 앱처럼 설치 (PWA)
 
@@ -187,7 +156,8 @@ ssb-scheduler/
 | 메서드 | URL | 설명 |
 |---|---|---|
 | POST | /api/auth/signup · login · refresh · logout | 인증 |
-| POST | /api/auth/find-id · password-reset/request · password-reset/confirm | 아이디/비번 찾기 |
+| GET | /api/auth/check-email?email= | 이메일 사용 가능 여부 (회원·이전 회원 확인) |
+| POST | /api/auth/password-reset/request · password-reset/confirm | 비밀번호 재설정 (이메일) |
 | GET/PUT | /api/me, /api/me/password, /api/me/stats, /api/me/schedules | 내 정보 |
 | GET | /api/dashboard | 홈 요약 카드 |
 | GET | /api/calendar?year=&month= · /api/calendar/{date} · /api/calendar/{date}/timeline | 캘린더·참여 현황 |
@@ -197,7 +167,8 @@ ssb-scheduler/
 | PATCH | /api/meetups/{id}/room | 벙 방 번호 수정 (주최자·방장·부방장) |
 | GET/POST/PUT/DELETE | /api/meetups(/{id}), /join, /status | 개별 일정 (참여 신청 = 승인 대기) |
 | POST / PATCH | /api/meetups/{id}/guests, /participants/{pid}/approve·reject | 게스트 추가, 참여 승인·거절 |
-| GET/PATCH | /api/members, /pending, /{id}/profile, /{id}/approve·reject·ban·role·name | 회원 관리·프로필 보기 |
+| GET/PATCH | /api/members, /pending, /{id}/profile, /{id}/approve·reject·ban·role·name | 회원 관리 (거절·추방 = 삭제 + 이전 회원 기록) |
+| GET/DELETE | /api/admin/former-members(/{id}) | 이전 회원 목록 / 재가입 허용 |
 | DELETE | /api/me | 회원 탈퇴 (비밀번호 확인) |
 | GET/POST/PUT/DELETE | /api/notices(/{id}) | 공지 |
 

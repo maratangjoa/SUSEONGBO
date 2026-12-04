@@ -1,0 +1,15 @@
+# /etc/systemd/system/suseongbo.service — 서버가 켜지면 자동 시작, 꺼지면 자동 재시작
+[Unit]
+Description=Suseongbo (Spring Boot)
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/opt/suseongbo
+EnvironmentFile=/opt/suseongbo/.env
+ExecStart=/usr/bin/java -Xms256m -Xmx640m -jar /opt/suseongbo/app.jar
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# EC2(Ubuntu 24.04) 처음 한 번만 실행: 프로그램 설치 + 서비스 등록
+# 사용: bash setup-ec2.sh
+set -e
+echo "== 1. 프로그램 설치 (Java 17, Nginx, HTTPS 인증서 도구, Git)"
+sudo apt-get update -y
+sudo apt-get install -y openjdk-17-jdk-headless nginx certbot python3-certbot-nginx git maven
+echo "== 2. Node.js 22 (방안 B: 서버에서 화면 빌드할 때 필요)"
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt-get install -y nodejs
+echo "== 3. 메모리 부족 대비 스왑 2GB"
+if [ ! -f /swapfile ]; then
+  sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+  echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+fi
+echo "== 4. 앱 폴더와 서비스"
+sudo mkdir -p /opt/suseongbo && sudo chown ubuntu:ubuntu /opt/suseongbo
+[ -d /opt/suseongbo/src ] || git clone https://github.com/maratangjoa/SUSEONGBO.git /opt/suseongbo/src
+sudo cp /opt/suseongbo/src/deploy/suseongbo.service /etc/systemd/system/
+sudo cp /opt/suseongbo/src/deploy/nginx/ratelimit.conf /etc/nginx/conf.d/00-ratelimit.conf
+sudo systemctl daemon-reload && sudo systemctl enable suseongbo
+echo ""
+echo "다음: /opt/suseongbo/.env 작성 → HTTPS 발급(가이드 4단계) → bash /opt/suseongbo/src/deploy/update.sh"
