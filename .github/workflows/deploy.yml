@@ -1,6 +1,6 @@
-# 방안 A(자동 배포): main 에 올린 코드가 CI 테스트를 통과하면 EC2 에 자동 배포
+# 방안 A(자동 배포): main 에 올린 코드가 CI 테스트를 통과하면 서버(네이버 클라우드 등)에 자동 배포
 # 켜는 법: GitHub 저장소 → Settings → Secrets and variables → Actions
-#   Secrets: EC2_HOST(서버 IP 또는 suseongbo.com), EC2_SSH_KEY(.pem 키 파일 내용 전체)
+#   Secrets: DEPLOY_HOST(서버 공인 IP), DEPLOY_SSH_KEY(배포용 개인키 내용 전체, 가이드 6-A)
 #   Variables: DEPLOY_ENABLED = true   (이 값이 없으면 배포는 건너뜀)
 name: Deploy
 
@@ -27,26 +27,26 @@ jobs:
         with: { node-version: '22', cache: npm, cache-dependency-path: frontend/package-lock.json }
       - name: Build (화면 + 서버 → jar 하나)
         run: bash build-all.sh
-      - name: Upload to EC2 & restart
+      - name: Upload to server & restart
         env:
-          HOST: ${{ secrets.EC2_HOST }}
-          KEY: ${{ secrets.EC2_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
         run: |
           install -m 600 /dev/null key.pem && printf '%s\n' "$KEY" > key.pem
           SSH="ssh -i key.pem -o StrictHostKeyChecking=accept-new ubuntu@$HOST"
           scp -i key.pem -o StrictHostKeyChecking=accept-new backend/target/scheduler-1.0.0.jar ubuntu@$HOST:/opt/suseongbo/app.new.jar
-          $SSH 'mv /opt/suseongbo/app.jar /opt/suseongbo/app.prev.jar 2>/dev/null; mv /opt/suseongbo/app.new.jar /opt/suseongbo/app.jar && sudo systemctl restart suseongbo'
+          $SSH 'mv /opt/suseongbo/app.jar /opt/suseongbo/app.prev.jar 2>/dev/null; mv /opt/suseongbo/app.new.jar /opt/suseongbo/app.jar && sudo /usr/bin/systemctl restart suseongbo'
           rm -f key.pem
       - name: Health check (안 켜지면 이전 버전으로 되돌림)
         env:
-          HOST: ${{ secrets.EC2_HOST }}
-          KEY: ${{ secrets.EC2_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
         run: |
           for i in $(seq 1 20); do
             if curl -fsS -o /dev/null https://suseongbo.com/; then echo "OK"; exit 0; fi
             sleep 6
           done
           install -m 600 /dev/null key.pem && printf '%s\n' "$KEY" > key.pem
-          ssh -i key.pem -o StrictHostKeyChecking=accept-new ubuntu@$HOST 'mv /opt/suseongbo/app.prev.jar /opt/suseongbo/app.jar && sudo systemctl restart suseongbo'
+          ssh -i key.pem -o StrictHostKeyChecking=accept-new ubuntu@$HOST 'mv /opt/suseongbo/app.prev.jar /opt/suseongbo/app.jar && sudo /usr/bin/systemctl restart suseongbo'
           rm -f key.pem
           echo "새 버전이 켜지지 않아 이전 버전으로 되돌렸어요." && exit 1

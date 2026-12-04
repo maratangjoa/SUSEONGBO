@@ -12,11 +12,11 @@
 
 ## 배포 전 보안 체크리스트
 1. `JWT_SECRET` 32자 이상 무작위 값 (기본값 없음, 비우면 서버 시작 안 됨)
-2. 메일: `noreply@suseongbo.com` (AWS SES, 도메인 인증 + 샌드박스 해제 필요). 메일 설정 없이 개발할 때만 `MAIL_ENABLED=false`
-3. 도메인 `suseongbo.com` → EC2 고정 IP 연결, `deploy/nginx/` 설정 + certbot 으로 HTTPS
+2. 메일: `noreply@suseongbo.com` (SMTP 메일 서비스에서 도메인 인증 필요). 메일 설정 없이 개발할 때만 `MAIL_ENABLED=false`
+3. 도메인 `suseongbo.com` → 서버 공인 IP 연결, `deploy/nginx/` 설정 + certbot 으로 HTTPS
 4. 배포 서버 `.env` 에 `SERVER_ADDRESS=127.0.0.1` (Nginx 를 거쳐야만 접속)
 5. `.env`, VAPID 개인키, DB 비밀번호는 GitHub 에 올리지 않기 (GitHub Secrets 사용)
-6. EC2 보안 그룹: 80·443 만 전체 공개, 22(SSH)는 내 IP 만
+6. 서버 방화벽(NCP ACG): 80·443 전체 공개, 22(SSH)는 내 IP 만 (자동 배포 시 전체 + 키 전용 계정), 8080 은 열지 않기
 7. CI 테스트 통과 확인, Dependabot 보안 PR 확인
 
 ## 보안 구조 요약
@@ -90,7 +90,7 @@ ssb-scheduler/
    - 화면 값: `postgresql://postgres.abcd1234:[PW]@aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres`
    - `DB_URL=jdbc:postgresql://aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres?sslmode=require`
    - `DB_USERNAME=postgres.abcd1234` / `DB_PASSWORD=[PW]`
-4. ⚠️ Direct connection(`db.xxx.supabase.co`)은 IPv6 전용이라 Cloud Shell·EC2(IPv4)에서 안 될 수 있음 → Session pooler 사용.
+4. ⚠️ Direct connection(`db.xxx.supabase.co`)은 IPv6 전용이라 Cloud Shell·NCP 서버(IPv4)에서 안 될 수 있음 → Session pooler 사용.
    Transaction pooler(6543)는 JPA 와 맞지 않으니 사용하지 않음.
 
 ## 3. 아이패드에서 개발하기
@@ -137,16 +137,16 @@ ssb-scheduler/
 1. 앱에서 회원가입 (상태: 승인 대기)
 2. Supabase SQL Editor 에서 실행
    ```sql
-   UPDATE members SET role = 'OWNER', status = 'ACTIVE', approved_at = now() WHERE login_id = '내아이디';
+   UPDATE members SET role = 'OWNER', status = 'ACTIVE', approved_at = now() WHERE email = '내이메일@gmail.com';
    ```
 3. 이후 가입자는 앱의 **회원 관리** 탭에서 승인
 
-## 5. AWS 배포
+## 5. 배포 (네이버 클라우드)
 
 👉 처음 하는 사람용 단계별 설명: **[docs/배포가이드.md](docs/배포가이드.md)**
 
-- 서버 준비: `deploy/setup-ec2.sh` (EC2 Ubuntu 24.04, 처음 한 번)
-- 방안 A 자동 배포: `.github/workflows/deploy.yml` (Secrets `EC2_HOST`, `EC2_SSH_KEY` + Variable `DEPLOY_ENABLED=true`)
+- 서버 준비: `deploy/setup-server.sh` (NCP Ubuntu 24.04, 처음 한 번 — AWS EC2 에서도 동작)
+- 방안 A 자동 배포: `.github/workflows/deploy.yml` (Secrets `DEPLOY_HOST`, `DEPLOY_SSH_KEY` + Variable `DEPLOY_ENABLED=true`)
 - 방안 B 수동 배포: 서버에서 `bash /opt/suseongbo/src/deploy/update.sh`
 
 ## 6. 휴대폰에 앱처럼 설치 (PWA)

@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# 서버 처음 한 번만 실행: 프로그램 설치 + 서비스 등록
+# 대상: 네이버 클라우드(NCP) Ubuntu 24.04 (root 로 접속) / AWS EC2 Ubuntu 24.04·26.04 (ubuntu 로 접속) 모두 가능
+# 사용: bash setup-server.sh      (여러 번 실행해도 안전)
+set -euo pipefail
+
+APP_USER=ubuntu
+APP_DIR=/opt/suseongbo
+REPO=https://github.com/maratangjoa/SUSEONGBO.git
+
+if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
+as_app() { if [ -z "$SUDO" ]; then runuser -u "$APP_USER" -- "$@"; else sudo -u "$APP_USER" "$@"; fi; }
+. /etc/os-release
+echo "== 0. 확인: $PRETTY_NAME / $(uname -m)"
+
+echo "== 1. 앱 실행 전용 계정($APP_USER)"
+# NCP 는 root 계정만 있음 → 앱은 root 가 아닌 전용 계정으로 실행 (해킹돼도 피해 범위 축소)
+if ! id "$APP_USER" >/dev/null 2>&1; then
+  $SUDO useradd -m -s /bin/bash "$APP_USER"
+fi
+$SUDO usermod -aG adm,systemd-journal "$APP_USER"      # 로그(journalctl) 보기 권한
+# 이 계정에는 '앱 재시작'만 비밀번호 없이 허용 (자동 배포용, 그 외 관리자 권한 없음)
+echo "$APP_USER ALL=(root) NOPASSWD: /usr/bin/systemctl restart suseongbo, /usr/bin/systemctl is-active suseongbo" \
+  | $SUDO tee /etc/sudoers.d/suseongbo >/dev/null
+$SUDO chmod 440 /etc/sudoers.d/suseongbo
+$SUDO visudo -cf /etc/sudoers.d/suseongbo >/dev/null
+
+echo "== 2. 기본 프로그램 (Nginx, HTTPS 인증서 도구, Git, Maven, 무차별 로그인 차단)"
+$SUDO apt-get update -y
+$SUDO apt-get install -y nginx certbot python3-certbot-nginx git maven curl ca-certificates gnupg fail2ban
+$SUDO systemctl enable --now fail2ban   # SSH 비밀번호 대입 공격 IP 자동 차단
+
+echo "== 3. Java 25"
+if apt-cache show openjdk-25-jdk-headless >/dev/null 2>&1; then
+  $SUDO apt-get install -y openjdk-25-jdk-headless
+else
+  # 기본 저장소에 없으면 Eclipse Temurin(Adoptium) 공식 저장소에서 설치
+  $SUDO install -d -m 0755 /etc/apt/keyrings
+  curl -fsSL https://packages.adoptium.net/artifactory/api/gpg/key/public | $SUDO tee /etc/apt/keyrings/adoptium.asc >/dev/null
+  echo "deb [signed-by=/etc/apt/keyrings/adoptium.asc] https://packages.adoptium.net/artifactory/deb $VERSION_CODENAME main" \
+    | $SUDO tee /etc/apt/sources.list.d/adoptium.list >/dev/null
+  $SUDO apt-get update -y
+  $SUDO apt-get install -y temurin-25-jdk
+fi
+# Maven 이 Java 21 을 같이 깔 수 있으므로 기본 java/javac 를 25 로 고정
+for t in java javac; do
+  p=$(update-alternatives --list "$t" 2>/dev/null | grep -E -- '-25|temurin-25' | head -1 || true)
+  [ -n "$p" ] && $SUDO update-alternatives --set "$t" "$p"
+done
+java -version 2>&1 | grep -m1 ' version '
+java -version 2>&1 | grep -m1 ' version ' | grep -q '"25' || { echo "❌ Java 25 설치 실패"; exit 1; }
+
+echo "== 4. Node.js 22 (서버에서 화면 빌드할 때 필요)"
+if ! node -v 2>/dev/null | grep -qE '^v(2[2-9]|[3-9][0-9])'; then
+  if [ "${VERSION_ID%%.*}" -ge 26 ]; then
+    $SUDO apt-get install -y nodejs npm
+  else
+    curl -fsSL https://deb.nodesource.com/setup_22.x | ${SUDO:+$SUDO -E} bash -
+    $SUDO apt-get install -y nodejs
+  fi
+fi
+node -v
+
+echo "== 5. 메모리 부족 대비 스왑 2GB"
+if [ ! -f /swapfile ]; then
+  $SUDO fallocate -l 2G /swapfile && $SUDO chmod 600 /swapfile && $SUDO mkswap /swapfile && $SUDO swapon /swapfile
+  echo '/swapfile none swap sw 0 0' | $SUDO tee -a /etc/fstab >/dev/null
+fi
+
+echo "== 6. 앱 폴더와 서비스"
+$SUDO mkdir -p "$APP_DIR"
+$SUDO chown "$APP_USER:$APP_USER" "$APP_DIR"
+[ -d "$APP_DIR/src" ] || as_app git clone "$REPO" "$APP_DIR/src"
+$SUDO cp "$APP_DIR/src/deploy/suseongbo.service" /etc/systemd/system/
+$SUDO cp "$APP_DIR/src/deploy/nginx/ratelimit.conf" /etc/nginx/conf.d/00-ratelimit.conf
+$SUDO systemctl daemon-reload
+$SUDO systemctl enable suseongbo
+
+echo ""
+echo "✅ 서버 준비 완료"
+echo "다음: $APP_DIR/.env 작성 → HTTPS 발급(가이드 5단계) → bash $APP_DIR/src/deploy/update.sh"
