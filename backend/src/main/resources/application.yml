@@ -53,7 +53,8 @@ app:
     session-hours: 12  # 체크 안 했을 때
   mail:
     enabled: ${MAIL_ENABLED:true}    # 실제 메일 발송. false 면 인증코드를 서버 로그에만 출력 (개발용)
-    from: ${MAIL_FROM:${MAIL_USERNAME:}}
+    from: ${MAIL_FROM:noreply@suseongbo.com}   # 보내는 주소 (도메인 주소)
+    from-name: ${MAIL_FROM_NAME:수성보}          # 받는 사람에게 보이는 이름
   push:
     # 푸시 알림 키. 만드는 법: npx web-push generate-vapid-keys  (비워두면 푸시만 꺼지고 알림함은 동작)
     public-key: ${VAPID_PUBLIC_KEY:}

@@ -12,7 +12,7 @@
 
 ## 배포 전 보안 체크리스트
 1. `JWT_SECRET` 32자 이상 무작위 값 (기본값 없음, 비우면 서버 시작 안 됨)
-2. 메일: `MAIL_ENABLED=true`(기본값) + Gmail 앱 비밀번호. 메일 계정 없이 개발할 때만 false
+2. 메일: `noreply@suseongbo.com` (AWS SES, 도메인 인증 + 샌드박스 해제 필요). 메일 설정 없이 개발할 때만 `MAIL_ENABLED=false`
 3. 도메인 `suseongbo.com` → EC2 고정 IP 연결, `deploy/nginx/` 설정 + certbot 으로 HTTPS
 4. 배포 서버 `.env` 에 `SERVER_ADDRESS=127.0.0.1` (Nginx 를 거쳐야만 접속)
 5. `.env`, VAPID 개인키, DB 비밀번호는 GitHub 에 올리지 않기 (GitHub Secrets 사용)

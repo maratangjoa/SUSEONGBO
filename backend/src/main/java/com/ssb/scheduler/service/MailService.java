@@ -4,7 +4,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.scheduling.annotation.Async;
@@ -24,14 +23,17 @@ public class MailService {
     private final ApplicationEventPublisher events;
     private final boolean enabled;
     private final String from;
+    private final String fromName;
 
     public MailService(ObjectProvider<JavaMailSender> mailSender, ApplicationEventPublisher events,
                        @Value("${app.mail.enabled}") boolean enabled,
-                       @Value("${app.mail.from}") String from) {
+                       @Value("${app.mail.from}") String from,
+                       @Value("${app.mail.from-name:수성보}") String fromName) {
         this.mailSender = mailSender;
         this.events = events;
         this.enabled = enabled;
         this.from = from;
+        this.fromName = fromName;
     }
 
     /** 메일 한 통 */
@@ -73,11 +75,18 @@ public class MailService {
             throw new IllegalStateException("메일 설정(MAIL_HOST 등)이 없습니다.");
         }
         try {
-            SimpleMailMessage msg = new SimpleMailMessage();
-            msg.setFrom(from);
-            msg.setTo(to);
-            msg.setSubject(subject);
-            msg.setText(text);
+            // 받는 사람 메일함에 '수성보 <noreply@suseongbo.com>' 처럼 보이게 (한글 이름은 UTF-8 로 인코딩)
+            jakarta.mail.internet.MimeMessage msg = sender.createMimeMessage();
+            org.springframework.mail.javamail.MimeMessageHelper helper =
+                    new org.springframework.mail.javamail.MimeMessageHelper(msg, false, "UTF-8");
+            if (fromName == null || fromName.isBlank()) {
+                helper.setFrom(from);
+            } else {
+                helper.setFrom(from, fromName);
+            }
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setText(text, false);
             sender.send(msg);
         } catch (Exception e) {
             log.error("메일 발송 실패", e);

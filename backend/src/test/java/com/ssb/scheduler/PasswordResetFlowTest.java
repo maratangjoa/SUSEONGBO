@@ -87,6 +87,10 @@ class PasswordResetFlowTest {
         MimeMessage mail = greenMail.getReceivedMessages()[0];
         assertThat(mail.getAllRecipients()[0].toString()).isEqualTo(m.getEmail());
         assertThat(mail.getSubject()).contains("비밀번호 재설정 인증코드");
+        // 보내는 사람: '수성보 <도메인 주소>'
+        jakarta.mail.internet.InternetAddress fromAddr = (jakarta.mail.internet.InternetAddress) mail.getFrom()[0];
+        assertThat(fromAddr.getAddress()).isEqualTo("no-reply@suseongbo.test");
+        assertThat(fromAddr.getPersonal()).isEqualTo("수성보");
         String code = codeFrom(mail);
         assertThat(code).matches("\\d{6}");
 
