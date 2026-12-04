@@ -62,7 +62,7 @@ class MemberLifecycleTest {
     @DisplayName("가입 → 이메일로 로그인(승인 대기면 차단) → 승인 후 로그인")
     void signupAndEmailLogin() throws Exception {
         String email = unique() + "@SuSeongBo.test";
-        signup(email, "password12").andExpect(status().isOk());
+        signup(email, "password12").andExpect(status().isCreated());
         login(email.toLowerCase(), "password12").andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("PENDING"));
 
@@ -80,7 +80,7 @@ class MemberLifecycleTest {
     @DisplayName("가입 거절 → 회원 테이블에서 삭제, 이전 회원(REJECTED) 기록, 같은 이메일 재가입 불가")
     void rejectDeletesAndBlocks() throws Exception {
         String email = unique() + "@suseongbo.test";
-        signup(email, "password12").andExpect(status().isOk());
+        signup(email, "password12").andExpect(status().isCreated());
         Long id = memberRepository.findByEmailIgnoreCase(email).orElseThrow().getId();
 
         mvc.perform(patch("/api/members/" + id + "/reject").header("Authorization", ownerToken()))
@@ -148,7 +148,7 @@ class MemberLifecycleTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$[?(@.id == " + m.getId() + ")].rejoinFrom").isNotEmpty());
         mvc.perform(delete("/api/admin/former-members/" + m.getId()).header("Authorization", ownerToken()))
                 .andExpect(status().isOk());
-        signup(email2, "password12").andExpect(status().isOk());
+        signup(email2, "password12").andExpect(status().isCreated());
     }
 
     @Test
@@ -165,7 +165,7 @@ class MemberLifecycleTest {
         }
         body.put("room", "28번");
         mvc.perform(post("/api/meetups").header("Authorization", owner).contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(body))).andExpect(status().isOk())
+                .content(json.writeValueAsString(body))).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.room").value("28"));
     }
 

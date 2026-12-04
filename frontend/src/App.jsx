@@ -4,7 +4,6 @@ import AppShell from './components/AppShell';
 import Logo from './components/Logo';
 import LoginPage from './pages/auth/LoginPage';
 import SignupPage from './pages/auth/SignupPage';
-import FindIdPage from './pages/auth/FindIdPage';
 import ResetPasswordPage from './pages/auth/ResetPasswordPage';
 import HomePage from './pages/HomePage';
 import CalendarPage from './pages/CalendarPage';
@@ -53,7 +52,6 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Public><LoginPage /></Public>} />
       <Route path="/signup" element={<Public><SignupPage /></Public>} />
-      <Route path="/find-id" element={<Public><FindIdPage /></Public>} />
       <Route path="/reset-password" element={<Public><ResetPasswordPage /></Public>} />
 
       <Route path="/" element={<Private><HomePage /></Private>} />

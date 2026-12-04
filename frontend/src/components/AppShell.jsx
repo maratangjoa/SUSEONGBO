@@ -4,6 +4,7 @@ import useInstall from '../hooks/useInstall';
 import useUnread from '../hooks/useUnread';
 import Logo from './Logo';
 import Icon from './Icon';
+import Tutorial from './Tutorial';
 import './AppShell.css';
 
 const TABS = [
@@ -55,6 +56,7 @@ export default function AppShell({ children, nav = true, title }) {
       </header>
 
       <main className={`container ${nav ? '' : 'no-nav'}`}>{children}</main>
+      <Tutorial />
 
       {nav && (
         <nav className="tabbar">

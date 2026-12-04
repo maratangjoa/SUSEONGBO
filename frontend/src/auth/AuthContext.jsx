@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import api, { refreshAccessToken } from '../api/client';
-import { clearSavedLoginId, clearTokens, hasSessionHint, markLoggedIn, saveLoginId } from './tokenStore';
+import { clearSavedEmail, clearTokens, hasSessionHint, markLoggedIn, saveEmail } from './tokenStore';
 
 const AuthContext = createContext(null);
 
@@ -33,11 +33,11 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('ssb:logout', onLogout);
   }, []);
 
-  const login = useCallback(async ({ loginId, password, keepLogin, rememberId }) => {
-    const { data } = await api.post('/auth/login', { loginId, password, keepLogin });
+  const login = useCallback(async ({ email, password, keepLogin, rememberEmail }) => {
+    const { data } = await api.post('/auth/login', { email, password, keepLogin });
     markLoggedIn(data.accessToken, keepLogin);
-    if (rememberId) saveLoginId(loginId);
-    else clearSavedLoginId();
+    if (rememberEmail) saveEmail(email);
+    else clearSavedEmail();
     setMember(data.member);
     return data.member;
   }, []);

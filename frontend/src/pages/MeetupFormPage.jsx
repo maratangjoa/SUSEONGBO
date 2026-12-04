@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
 import RoomInput, { roomValue } from '../components/RoomInput';
 import { CATEGORY_COLOR, CATEGORY_OPTIONS, todayIso } from '../utils/format';
+import { LIMIT } from '../utils/limits';
 import './MeetupFormPage.css';
 
 export default function MeetupFormPage() {
@@ -22,7 +23,7 @@ export default function MeetupFormPage() {
     if (!editing) return;
     api.get(`/meetups/${id}`).then(({ data: m }) => setF({
       category: m.category, title: m.title, gmName: m.gmName || '', date: m.date,
-      startTime: m.startTime.slice(0, 5), endTime: m.endTime.slice(0, 5), room: m.room ? m.room.split(',').join(', ') : '',
+      startTime: m.startTime.slice(0, 5), endTime: m.endTime.slice(0, 5), room: m.room && /^\d+$/.test(m.room) ? m.room : '',
       capacity: m.capacity, description: m.description || '',
     })).catch((e) => setError(errorMessage(e)));
   }, [editing, id]);
@@ -31,7 +32,7 @@ export default function MeetupFormPage() {
     e.preventDefault();
     const room = roomValue(f.room);
     if (room === null) {
-      setError('방 번호는 숫자로 입력해 주세요. (예: 28, 29, 30)');
+      setError('방 번호는 20~33번 중 하나로 입력해 주세요.');
       return;
     }
     setBusy(true);
@@ -94,7 +95,7 @@ export default function MeetupFormPage() {
         </div>
         <div className="field" style={{ marginBottom: 0 }}>
           <label>설명 (선택)</label>
-          <textarea className="textarea" value={f.description} onChange={set('description')} placeholder="난이도, 룰 숙지, 준비물 등" />
+          <textarea className="textarea" maxLength={LIMIT.description} value={f.description} onChange={set('description')} placeholder="난이도, 룰 숙지, 준비물 등" />
         </div>
       </div>
       <p className="hint" style={{ margin: '10px 4px' }}>

@@ -89,7 +89,7 @@ export default function CalendarPage() {
         </div>
         <div className="cal-legend">
           <span><i className="m-off">공</i> 공식일정 참여 인원</span>
-          <span><i className="m-meet">벙</i> 벙 개수 (공식일정과 별개)</span>
+          <span><i className="m-meet">벙</i> 벙 개수 (개별일정)</span>
           <span><i className="l-joined" /> 내가 공식일정 참여</span>
           <span><i className="l-today" /> 오늘</span>
         </div>

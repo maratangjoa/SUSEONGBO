@@ -4,11 +4,11 @@ import RoomInput, { roomValue } from './RoomInput';
 import Sheet from './Sheet';
 
 /**
- * 방 번호 수정 (장소는 항상 같아서 방 번호만 관리, 여러 방 가능)
+ * 방 번호 수정 (장소는 항상 같아서 방 번호만 관리, 20~33번 중 하나)
  * url: '/meetups/3/room' 또는 '/official/2026-12-06/room'
  */
 export default function RoomSheet({ url, room, notice, onClose, onSaved }) {
-  const [value, setValue] = useState(room ? room.split(',').join(', ') : '');
+  const [value, setValue] = useState(room && /^\d+$/.test(room) ? room : '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const parsed = roomValue(value);

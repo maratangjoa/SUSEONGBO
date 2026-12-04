@@ -3,7 +3,7 @@
 // - 갱신 토큰(로그인 유지): 서버가 HttpOnly 쿠키로 관리 → 자바스크립트가 읽을 수 없어 해킹 스크립트가 훔쳐 갈 수 없음
 // - 저장소에는 '로그인한 적 있음' 표시만 남김 (비밀 아님)
 const HINT = 'ssb_session';
-const SAVED_ID = 'ssb_saved_id';
+const SAVED_EMAIL = 'ssb_saved_email';
 const SAVED_ID_DAYS = 30;
 
 let accessToken = null;
@@ -37,21 +37,22 @@ export function clearTokens() {
   });
 }
 
-// ---- 아이디 저장 (30일) ----
-export function saveLoginId(loginId) {
+// ---- 이메일 저장 (30일) ----
+export function saveEmail(email) {
   const expires = Date.now() + SAVED_ID_DAYS * 24 * 60 * 60 * 1000;
-  localStorage.setItem(SAVED_ID, JSON.stringify({ loginId, expires }));
+  localStorage.setItem(SAVED_EMAIL, JSON.stringify({ email, expires }));
 }
 
-export function getSavedLoginId() {
+export function getSavedEmail() {
+  localStorage.removeItem('ssb_saved_id'); // 예전 버전(아이디 저장) 정리
   try {
-    const saved = JSON.parse(localStorage.getItem(SAVED_ID));
-    if (saved && saved.expires > Date.now()) return saved.loginId;
+    const saved = JSON.parse(localStorage.getItem(SAVED_EMAIL));
+    if (saved && saved.expires > Date.now()) return saved.email;
   } catch {
     /* 무시 */
   }
-  localStorage.removeItem(SAVED_ID);
+  localStorage.removeItem(SAVED_EMAIL);
   return '';
 }
 
-export const clearSavedLoginId = () => localStorage.removeItem(SAVED_ID);
+export const clearSavedEmail = () => localStorage.removeItem(SAVED_EMAIL);

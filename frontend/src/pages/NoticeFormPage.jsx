@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
 import { NOTICE_TABS } from './NoticeListPage';
+import { LIMIT } from '../utils/limits';
 
 export default function NoticeFormPage() {
   const { id } = useParams();
@@ -39,7 +40,7 @@ export default function NoticeFormPage() {
       </div>
       <div className="panel">
         <div className="field"><label>제목</label><input className="input" maxLength={100} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
-        <div className="field"><label>내용</label><textarea className="textarea" style={{ minHeight: 240 }} value={f.content} onChange={(e) => setF({ ...f, content: e.target.value })} /></div>
+        <div className="field"><label>내용</label><textarea className="textarea" style={{ minHeight: 240 }} maxLength={LIMIT.noticeContent} value={f.content} onChange={(e) => setF({ ...f, content: e.target.value })} /></div>
         <div className="between"><b>상단 고정</b>
           <label className="switch"><input type="checkbox" checked={f.pinned} onChange={(e) => setF({ ...f, pinned: e.target.checked })} /><span /></label>
         </div>

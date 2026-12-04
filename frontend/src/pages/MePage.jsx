@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
-import { clearSavedLoginId, clearTokens } from '../auth/tokenStore';
+import { clearSavedEmail, clearTokens } from '../auth/tokenStore';
+import { LIMIT } from '../utils/limits';
+import { openTutorial } from '../components/Tutorial';
 import Avatar from '../components/Avatar';
 import GameChips from '../components/GameChips';
 import Icon from '../components/Icon';
@@ -37,7 +39,7 @@ export default function MePage() {
         <Avatar name={member.name} size="lg" />
         <div className="me-info">
           <b>{personLabel(member)}</b>
-          <span>{ageOf(member.birthYear)}세 · {ROLE_LABEL[member.role]} · @{member.loginId}</span>
+          <span>{ageOf(member.birthYear)}세 · {ROLE_LABEL[member.role]} </span>
           {member.preferredGames.length > 0 && <GameChips codes={member.preferredGames} small />}
         </div>
       </section>
@@ -69,6 +71,7 @@ export default function MePage() {
         {install.canPrompt && (
           <button className="list-row" onClick={install.prompt}><Icon name="download" /><span className="grow title">앱으로 설치하기</span></button>
         )}
+        <button className="list-row" onClick={openTutorial}><Icon name="doc" /><span className="grow title">사용법 보기 (튜토리얼)</span><Icon name="right" size={18} /></button>
         <button className="list-row" onClick={() => setSheet('pw')}><Icon name="key" /><span className="grow title">비밀번호 변경</span><Icon name="right" size={18} /></button>
         <button className="list-row" onClick={async () => { await logout(); navigate('/login'); }}><Icon name="logout" /><span className="grow title">로그아웃</span></button>
       </section>
@@ -80,7 +83,7 @@ export default function MePage() {
 
       {sheet === 'pw' && <PasswordSheet onClose={() => setSheet(null)} />}
       {sheet === 'withdraw' && (
-        <WithdrawSheet onClose={() => setSheet(null)} onDone={() => { clearTokens(); clearSavedLoginId(); setMember(null); navigate('/login', { replace: true }); }} />
+        <WithdrawSheet onClose={() => setSheet(null)} onDone={() => { clearTokens(); clearSavedEmail(); setMember(null); navigate('/login', { replace: true }); }} />
       )}
     </>
   );
@@ -109,7 +112,7 @@ function PasswordSheet({ onClose }) {
       {['currentPassword', 'newPassword', 'confirm'].map((k, i) => (
         <div className="field" key={k}>
           <label>{['현재 비밀번호', '새 비밀번호 (8자 이상)', '새 비밀번호 확인'][i]}</label>
-          <input type="password" className="input" value={f[k]} autoComplete={i ? 'new-password' : 'current-password'}
+          <input type="password" className="input" maxLength={LIMIT.password} value={f[k]} autoComplete={i ? 'new-password' : 'current-password'}
             onChange={(e) => setF({ ...f, [k]: e.target.value })} />
         </div>
       ))}
@@ -139,11 +142,12 @@ function WithdrawSheet({ onClose, onDone }) {
       <ul className="withdraw-list">
         <li>앞으로 예정된 참여·신청이 모두 취소돼요.</li>
         <li>내가 주최한 예정 벙은 취소돼요.</li>
-        <li>지난 기록은 '(탈퇴 회원)'으로 모임 통계에만 남아요.</li>
-        <li>같은 아이디로 다시 가입할 수 있지만 방장 승인이 다시 필요해요.</li>
+        <li>회원 정보는 삭제되고, 이름·이메일·성별·나이·탈퇴일만 기록으로 남아요.</li>
+        <li><b>30일 동안은 같은 이메일로 다시 가입할 수 없어요.</b> 피치 못할 사정이 있으면 관리자(형원, 린아)에게 문의해 주세요.</li>
+        <li>다시 가입하면 방장 승인이 다시 필요해요.</li>
       </ul>
       <div className="field"><label>비밀번호 확인</label>
-        <input type="password" className="input" value={password} onChange={(e) => setPassword(e.target.value)} /></div>
+        <input type="password" className="input" maxLength={LIMIT.password} value={password} onChange={(e) => setPassword(e.target.value)} /></div>
       <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />위 내용을 확인했어요</label>
       {error && <p className="error">{error}</p>}
     </Sheet>

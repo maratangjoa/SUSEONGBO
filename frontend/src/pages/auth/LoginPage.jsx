@@ -2,16 +2,17 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { errorMessage } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
-import { getSavedLoginId } from '../../auth/tokenStore';
+import { getSavedEmail } from '../../auth/tokenStore';
 import useInstall from '../../hooks/useInstall';
 import Icon from '../../components/Icon';
+import { LIMIT } from '../../utils/limits';
 import AuthLayout from './AuthLayout';
 
 export default function LoginPage() {
-  const savedId = getSavedLoginId();
-  const [loginId, setLoginId] = useState(savedId);
+  const savedEmail = getSavedEmail();
+  const [email, setEmail] = useState(savedEmail);
   const [password, setPassword] = useState('');
-  const [rememberId, setRememberId] = useState(Boolean(savedId));
+  const [rememberEmail, setRememberEmail] = useState(Boolean(savedEmail));
   const [keepLogin, setKeepLogin] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -25,7 +26,7 @@ export default function LoginPage() {
     setBusy(true);
     setError('');
     try {
-      await login({ loginId: loginId.trim(), password, keepLogin, rememberId });
+      await login({ email: email.trim(), password, keepLogin, rememberEmail });
       navigate(location.state?.from || '/', { replace: true });
     } catch (err) {
       setError(errorMessage(err));
@@ -37,21 +38,21 @@ export default function LoginPage() {
     <AuthLayout title="수성보" sub="수원 성인 보드게임 모임" big>
       <form onSubmit={submit}>
         <div className="field">
-          <label htmlFor="loginId">아이디</label>
-          <input id="loginId" className="input" autoComplete="username" autoCapitalize="none" value={loginId}
-            onChange={(e) => setLoginId(e.target.value)} />
+          <label htmlFor="email">이메일</label>
+          <input id="email" type="email" className="input" autoComplete="username" autoCapitalize="none"
+            maxLength={LIMIT.email} value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
         <div className="field">
           <label htmlFor="password">비밀번호</label>
-          <input id="password" type="password" className="input" autoComplete="current-password" value={password}
-            onChange={(e) => setPassword(e.target.value)} />
+          <input id="password" type="password" className="input" autoComplete="current-password"
+            maxLength={LIMIT.password} value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
         <div className="auth-options">
-          <label className="check"><input type="checkbox" checked={rememberId} onChange={(e) => setRememberId(e.target.checked)} />아이디 저장 30일</label>
+          <label className="check"><input type="checkbox" checked={rememberEmail} onChange={(e) => setRememberEmail(e.target.checked)} />이메일 저장 30일</label>
           <label className="check"><input type="checkbox" checked={keepLogin} onChange={(e) => setKeepLogin(e.target.checked)} />로그인 유지 30일</label>
         </div>
         {error && <p className="error">{error}</p>}
-        <button className="btn btn-primary btn-block" disabled={busy || !loginId || !password}>
+        <button className="btn btn-primary btn-block" disabled={busy || !email || !password}>
           {busy ? '들어가는 중…' : '로그인'}
         </button>
         {install.canPrompt && (
@@ -61,7 +62,6 @@ export default function LoginPage() {
         )}
         <div className="auth-links">
           <Link to="/signup">회원가입</Link>
-          <Link to="/find-id">아이디 찾기</Link>
           <Link to="/reset-password">비밀번호 재설정</Link>
         </div>
       </form>

@@ -26,8 +26,20 @@
   color: var(--danger);
 }
 
-.room-warn {
-  margin: 4px 0 0;
-  font-size: 12px;
-  color: #a16a00;
+.room-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.room-row .input {
+  max-width: 120px;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.room-unit {
+  font-weight: 700;
+  color: var(--sub);
 }

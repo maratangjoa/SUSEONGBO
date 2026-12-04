@@ -46,7 +46,8 @@ export default function ProfileEditPage() {
         </div>
         <div className="field">
           <label>이메일</label>
-          <input type="email" className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <input type="email" className="input" maxLength={100} autoCapitalize="none" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <p className="hint">이메일을 바꾸면 다음 로그인부터 새 이메일로 로그인해요.</p>
         </div>
         <div className="between" style={{ padding: '4px 4px 0' }}>
           <div>
