@@ -30,7 +30,17 @@ $SUDO visudo -cf /etc/sudoers.d/suseongbo >/dev/null
 
 echo "== 2. 기본 프로그램 (Nginx, HTTPS 인증서 도구, Git, 무차별 로그인 차단)"
 $SUDO apt-get update -y
-$SUDO apt-get install -y nginx certbot python3-certbot-nginx git curl ca-certificates gnupg fail2ban
+# IPv6 가 꺼진 서버(NCP 등)는 Nginx 기본 설정의 [::]:80 때문에 설치가 실패 → IPv6 줄 제거 후 마무리
+if ! $SUDO apt-get install -y nginx certbot python3-certbot-nginx git curl ca-certificates gnupg fail2ban; then
+  if [ ! -e /proc/net/if_inet6 ] && [ -f /etc/nginx/sites-available/default ]; then
+    echo "IPv6 미지원 서버 → Nginx 기본 설정에서 IPv6 제거 후 재시도"
+    $SUDO sed -i '/listen \[::\]/d' /etc/nginx/sites-available/default
+    $SUDO dpkg --configure -a
+    $SUDO apt-get install -y nginx certbot python3-certbot-nginx git curl ca-certificates gnupg fail2ban
+  else
+    exit 1
+  fi
+fi
 [ "$LITE" = 1 ] || $SUDO apt-get install -y maven
 $SUDO systemctl enable --now fail2ban   # SSH 비밀번호 대입 공격 IP 자동 차단
 
