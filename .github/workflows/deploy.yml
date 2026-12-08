@@ -60,9 +60,9 @@ jobs:
           HOST: ${{ secrets.DEPLOY_HOST }}
           KEY: ${{ secrets.DEPLOY_SSH_KEY }}
         run: |
-          for i in $(seq 1 20); do
+          for i in $(seq 1 30); do   # 소형 서버는 시작에 1~3분 걸릴 수 있어 최대 4분 대기
             if curl -fsS -o /dev/null https://suseongbo.com/; then echo "OK"; exit 0; fi
-            sleep 6
+            sleep 8
           done
           install -m 600 /dev/null key.pem && printf '%s\n' "$KEY" | tr -d '\r' | sed 's/[[:space:]]*$//' > key.pem
           ssh -i key.pem -o StrictHostKeyChecking=accept-new ubuntu@$HOST 'mv /opt/suseongbo/app.prev.jar /opt/suseongbo/app.jar && sudo /usr/bin/systemctl restart suseongbo'
