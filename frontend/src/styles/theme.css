@@ -255,3 +255,8 @@ html,body{background:#F5F5F5}
 .cal-legend i.l-joined{box-shadow:inset 0 0 0 2px #7A4F9A}
 .cal-day.today{border-color:#C0392B}
 .cal-legend i.l-today{border-color:#C0392B}
+
+/* 19) 직사각형 UI: 카드·버튼·칩·탭·입력칸 모서리를 모두 직각으로
+   원 모양 자체가 뜻을 가진 것(프로필 동그라미, ON/OFF 스위치, + 버튼, 숫자 배지, 캘린더 '내 참여' 동그라미)은 그대로 */
+:root{--r-lg:0;--r-md:0;--r-sm:0}
+*:not(.avatar):not(.switch):not(.switch i):not(.tab-badge):not(.fab):not(.num){border-radius:0 !important}
