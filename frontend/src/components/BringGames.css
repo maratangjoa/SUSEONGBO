@@ -12,16 +12,34 @@
   gap: 8px;
 }
 
-.bring-head h3 {
+.bring-toggle {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 0;
+  flex: 1;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
   font-size: 14px;
   font-weight: 800;
+  text-align: left;
 }
 
-.bring-head h3 em {
+.bring-arrow {
+  display: inline-flex;
+  margin-left: 2px;
+  color: var(--sub);
+  transform: rotate(90deg); /* ▼ 접힘 */
+  transition: transform 0.15s;
+}
+
+.bring-arrow.open {
+  transform: rotate(-90deg); /* ▲ 펼침 */
+}
+
+.bring-toggle em {
   font-style: normal;
   color: var(--primary);
 }
