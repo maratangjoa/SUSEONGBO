@@ -23,7 +23,7 @@ public final class AttendanceDtos {
     }
 
     public record NoshowRequest(@NotNull AttendanceSource type, @NotBlank @Size(max = 20) String ref,
-                                @NotNull Long memberId, @Size(max = 200) String reason) {
+                                @NotNull Long memberId, @Size(max = 100, message = "사유는 100자 이하입니다.") String reason) {
     }
 
     public record AttendanceItem(Long id, AttendanceSource type, Long sourceId, String title, LocalDate date,
@@ -44,10 +44,10 @@ public final class AttendanceDtos {
 
     // ---------- 보유 게임·게임 메모 ----------
 
-    public record GamesRequest(@NotNull @Size(max = 100) List<@NotBlank @Size(max = 50) String> games) {
+    public record GamesRequest(@NotNull @Size(max = 100) List<@NotBlank @Size(max = 30, message = "게임 이름은 30자 이하입니다.") String> games) {
     }
 
-    public record NoteRequest(@NotBlank @Size(max = 100) String title, @Size(max = 1000) String content,
+    public record NoteRequest(@NotBlank @Size(max = 40, message = "메모 제목은 40자 이하입니다.") String title, @Size(max = 1000) String content,
                               LocalDate playedOn) {
     }
 

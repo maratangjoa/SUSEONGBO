@@ -56,7 +56,7 @@ public final class ScheduleDtos {
 
     public record MeetupRequest(
             @NotNull(message = "분류를 선택해 주세요.") MeetupCategory category,
-            @NotBlank(message = "게임/테마명을 입력해 주세요.") @Size(max = 100) String title,
+            @NotBlank(message = "게임/테마명을 입력해 주세요.") @Size(max = 30, message = "제목은 30자 이하입니다.") String title,
             @Size(max = 8, message = "GM 이름은 8자 이하입니다.") String gmName,
             @NotNull(message = "날짜를 선택해 주세요.") LocalDate date,
             @NotNull(message = "시작 시간을 입력해 주세요.") LocalTime startTime,

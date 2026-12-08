@@ -65,7 +65,7 @@ export default function MeetupFormPage() {
       <div className="panel">
         <div className="field">
           <label>게임 / 테마</label>
-          <input className="input" value={f.title} onChange={set('title')} maxLength={100} placeholder="예: 아그리콜라" />
+          <input className="input" value={f.title} onChange={set('title')} maxLength={LIMIT.title} placeholder="예: 아그리콜라" />
         </div>
         {['MURDER', 'MAFIA', 'COMPETITION'].includes(f.category) && (
           <div className="field">

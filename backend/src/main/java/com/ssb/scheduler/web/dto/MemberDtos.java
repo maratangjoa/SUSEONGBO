@@ -75,7 +75,7 @@ public final class MemberDtos {
             @NotBlank @Pattern(regexp = "^[MF]$", message = "성별을 선택해 주세요.") String gender,
             @Email(message = "이메일 형식이 올바르지 않습니다.") @Size(max = 100, message = "이메일은 100자 이하입니다.") String email,
             @Size(max = 20) List<@Size(max = 20) String> preferredGames,
-            @Size(max = 100, message = "기타 사항은 100자 이내입니다.") String bio,
+            @Size(max = 50, message = "한마디는 50자 이내입니다.") String bio,
             boolean profilePublic) {
     }
 
