@@ -47,6 +47,7 @@ public class OfficialService {
     private final OfficialParticipationRepository participationRepository;
     private final MemberRepository memberRepository;
     private final NotificationService notificationService;
+    private final OfficialGameService officialGameService;
 
     @Transactional(readOnly = true)
     public OfficialScheduleResponse day(LocalDate date, Long viewerId) {
@@ -93,6 +94,7 @@ public class OfficialService {
                 .orElseThrow(() -> ApiException.badRequest("참여하지 않은 날짜입니다."));
         Member me = memberRepository.getReferenceById(memberId);
         participationRepository.deleteMine(s.getId(), memberId);
+        officialGameService.clearMine(s, memberId); // 참여를 취소하면 가져올 게임도 지움
         participationRepository.flush();
         // (보충) 취소 → 같은 날짜 참여자만
         notificationService.notify(sameDayMemberIds(s), memberId, NotificationType.OFFICIAL_CANCELED,
