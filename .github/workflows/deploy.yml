@@ -24,7 +24,15 @@ jobs:
           KEY: ${{ secrets.DEPLOY_SSH_KEY }}
         run: |
           [ -n "$HOST" ] || { echo "❌ Secret DEPLOY_HOST 가 비어 있어요"; exit 1; }
-          printf '%s' "$KEY" | grep -q 'BEGIN OPENSSH PRIVATE KEY' || { echo "❌ Secret DEPLOY_SSH_KEY 형식이 이상해요 (BEGIN~END 전체 필요)"; exit 1; }
+          if ! printf '%s' "$KEY" | grep -qE 'BEGIN [A-Z ]*PRIVATE KEY'; then
+            # 값은 출력하지 않고 종류만 알려 줌
+            L=$(printf '%s\n' "$KEY" | grep -c .)
+            if printf '%s' "$KEY" | grep -qE '^ssh-(ed25519|rsa) '; then T="공개키(deploy.pub) — 개인키(deploy) 내용을 넣어야 해요"
+            elif [ "$L" -le 1 ]; then T="한 줄짜리 값 (키 파일 전체가 아님)"
+            else T="알 수 없는 형식 (${L}줄)"; fi
+            echo "❌ Secret DEPLOY_SSH_KEY 확인 필요: $T"; exit 1
+          fi
+          printf '%s' "$KEY" | grep -qE 'END [A-Z ]*PRIVATE KEY' || { echo "❌ DEPLOY_SSH_KEY 끝부분(-----END ...-----)이 잘렸어요"; exit 1; }
           echo "✅ secrets OK"
       - uses: actions/checkout@v4
         with:
