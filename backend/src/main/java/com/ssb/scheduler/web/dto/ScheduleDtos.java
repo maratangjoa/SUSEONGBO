@@ -122,4 +122,23 @@ public final class ScheduleDtos {
     public record MyScheduleItem(String kind, Long id, LocalDate date, LocalTime startTime, LocalTime endTime,
                                  String title, String room, boolean hosted, boolean pending) {
     }
+
+    // ---------- 공식일정: 오늘 가져올 게임 ----------
+
+    /** 내가 가져올 게임 (최대 5개, 각 30자). 빈 목록이면 모두 지움 */
+    public record BringGamesRequest(
+            @NotNull @Size(max = 5, message = "가져올 게임은 5개까지 적을 수 있어요.")
+            List<@Size(max = 30, message = "게임 이름은 30자 이하입니다.") String> games) {
+    }
+
+    public record BringerDto(Long memberId, String name, Integer birthYear, String gender) {
+    }
+
+    /** 게임 하나 + 그 게임을 가져오는 사람들 (같은 게임을 여러 명이 가져오면 한 줄로 묶음) */
+    public record BringGameItem(String name, List<BringerDto> bringers) {
+    }
+
+    /** canEdit: 그날 참여 중이고 지난 날짜가 아니면 true */
+    public record BringGamesResponse(List<BringGameItem> games, List<String> mine, boolean canEdit) {
+    }
 }

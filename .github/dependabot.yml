@@ -1,15 +1,32 @@
-# 라이브러리 보안 업데이트가 나오면 GitHub 가 자동으로 PR 을 만들어 줌
+# 라이브러리 업데이트가 나오면 GitHub 가 자동으로 PR 을 만들어 줌
+# - 작은 업데이트(minor·patch)는 한 PR 로 묶음
+# - 큰 업데이트(major: React, Vite, Spring Boot 등)는 자동 PR 을 만들지 않음 → 따로 브랜치에서 시험 후 올림
 version: 2
 updates:
   - package-ecosystem: maven
     directory: /backend
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      backend-minor:
+        update-types: ["minor", "patch"]
   - package-ecosystem: npm
     directory: /frontend
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      frontend-minor:
+        update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

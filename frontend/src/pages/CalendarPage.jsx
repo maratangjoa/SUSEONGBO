@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
+import BringGames from '../components/BringGames';
 import Icon from '../components/Icon';
 import MeetupCard from '../components/MeetupCard';
 import OfficialJoinSheet from '../components/OfficialJoinSheet';
@@ -20,6 +21,7 @@ export default function CalendarPage() {
   const [detail, setDetail] = useState(null);
   const [sheet, setSheet] = useState(null);
   const [error, setError] = useState('');
+  const [gamesKey, setGamesKey] = useState(0);
 
   const loadMonth = useCallback(() => {
     api.get('/calendar', { params: ym }).then((r) => setDays(r.data.days)).catch((e) => setError(errorMessage(e)));
@@ -35,6 +37,7 @@ export default function CalendarPage() {
   const reload = () => {
     loadMonth();
     loadDay();
+    setGamesKey((k) => k + 1); // 참여·취소하면 가져올 게임 목록도 다시
   };
   const move = (diff) => setYm(({ year, month }) => {
     const d = new Date(year, month - 1 + diff, 1);
@@ -124,6 +127,7 @@ export default function CalendarPage() {
                 {o.myParticipation ? '내 시간 바꾸기' : '이 날 공식일정 참여하기'}
               </button>
             )}
+            {o.id && <BringGames date={selected} refreshKey={gamesKey} />}
           </div>
 
           {detail.meetups.map((m) => <MeetupCard key={m.id} meetup={m} />)}
