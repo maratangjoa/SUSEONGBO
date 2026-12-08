@@ -116,6 +116,14 @@ public class AuthService {
         if (member.getStatus() == MemberStatus.PENDING) {
             throw new ApiException(HttpStatus.FORBIDDEN, "PENDING", "방장 승인 대기 중입니다. 승인 후 이용할 수 있어요.");
         }
+        if (member.getStatus() == MemberStatus.DORMANT) {
+            if (member.getReleaseRequestedAt() != null) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "DORMANT_REQUESTED",
+                        "휴면 해제를 요청했어요. 방장·부방장이 확인하면 로그인할 수 있어요.");
+            }
+            throw new ApiException(HttpStatus.FORBIDDEN, "DORMANT",
+                    "30일 동안 출석 기록이 없어 휴면 계정이 되었어요. 휴면 해제를 요청해 주세요.");
+        }
         member.markLogin();
         OffsetDateTime expiresAt = req.keepLogin()
                 ? OffsetDateTime.now().plusDays(keepDays)

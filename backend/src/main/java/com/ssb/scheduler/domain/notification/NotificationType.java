@@ -13,7 +13,11 @@ public enum NotificationType {
     OFFICIAL_JOINED(true),   // 공식일정 참여 등록 → 같은 날짜 참여자
     OFFICIAL_UPDATED(true),  // 공식일정 참여 시간·방 번호 수정 → 같은 날짜 참여자
     OFFICIAL_CANCELED(true), // 공식일정 참여 취소 → 같은 날짜 참여자
-    BROADCAST(false);        // 관리자 공지 알림 → 전체 (끌 수 없음)
+    BROADCAST(false),        // 관리자 공지 알림 → 전체 (끌 수 없음)
+    DORMANCY_WARNING(false),        // 휴면 전환 2주·1주 전 경고 → 본인
+    ATTENDANCE_CANCELED(false),     // 노쇼 확정 등으로 출석 취소 → 본인
+    NOSHOW_REPORTED(false),         // 노쇼 신고 접수 → 방장·부방장
+    DORMANT_RELEASE_REQUEST(false); // 휴면 해제 요청 → 방장·부방장
 
     private final boolean optional;
 

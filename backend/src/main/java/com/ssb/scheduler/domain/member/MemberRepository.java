@@ -24,6 +24,11 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
 
     long countByStatus(MemberStatus status);
 
+    /** 방장·부방장 id (활동 중) */
+    @Query("select m.id from Member m where m.status = com.ssb.scheduler.domain.member.MemberStatus.ACTIVE "
+            + "and m.role <> com.ssb.scheduler.domain.member.Role.MEMBER")
+    List<Long> findManagerIds();
+
     /** 알림 대상: 활동 중인 회원 id 전체 */
     @Query("select m.id from Member m where m.status = :status")
     List<Long> findIdsByStatus(@Param("status") MemberStatus status);

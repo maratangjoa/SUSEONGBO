@@ -53,7 +53,8 @@ public final class MemberDtos {
 
     /** 다른 회원 프로필 보기. 비공개면 preferredGames·bio 는 null */
     public record ProfileView(Long id, String name, int birthYear, String gender, Role role, boolean profilePublic,
-                              @Size(max = 4) List<@Size(max = 20) String> preferredGames, String bio) {
+                              @Size(max = 4) List<@Size(max = 20) String> preferredGames, String bio,
+                              List<String> ownedGames) {
     }
 
     /** 인원 명단 한 줄 */

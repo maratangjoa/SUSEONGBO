@@ -94,9 +94,15 @@ public class AdminService {
         Map<Long, Long> monthCounts = statsService.thisMonthCounts();
         return memberRepository.findByStatusOrderByNameAsc(status).stream()
                 .sorted(Comparator.comparing(Member::getName, KOREAN))
-                .map(m -> new AdminMemberItem(m.getId(), m.displayName(), m.getBirthYear(),
-                        m.getGender(), m.getEmail(), m.getRole(), m.getStatus(), lastDates.get(m.getId()),
-                        monthCounts.getOrDefault(m.getId(), 0L), m.getLastLoginAt(), m.getCreatedAt()))
+                .map(m -> {
+                    boolean exempt = m.isDormancyExempt() || m.getStatus() != MemberStatus.ACTIVE;
+                    LocalDate deadline = exempt ? null : m.dormancyDeadline(DormancyService.LIMIT_DAYS);
+                    Long left = deadline == null ? null : ChronoUnit.DAYS.between(Times.today(), deadline);
+                    return new AdminMemberItem(m.getId(), m.displayName(), m.getBirthYear(),
+                            m.getGender(), m.getEmail(), m.getRole(), m.getStatus(), lastDates.get(m.getId()),
+                            monthCounts.getOrDefault(m.getId(), 0L), m.getLastLoginAt(), m.getCreatedAt(),
+                            m.getLastAttendedOn(), deadline, left, m.isDormancyExempt());
+                })
                 .toList();
     }
 

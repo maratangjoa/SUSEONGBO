@@ -1,5 +1,6 @@
 package com.ssb.scheduler.domain.member;
 
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
 import org.hibernate.annotations.CreationTimestamp;
@@ -69,6 +70,25 @@ public class Member {
     @Column(name = "last_login_at")
     private OffsetDateTime lastLoginAt;
 
+    /** 마지막 실제 출석일 (벙·공식일정 시작 2시간 뒤 자동 기록, 노쇼 확정 시 다시 계산) */
+    @Column(name = "last_attended_on")
+    private LocalDate lastAttendedOn;
+
+    /** 휴면 계산 기준일: 가입 승인일·휴면 해제일·기능 오픈일 */
+    @Column(name = "activity_base_on")
+    private LocalDate activityBaseOn;
+
+    /** 휴면 경고 단계: 0 없음, 1 2주 전 경고 보냄, 2 1주 전 경고 보냄 */
+    @Column(name = "dormancy_warn_level", nullable = false)
+    private short dormancyWarnLevel;
+
+    @Column(name = "dormant_at")
+    private OffsetDateTime dormantAt;
+
+    /** 휴면 해제 요청 시각 (방장·부방장 승인 대기) */
+    @Column(name = "release_requested_at")
+    private OffsetDateTime releaseRequestedAt;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
@@ -116,6 +136,70 @@ public class Member {
     public void approve() {
         this.status = MemberStatus.ACTIVE;
         this.approvedAt = OffsetDateTime.now();
+        this.activityBaseOn = com.ssb.scheduler.common.Times.today();
+        this.dormancyWarnLevel = 0;
+    }
+
+    // ---------- 출석·휴면 ----------
+
+    /** 휴면 규칙 적용 대상인가 (방장·부방장은 제외) */
+    public boolean isDormancyExempt() {
+        return isManager();
+    }
+
+    /** 휴면 기준일 = 마지막 출석일과 기준일(승인·해제·오픈) 중 늦은 날 */
+    public LocalDate dormancyBaseDate() {
+        LocalDate base = activityBaseOn != null ? activityBaseOn
+                : approvedAt != null ? approvedAt.atZoneSameInstant(com.ssb.scheduler.common.Times.SEOUL).toLocalDate()
+                : createdAt != null ? createdAt.atZoneSameInstant(com.ssb.scheduler.common.Times.SEOUL).toLocalDate()
+                : com.ssb.scheduler.common.Times.today();
+        return lastAttendedOn != null && lastAttendedOn.isAfter(base) ? lastAttendedOn : base;
+    }
+
+    /** 이 날까지 출석이 없으면 다음 날 휴면 */
+    public LocalDate dormancyDeadline(int days) {
+        return dormancyBaseDate().plusDays(days);
+    }
+
+    /** 출석 기록 반영 (더 최근일 때만) → 경고 단계 초기화 */
+    public void recordAttendance(LocalDate date) {
+        if (lastAttendedOn == null || date.isAfter(lastAttendedOn)) {
+            this.lastAttendedOn = date;
+        }
+        this.dormancyWarnLevel = 0;
+    }
+
+    /** 출석 취소 후 다시 계산한 마지막 출석일 */
+    public void resetLastAttended(LocalDate date) {
+        this.lastAttendedOn = date;
+    }
+
+    public void markWarned(int level) {
+        this.dormancyWarnLevel = (short) level;
+    }
+
+    public void makeDormant() {
+        this.status = MemberStatus.DORMANT;
+        this.dormantAt = OffsetDateTime.now();
+        this.releaseRequestedAt = null;
+        this.dormancyWarnLevel = 0;
+    }
+
+    public void requestRelease() {
+        this.releaseRequestedAt = OffsetDateTime.now();
+    }
+
+    /** 휴면 해제: 오늘부터 다시 30일 */
+    public void reactivate() {
+        this.status = MemberStatus.ACTIVE;
+        this.dormantAt = null;
+        this.releaseRequestedAt = null;
+        this.dormancyWarnLevel = 0;
+        this.activityBaseOn = com.ssb.scheduler.common.Times.today();
+    }
+
+    public boolean isDormant() {
+        return status == MemberStatus.DORMANT;
     }
 
     public void changeRole(Role role) {

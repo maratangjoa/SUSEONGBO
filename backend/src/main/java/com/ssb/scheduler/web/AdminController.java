@@ -36,6 +36,8 @@ import lombok.RequiredArgsConstructor;
 public class AdminController {
 
     private final AdminService adminService;
+    private final com.ssb.scheduler.service.AttendanceService attendanceService;
+    private final com.ssb.scheduler.service.DormancyService dormancyService;
 
     @GetMapping("/summary")
     public Summary summary() {
@@ -74,5 +76,55 @@ public class AdminController {
     public MessageResponse broadcast(@AuthenticationPrincipal AuthMember me, @Valid @RequestBody BroadcastRequest req) {
         adminService.broadcast(me.id(), req.title().trim(), req.body(), req.link());
         return new MessageResponse("전체 회원에게 알림을 보냈습니다.");
+    }
+
+    // ---------- 출석·노쇼·휴면 ----------
+
+    /** 노쇼 신고 (대기 중 먼저) */
+    @GetMapping("/noshow-reports")
+    public List<com.ssb.scheduler.web.dto.AttendanceDtos.NoshowReportItem> noshowReports() {
+        return attendanceService.reports();
+    }
+
+    @PatchMapping("/noshow-reports/{id}/accept")
+    public MessageResponse acceptReport(@AuthenticationPrincipal AuthMember me, @PathVariable Long id) {
+        attendanceService.acceptReport(me, id);
+        return new MessageResponse("노쇼로 확정하고 출석을 취소했어요.");
+    }
+
+    @PatchMapping("/noshow-reports/{id}/dismiss")
+    public MessageResponse dismissReport(@AuthenticationPrincipal AuthMember me, @PathVariable Long id) {
+        attendanceService.dismissReport(me, id);
+        return new MessageResponse("신고를 기각했어요. 출석은 그대로 유지됩니다.");
+    }
+
+    /** 회원별 출석 기록 (최근 50건) */
+    @GetMapping("/members/{id}/attendances")
+    public List<com.ssb.scheduler.web.dto.AttendanceDtos.AttendanceItem> attendances(@PathVariable Long id) {
+        return attendanceService.memberAttendances(id);
+    }
+
+    @PatchMapping("/attendances/{id}/cancel")
+    public MessageResponse cancelAttendance(@AuthenticationPrincipal AuthMember me, @PathVariable Long id) {
+        attendanceService.cancel(me, id);
+        return new MessageResponse("출석을 취소했어요.");
+    }
+
+    @PatchMapping("/attendances/{id}/restore")
+    public MessageResponse restoreAttendance(@PathVariable Long id) {
+        attendanceService.restore(id);
+        return new MessageResponse("출석을 되돌렸어요.");
+    }
+
+    /** 휴면 회원 (해제 요청한 사람 먼저) */
+    @GetMapping("/dormant")
+    public List<com.ssb.scheduler.web.dto.AttendanceDtos.DormantItem> dormant() {
+        return dormancyService.dormantMembers();
+    }
+
+    @PatchMapping("/members/{id}/reactivate")
+    public MessageResponse reactivate(@PathVariable Long id) {
+        dormancyService.reactivate(id);
+        return new MessageResponse("휴면을 해제했어요. 오늘부터 다시 30일이 시작됩니다.");
     }
 }
