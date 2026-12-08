@@ -48,7 +48,7 @@ export default function AdminMembers() {
   };
 
   const rename = (m) => {
-    const name = window.prompt(`${m.name}님의 새 이름 (중복 불가, 예: 지우A)`, m.name);
+    const name = window.prompt(`${m.name}님의 새 이름 (8자 이하, 중복 불가, 예: 지우A)`, m.name);
     if (name && name.trim() && name.trim() !== m.name) act(`/members/${m.id}/name`, { name: name.trim() });
   };
 

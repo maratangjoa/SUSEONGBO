@@ -1,4 +1,5 @@
 import GameChips from '../components/GameChips';
+import { LIMIT } from '../utils/limits';
 
 /** 회원가입·프로필 수정 공통: 이름 / 연생 2자리 / 성별 / 좋아하는 게임 */
 export default function ProfileFields({ form, setForm, nameLocked = false }) {
@@ -12,9 +13,9 @@ export default function ProfileFields({ form, setForm, nameLocked = false }) {
     <>
       <div className="field">
         <label>모임에서 쓸 이름</label>
-        <input className="input" value={form.name} onChange={set('name')} maxLength={20} placeholder="예: 지우A"
+        <input className="input" value={form.name} onChange={set('name')} maxLength={LIMIT.name} placeholder="예: 지우A"
           disabled={nameLocked} />
-        <p className="hint">{nameLocked ? '이름은 방장만 바꿀 수 있어요. 바꾸고 싶다면 방장에게 말해 주세요.' : '같은 이름이 있으면 지우A, 지우B 처럼 구분해 주세요.'}</p>
+        <p className="hint">{nameLocked ? '이름은 방장만 바꿀 수 있어요. 바꾸고 싶다면 방장에게 말해 주세요.' : '8자까지 쓸 수 있어요. 같은 이름이 있으면 지우A, 지우B 처럼 구분해 주세요.'}</p>
       </div>
       <div className="two">
         <div className="field">

@@ -34,12 +34,12 @@ jobs:
           fi
           printf '%s' "$KEY" | grep -qE 'END [A-Z ]*PRIVATE KEY' || { echo "❌ DEPLOY_SSH_KEY 끝부분(-----END ...-----)이 잘렸어요"; exit 1; }
           echo "✅ secrets OK"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '25', cache: maven }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with: { node-version: '22', cache: npm, cache-dependency-path: frontend/package-lock.json }
       - name: Build (화면 + 서버 → jar 하나)
         run: bash build-all.sh

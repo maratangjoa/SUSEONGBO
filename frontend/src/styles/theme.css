@@ -225,3 +225,33 @@ html,body{background:#F5F5F5}
 /* 14) 장르 칩(선택 전): 점선 테두리 → 회색 알약 */
 .game{border:none;background:#F0F0F0;color:#525252}
 .game.on{color:#fff}
+
+/* 15) '앱으로 설치하고 알림 받기': 인사 카드(블루)와 구분되게 연한 블루 바탕 + 블루 글자 */
+.setup{background:#E8EEF7;color:#252525}
+.setup b{color:#34558B}
+.setup small{color:#525252;opacity:1}
+.setup svg{color:#34558B}
+
+/* 16) 안쪽 여백 통일: 모든 카드 16px, 제목 위아래 간격 줄이기 */
+.panel,.hello,.md-hero,.mcard,.up-card,.official,.notice-banner,.setup,.me-stats{padding:16px}
+.me-sec-head{padding:0 16px}
+.me-sec-body{padding:4px 16px 8px}
+.section-head{margin:20px 4px 10px}
+.md-info{margin-top:10px}
+
+/* 17) 세로로 쌓인 칸 사이 가로선 (함께하는 사람, 내 프로필, 벙 상세 정보) */
+.who + .who{border-top:1px solid #EEEEEE}
+.who{padding:10px 0}
+.me-row + .me-row{border-top:1px solid #EEEEEE}
+.md-info{gap:0}
+.md-info > p{padding:12px 0;margin:0}
+.md-info > p + p{border-top:1px solid #EEEEEE}
+.md-info .md-desc{margin-top:8px}
+
+/* 18) 캘린더 표시 4가지 색 구분: 공식일정 블루 · 벙 초록 · 내 참여 보라 동그라미 · 오늘 빨간 테두리 */
+.m-off,.cal-legend i.m-off{background:#34558B;color:#fff}
+.m-meet,.cal-legend i.m-meet{background:#1D756E;color:#fff}
+.cal-day .num.joined{box-shadow:inset 0 0 0 2.5px #7A4F9A;color:#7A4F9A}
+.cal-legend i.l-joined{box-shadow:inset 0 0 0 2px #7A4F9A}
+.cal-day.today{border-color:#C0392B}
+.cal-legend i.l-today{border-color:#C0392B}

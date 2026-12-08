@@ -19,7 +19,7 @@ public final class AuthDtos {
             @Size(min = 8, max = 72, message = "비밀번호는 8~72자입니다.")
             String password,
             @NotBlank(message = "이름을 입력해 주세요.")
-            @Size(max = 20, message = "이름은 20자 이하입니다.")
+            @Size(max = 8, message = "이름은 8자 이하입니다.")
             String name,
             /** 뒤 2자리(예: 98). 서버에서 4자리로 변환 */
             @NotNull(message = "출생연도 뒤 2자리를 입력해 주세요.")
