@@ -1,6 +1,6 @@
 -- =========================================================
--- 수성보 스케줄러 (SSB Scheduler) - Supabase(PostgreSQL) 스키마 v1.8
--- (이미 만든 DB: v1.0→migration_v1_1, v1.1→v1_2, v1.2→v1_3, v1.3→v1_4, v1.4→v1_5, v1.5·v1.6→v1_7, v1.7→v1_8 을 차례로 실행)
+-- 수성보 스케줄러 (SSB Scheduler) - Supabase(PostgreSQL) 스키마 v1.10
+-- (이미 만든 DB: v1.0→migration_v1_1, v1.1→v1_2, v1.2→v1_3, v1.3→v1_4, v1.4→v1_5, v1.5·v1.6→v1_7, v1.7→v1_8, v1.8→v1_9, v1.9→v1_10 을 차례로 실행)
 -- Supabase 대시보드 > SQL Editor 에 붙여넣고 Run
 -- =========================================================
 
@@ -240,6 +240,18 @@ ALTER TABLE attendances    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE noshow_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE member_games   ENABLE ROW LEVEL SECURITY;
 ALTER TABLE game_notes     ENABLE ROW LEVEL SECURITY;
+
+
+-- 공식일정에 '오늘 가져올 게임' (회원·날짜별, 최대 5개). 참여 시간을 바꿔도 유지되도록 참여 행이 아니라 (공식일정, 회원) 에 묶음
+CREATE TABLE IF NOT EXISTS official_bring_games (
+    id                    BIGSERIAL PRIMARY KEY,
+    official_schedule_id  BIGINT      NOT NULL REFERENCES official_schedules (id) ON DELETE CASCADE,
+    member_id             BIGINT      NOT NULL REFERENCES members (id) ON DELETE CASCADE,
+    name                  VARCHAR(30) NOT NULL,
+    created_at            TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_official_bring_games ON official_bring_games (official_schedule_id, member_id, lower(name));
+ALTER TABLE official_bring_games ENABLE ROW LEVEL SECURITY;
 
 -- ---------------------------------------------------------
 -- 최초 방장 지정: 앱에서 회원가입한 뒤 아래 실행 (아이디 바꿔서)

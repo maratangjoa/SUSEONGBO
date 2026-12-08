@@ -16,7 +16,10 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ssb.scheduler.security.AuthMember;
+import com.ssb.scheduler.service.OfficialGameService;
 import com.ssb.scheduler.service.OfficialService;
+import com.ssb.scheduler.web.dto.ScheduleDtos.BringGamesRequest;
+import com.ssb.scheduler.web.dto.ScheduleDtos.BringGamesResponse;
 import com.ssb.scheduler.web.dto.ScheduleDtos.OfficialScheduleResponse;
 import com.ssb.scheduler.web.dto.ScheduleDtos.ParticipationRequest;
 import com.ssb.scheduler.web.dto.ScheduleDtos.RoomRequest;
@@ -31,6 +34,7 @@ import lombok.RequiredArgsConstructor;
 public class OfficialController {
 
     private final OfficialService officialService;
+    private final OfficialGameService officialGameService;
 
     @GetMapping
     public OfficialScheduleResponse day(@PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
@@ -51,6 +55,21 @@ public class OfficialController {
     public void cancel(@PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
                        @AuthenticationPrincipal AuthMember me) {
         officialService.cancelParticipation(date, me.id());
+    }
+
+    /** 오늘 가져올 게임 모아보기 (게임별로 묶음) */
+    @GetMapping("/games")
+    public BringGamesResponse games(@PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+                                    @AuthenticationPrincipal AuthMember me) {
+        return officialGameService.games(date, me.id());
+    }
+
+    /** 내가 가져올 게임 저장 (그날 참여자만, 최대 5개) */
+    @PutMapping("/games")
+    public BringGamesResponse saveGames(@PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+                                        @AuthenticationPrincipal AuthMember me,
+                                        @Valid @RequestBody BringGamesRequest req) {
+        return officialGameService.saveMine(date, me.id(), req.games());
     }
 
     /** 방 번호 수정 (그날 참여자 또는 방장·부방장) */
