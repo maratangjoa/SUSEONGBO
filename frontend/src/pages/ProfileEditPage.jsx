@@ -4,8 +4,9 @@ import api, { errorMessage } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { twoDigitYear } from '../utils/format';
 import ProfileFields, { profilePayload } from './ProfileFields';
+import { LIMIT } from '../utils/limits';
 
-const BIO_MAX = 100;
+const BIO_MAX = LIMIT.bio;
 
 /** 내 프로필 수정 (이름은 방장만 변경) */
 export default function ProfileEditPage() {
