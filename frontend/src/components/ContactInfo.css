@@ -1,0 +1,24 @@
+/* 문의하기 & 버그 제보 */
+.contact-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.contact-info ul {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.6;
+  color: var(--sub);
+  font-size: 14px;
+}
+.contact-title { font-size: 15px; }
+
+/* 카카오 노란색 버튼 */
+.contact-kakao {
+  background: #fee500;
+  color: #191919;
+  border: 0;
+  font-weight: 800;
+}
+.contact-info.compact { margin-top: 16px; }
+.contact-info.compact ul { font-size: 13px; }

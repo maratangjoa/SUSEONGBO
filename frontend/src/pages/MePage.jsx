@@ -6,6 +6,7 @@ import { clearSavedEmail, clearTokens } from '../auth/tokenStore';
 import { LIMIT } from '../utils/limits';
 import { openTutorial } from '../components/Tutorial';
 import Avatar from '../components/Avatar';
+import ContactInfo from '../components/ContactInfo';
 import GameChips from '../components/GameChips';
 import Icon from '../components/Icon';
 import Sheet from '../components/Sheet';
@@ -82,6 +83,7 @@ export default function MePage() {
           <button className="list-row" onClick={install.prompt}><Icon name="download" /><span className="grow title">앱으로 설치하기</span></button>
         )}
         <button className="list-row" onClick={openTutorial}><Icon name="doc" /><span className="grow title">사용법 보기 (튜토리얼)</span><Icon name="right" size={18} /></button>
+        <button className="list-row" onClick={() => setSheet('contact')}><Icon name="megaphone" /><span className="grow title">문의하기 & 버그 제보</span><Icon name="right" size={18} /></button>
         <button className="list-row" onClick={() => setSheet('pw')}><Icon name="key" /><span className="grow title">비밀번호 변경</span><Icon name="right" size={18} /></button>
         <button className="list-row" onClick={async () => { await logout(); navigate('/login'); }}><Icon name="logout" /><span className="grow title">로그아웃</span></button>
       </section>
@@ -91,6 +93,7 @@ export default function MePage() {
       )}
       <p className="tiny" style={{ textAlign: 'center', marginTop: 8 }}>© 2026 수성보 · 수원 성인 보드게임</p>
 
+      {sheet === 'contact' && <Sheet title="문의하기 & 버그 제보" onClose={() => setSheet(null)}><ContactInfo /></Sheet>}
       {sheet === 'pw' && <PasswordSheet onClose={() => setSheet(null)} />}
       {sheet === 'withdraw' && (
         <WithdrawSheet onClose={() => setSheet(null)} onDone={() => { clearTokens(); clearSavedEmail(); setMember(null); navigate('/login', { replace: true }); }} />
@@ -153,7 +156,7 @@ function WithdrawSheet({ onClose, onDone }) {
         <li>앞으로 예정된 참여·신청이 모두 취소돼요.</li>
         <li>내가 주최한 예정 벙은 취소돼요.</li>
         <li>회원 정보는 삭제되고, 이름·이메일·성별·나이·탈퇴일만 기록으로 남아요.</li>
-        <li><b>30일 동안은 같은 이메일로 다시 가입할 수 없어요.</b> 피치 못할 사정이 있으면 관리자(형원, 린아)에게 문의해 주세요.</li>
+        <li><b>30일 동안은 같은 이메일로 다시 가입할 수 없어요.</b> 피치 못할 사정이 있으면 내 정보 → '문의하기 & 버그 제보'로 연락해 주세요.</li>
         <li>다시 가입하면 방장 승인이 다시 필요해요.</li>
       </ul>
       <div className="field"><label>비밀번호 확인</label>

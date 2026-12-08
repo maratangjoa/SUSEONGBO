@@ -4,6 +4,7 @@ import api, { errorMessage } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
 import { getSavedEmail } from '../../auth/tokenStore';
 import useInstall from '../../hooks/useInstall';
+import ContactInfo from '../../components/ContactInfo';
 import Icon from '../../components/Icon';
 import { LIMIT } from '../../utils/limits';
 import AuthLayout from './AuthLayout';
@@ -95,6 +96,10 @@ export default function LoginPage() {
           <Link to="/signup">회원가입</Link>
           <Link to="/reset-password">비밀번호 재설정</Link>
         </div>
+        <details className="login-contact">
+          <summary>문의하기 & 버그 제보</summary>
+          <ContactInfo compact />
+        </details>
       </form>
     </AuthLayout>
   );

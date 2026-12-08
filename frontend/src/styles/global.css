@@ -560,3 +560,13 @@ p {
   color: #6b4a00;
   font-size: 14px;
 }
+
+/* 로그인 화면 문의하기 (접어두기) */
+.login-contact {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--sub);
+}
+.login-contact summary { cursor: pointer; }
+.login-contact .contact-info { text-align: left; }
