@@ -23,7 +23,7 @@ export default function MeetupsPage() {
 
   return (
     <>
-      <h1 className="page-title">벙 🎲</h1>
+      <h1 className="page-title">벙</h1>
       <div className="segment">
         <button className={tab === 'open' ? 'on' : ''} onClick={() => setParams({})}>모집 중</button>
         <button className={tab === 'closed' ? 'on' : ''} onClick={() => setParams({ tab: 'closed' })}>마감</button>

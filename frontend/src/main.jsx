@@ -3,6 +3,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
+import './styles/theme.css'; // 테마(색·모서리·크기)는 화면별 CSS 다음에 불러와 덮어씀
 import { AuthProvider } from './auth/AuthContext';
 
 ReactDOM.createRoot(document.getElementById('root')).render(

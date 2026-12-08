@@ -1,0 +1,141 @@
+/* ============================================================
+   수성보 테마: 시안 A(플랫·각진) + 블루 팔레트
+   - 화면 구성은 그대로, 색·모서리·선·크기만 덮어써요
+   - UI UX Pro Max 점검 기준: 글자 대비 4.5:1, 누르는 곳 44px, 글자 12px 이상
+   - main.jsx 에서 App 다음에 불러와서 화면별 CSS 를 덮어써요
+   팔레트: #34558B 블루 · #4B5D67 슬레이트 · #C9D6DF 연회청 · #1B2631 글자 · #EAEFF2 배경 · #FFFFFF
+   ============================================================ */
+
+:root{--bg:#EAEFF2;--surface:#fff;--ink:#1B2631;--sub:#4B5D67;--muted:#8a99a3;--line:#d5dee4;
+--primary:#4B5D67;--primary-dark:#4B5D67;--primary-soft:#f2f5f7;--accent:#1CA9C9;--accent-soft:#f2f5f7;
+--r-lg:6px;--r-md:4px;--r-sm:4px;--shadow:none;--shadow-up:0 -1px 0 #d5dee4}
+html,body{background:#EAEFF2;color:#1B2631}
+.topbar{background:#fff;border-bottom:1px solid #d5dee4;backdrop-filter:none}
+.brand-text b{font-weight:900;letter-spacing:-1px;color:#1B2631}
+.panel{border:1px solid #d5dee4;box-shadow:none}
+.segment{background:transparent;border-radius:0;padding:0;border-bottom:1px solid #d5dee4;gap:0}
+.segment button{border-radius:0;color:#8a99a3}
+.segment button.on{background:transparent;box-shadow:none;color:#4B5D67;border-bottom:2.5px solid #1CA9C9}
+.chip{border-radius:4px;border:1px solid #c9d6df;background:#fff;color:#4B5D67}
+.chip.on{background:#4B5D67;color:#fff;border-color:#4B5D67}
+.btn{border-radius:4px}.btn-primary{background:#4B5D67;color:#fff;border-color:#4B5D67}
+.btn-ink{background:#1B2631;border-color:#1B2631}
+.tag{border-radius:3px}.tag.primary,.tag.water{background:#C9D6DF;color:#1B2631}
+.mcard{border-radius:0;border-bottom:1px solid #d5dee4;padding:14px 4px;background:#fff}
+.stack{gap:0}
+.mcard-date{border-radius:4px;background:#f2f5f7 !important;color:#4B5D67}
+.mcard-cat{font-weight:800}
+.mcard-bar{border-radius:0;height:4px;background:#f2f5f7}.mcard-bar span{border-radius:0}
+.hello{background:#1B2631;color:#fff;border-radius:6px}
+.hello-day,.hello-stats b{color:#C9D6DF}.hello-stats span{background:rgba(201,214,223,.15)}
+.hello-icon{background:#1CA9C9;color:#1B2631;border-radius:6px}
+.setup{border-radius:6px;box-shadow:none;background:#4B5D67}
+.notice-banner{border-radius:6px;box-shadow:none;background:#C9D6DF;color:#1B2631}
+.up-card{border-radius:6px;box-shadow:none;border:1px solid #d5dee4}
+.up-card.official{background:#f2f5f7;border-top:3px solid #1CA9C9}
+.quick a{border-radius:6px;box-shadow:none;border:1px solid #d5dee4}
+.md-hero{border-radius:0;margin:0 -16px;background:#1B2631 !important}
+.md-bar{border-radius:0;background:rgba(255,255,255,.2)}.md-bar span{border-radius:0;background:#1CA9C9}
+.md-state{border-radius:3px;background:#1CA9C9;color:#1B2631}
+.md-desc{background:#EAEFF2}
+.actionbar{background:#fff;border-top:1px solid #d5dee4}
+.fab{border-radius:50%;background:#1CA9C9;color:#1B2631;box-shadow:0 6px 16px rgba(28,169,201,.4)}
+.tabbar{box-shadow:none;border-top-color:#d5dee4}
+.tab.active{color:#4B5D67}.tab.active .tab-icon{background:transparent}
+.tab.active .tab-icon::after{content:'';position:absolute;bottom:-3px;left:14px;right:14px;height:3px;background:#1CA9C9}
+.tab-badge{background:#1CA9C9;color:#1B2631}
+.me-card{background:#1B2631 !important;border-radius:6px}
+.me-info span{color:#C9D6DF}
+.me-bar-track span{background:#4B5D67}
+.me-stats{box-shadow:none}
+/* 어두운 카드 위 보조 글자는 밝은 포인트로 */
+.hello-day,.hello-stats b{color:#1CA9C9}
+.me-info span{color:#C9D6DF}
+.notice-banner{background:#C9D6DF;color:#1B2631}
+/* ===== 청록 → 블루(#34558B), 검정 → 흰색 =====
+   큰 면(인사 카드·벙 상세 상단·내 정보 카드·주 버튼·선택 칩) → 블루 + 흰 글자
+   블루 면 위의 작은 요소(아이콘 칸·배지·막대) → 흰색
+   흰 배경 위 포인트(+ 버튼) → 흰 버튼 + 블루 기호, 탭 밑줄·선택 표시 → 블루 (흰 배경에 흰 선은 안 보여서)
+   본문 글자는 읽기 위해 어두운 색(#1B2631) 유지 */
+:root{--accent:#34558B}
+.hello{background:#34558B;color:#fff}
+.hello-day,.hello-stats b{color:#fff}
+.hello-stats span{background:rgba(255,255,255,.18);color:#fff}
+.hello-icon{background:#fff;color:#34558B}
+.md-hero{background:#34558B !important;color:#fff}
+.md-cat{opacity:.9}
+.md-bar{background:rgba(255,255,255,.25)}.md-bar span{background:#fff}
+.md-state{background:#fff;color:#34558B}
+.me-card{background:#34558B !important;color:#fff}
+.me-info b{color:#fff}.me-info span{color:#fff;opacity:.8}
+.btn-ink,.btn-primary{background:#34558B;border-color:#34558B;color:#fff}
+.chip.on{background:#34558B;border-color:#34558B;color:#fff}
+.fab{background:#fff;color:#34558B;border:1.5px solid #34558B;box-shadow:0 6px 16px rgba(52,85,139,.3)}
+.segment button.on{border-bottom-color:#34558B;color:#34558B}
+.tab.active{color:#34558B}.tab.active .tab-icon::after{background:#34558B}
+.tab-badge{background:#34558B;color:#fff}
+.up-card.official{border-top-color:#34558B}
+.setup{background:#34558B}
+/* 내 정보 출석(참여) 차트: 파란색 */
+.me-bar-track span{background:#34558B !important}
+.me-nums b{color:#34558B}
+
+/* ===== UI UX Pro Max 점검 반영 (구성은 그대로, 스타일만) ===== */
+/* 1) 글자 대비 4.5:1 이상: 흐린 회색을 진하게 (#8a99a3 2.9:1 → #5d6d76 5.3:1) */
+:root{--muted:#5d6d76;--sub:#44545e}
+.segment button{color:#5d6d76}
+.tab{color:#5d6d76}
+
+.me-bar-track em{color:#1B2631 !important}              /* 차트 숫자 2.1:1 → 15:1 */
+/* 2) 누르는 곳 최소 44px */
+.chip,.segment button,.sort,.btn,.btn-sm{min-height:44px}
+.section-head a,.section-head button{min-height:44px;display:inline-flex;align-items:center;padding:0 6px}
+.who-name{min-height:44px}
+.md-room-edit{min-height:36px;padding:0 12px}
+.withdraw-link{min-height:44px;padding:0 12px}
+/* 3) 글자 최소 12px */
+.tab{font-size:12px}
+.brand-text small,.mcard-date small{font-size:12px}
+.who-host{font-size:12px}
+/* 4) 누름 반응·포커스 (150ms, 레이아웃 안 움직이게) */
+a,button,.chip,.mcard,.list-row{transition:background-color .15s ease,color .15s ease,opacity .15s ease,border-color .15s ease}
+a:active,button:active,.mcard:active{opacity:.72}
+:focus-visible{outline:2.5px solid #34558B;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+/* 5) 플랫 디자인: 남은 그림자 제거, 구분은 선으로 */
+.fab{box-shadow:none;border-width:2px}
+.panel,.up-card,.quick a,.mcard{box-shadow:none}
+.filter-cats .chip{min-height:44px}
+.brand,.topbar-back{min-height:44px}
+.setup small{color:#fff;opacity:.92}
+.md-room-edit{min-height:44px}
+
+/* 6) 장르 색: 흰 글자와 4.5:1 이상 되도록 진하게 (전략 4.4→6.2, 파티 2.0→5.4, 대회 3.1→5.5, 기타 →6.0) */
+:root{--c-strategy:#4555c8;--c-party:#9a5b00;--c-mafia:#4a4e69;--c-murder:#b03a60;--c-competition:#1d756e;--c-etc:#5e636c}
+/* 7) 기본 글자 16px (권장값) */
+body{font-size:16px}
+
+/* 8) 나머지 화면 점검 반영 (캘린더·알림·관리자·로그인) */
+.icon-btn{width:44px;height:44px}
+.cal-week .sun,.cal-day.sun .num{color:#c0392b}          /* 일요일 빨강 3.4 → 5.4 */
+.cal-week .sat,.cal-day.sat .num{color:#34558B}          /* 토요일 파랑 4.0 → 7.5 */
+.m-meet{background:#4B5D67;color:#fff}                   /* 벙 개수 배지 2.1 → 6.9 */
+.m-off,.m-meet{font-size:11px;height:17px}               /* 칸이 좁아 11px (배지 숫자) */
+.m-off em,.m-meet em{font-size:11px}
+.cal-legend{font-size:12px}
+.noti-text small{font-size:12px}
+.admin-tabs a{min-height:44px;display:inline-flex;align-items:center}
+.kpi span{font-size:12px}
+.auth-links a{min-height:44px;display:inline-flex;align-items:center;padding:0 6px}
+.official .md-room-edit,.official button{min-height:44px}
+.admin-tabs a{min-width:44px;justify-content:center;border-radius:4px}
+.kpi.alert b{color:#b03a60}                              /* 가입 대기 숫자 2.6 → 5.8 */
+
+/* 9) 테마와 안 맞던 옛 색 정리 */
+.official{background:#fff;border:1px solid #d5dee4;border-left:4px solid #34558B;border-radius:6px}
+.cal-day.today{border-color:#34558B}
+.cal-legend i.l-today{border-color:#34558B}
+.admin-head{background:#34558B;border-radius:6px}
+.noti-dot{background:#34558B}
+.admin-head p{color:#e6ecf5}
+.admin-head svg{color:#fff}

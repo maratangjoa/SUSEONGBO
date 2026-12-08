@@ -76,6 +76,25 @@ const P = {
       <path d="M11 12l9-9M17 6l3 3M15 8l2 2" />
     </>
   ),
+  // ── 장르 아이콘 (이모지 대신 쓰는 선 아이콘) ──
+  g_strategy: (<><circle cx="12" cy="6.5" r="2.8" /><path d="M9.5 12.5h5M8 21l1.5-8.5h5L16 21M7 21h10" /></>),
+  g_party: (<><path d="M4 20l5-13 8 8z" /><path d="M14 3v2.5M19.5 8.5H22M17 5.5l1.8-1.8" /></>),
+  g_mafia: (<><path d="M3 16.5h18M6.5 16.5L8 8h8l1.5 8.5M7.4 12.5h9.2" /></>),
+  g_murder: (<><circle cx="10" cy="10" r="6" /><path d="M14.5 14.5L20 20" /></>),
+  g_deduction: (<><circle cx="12" cy="12" r="9" /><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 16.8v.2" /></>),
+  g_trick_taking: (<><rect x="4" y="5" width="10" height="14" rx="2" /><path d="M14 7.5l4.8 1.3-3 11.6-4.6-1.2" /></>),
+  g_climbing: (<path d="M3 20h5v-5h5v-5h5V5h3" />),
+  g_dexterity: (<><rect x="4.5" y="15" width="15" height="5" rx="1" /><rect x="7" y="9" width="10" height="5" rx="1" /><rect x="9.5" y="3" width="5" height="5" rx="1" /></>),
+  g_engine_building: (<><circle cx="12" cy="12" r="3" /><circle cx="12" cy="12" r="7" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></>),
+  g_roll_write: (<><path d="M4 20l1-5L15 5l4 4L9 19z" /><path d="M13 7l4 4" /></>),
+  g_coop: (<><circle cx="9" cy="12" r="5" /><circle cx="15" cy="12" r="5" /></>),
+  g_set_collection: (<><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></>),
+  g_drafting: (<><rect x="4" y="3" width="10" height="14" rx="2" /><path d="M19 9v11M16 17l3 3 3-3" /></>),
+  g_tile_placement: (<path d="M12 3l7.5 4.3v8.4L12 20l-7.5-4.3V7.3z" />),
+  g_auction: (<><path d="M3 12V4h8l10 10-8 8z" /><circle cx="7.5" cy="8.5" r="1.4" /></>),
+  g_deck_building: (<><rect x="8" y="3" width="12" height="15" rx="2" /><path d="M4.5 7v12a2 2 0 0 0 2 2H16" /></>),
+  g_mystery: (<><circle cx="7.5" cy="12" r="4" /><path d="M11.5 12H21M18 12v3M21 12v2.5" /></>),
+  g_dungeon_crawler: (<><path d="M14 4h6v6L9.5 20.5l-6-6z" /><path d="M6 12l6 6" /></>),
 };
 
 export default function Icon({ name, size = 22, stroke = 2, className = '' }) {

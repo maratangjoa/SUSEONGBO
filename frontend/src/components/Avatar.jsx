@@ -1,4 +1,5 @@
-const COLORS = ['#2f3a8f', '#4fa3c7', '#f07ca0', '#6c7bd9', '#f5a623', '#2ba39b', '#c0446a', '#e07a3f'];
+// 흰 글자와 대비 4.5:1 이상 (블루 테마에 맞춘 차분한 색)
+const COLORS = ['#34558B', '#2f6f8f', '#5a4fa0', '#1e7a6d', '#4B5D67', '#8a4b2e', '#3b5f9a', '#7a4f9a'];
 
 /** 이름 첫 글자 원형 아바타 (이름마다 색 고정) */
 export default function Avatar({ name = '?', size = '' }) {
