@@ -16,4 +16,8 @@ export const LIMIT = {
   broadcastTitle: 60,
   broadcastBody: 200,
   search: 30,
+  reason: 200,
+  gameName: 50,
+  noteTitle: 100,
+  noteContent: 1000,
 };

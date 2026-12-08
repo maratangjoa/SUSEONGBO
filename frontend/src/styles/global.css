@@ -455,6 +455,11 @@ p {
   color: var(--danger);
 }
 
+.tag.orange {
+  background: #ffe8d6;
+  color: #c2580a;
+}
+
 /* 빈 화면·로딩 */
 .empty {
   display: flex;
@@ -535,4 +540,23 @@ p {
   font-weight: 700;
   padding: 6px 0;
   margin-bottom: 6px;
+}
+
+/* 보유 보드게임 칩 */
+.owned-games {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* 로그인: 휴면 안내 */
+.dormant-box {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 14px;
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+  color: #6b4a00;
+  font-size: 14px;
 }

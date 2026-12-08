@@ -139,3 +139,15 @@
   line-height: 1.8;
   font-size: 14px;
 }
+
+/* 휴면 기한 임박 배너 (2주 전 주황 · 1주 전 빨강) */
+.dormancy-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border-left: 4px solid var(--accent);
+  color: var(--ink);
+}
+.dormancy-banner.danger { border-left-color: var(--danger); }

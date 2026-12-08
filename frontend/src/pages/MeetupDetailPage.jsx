@@ -8,6 +8,7 @@ import ProfileSheet from '../components/ProfileSheet';
 import RoomSheet from '../components/RoomSheet';
 import { CATEGORY_COLOR, formatDate, personLabel, roomText, timeRange } from '../utils/format';
 import './MeetupDetailPage.css';
+import AttendanceReport from '../components/AttendanceReport';
 
 const EMPTY_GUEST = { name: '', birthYear: '', gender: '' };
 
@@ -149,6 +150,7 @@ export default function MeetupDetailPage() {
           : <ul className="who-list">{m.pending.map((p) => person(p, true))}</ul>}
       </section>
       <p className="tiny" style={{ margin: '10px 4px 0' }}>주최자는 자동으로 참여자에 포함돼요. 정원은 확정 인원 기준이에요.</p>
+      <AttendanceReport type="MEETUP" refKey={m.id} />
       <div style={{ height: 80 }} />
 
       <div className="actionbar">

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { errorMessage } from '../../api/client';
+import api, { errorMessage } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
 import { getSavedEmail } from '../../auth/tokenStore';
 import useInstall from '../../hooks/useInstall';
@@ -16,6 +16,8 @@ export default function LoginPage() {
   const [keepLogin, setKeepLogin] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [dormant, setDormant] = useState(null); // null | 'DORMANT' | 'DORMANT_REQUESTED'
+  const [notice, setNotice] = useState('');
   const { login } = useAuth();
   const install = useInstall();
   const navigate = useNavigate();
@@ -25,11 +27,30 @@ export default function LoginPage() {
     e.preventDefault();
     setBusy(true);
     setError('');
+    setNotice('');
+    setDormant(null);
     try {
       await login({ email: email.trim(), password, keepLogin, rememberEmail });
       navigate(location.state?.from || '/', { replace: true });
     } catch (err) {
+      const code = err?.response?.data?.code;
+      if (code === 'DORMANT' || code === 'DORMANT_REQUESTED') setDormant(code);
       setError(errorMessage(err));
+      setBusy(false);
+    }
+  };
+
+  /** 휴면 해제 요청: 방금 입력한 이메일·비밀번호로 본인 확인 */
+  const requestRelease = async () => {
+    setBusy(true);
+    try {
+      const { data } = await api.post('/auth/dormant-release', { email: email.trim(), password });
+      setNotice(data.message);
+      setError('');
+      setDormant('DORMANT_REQUESTED');
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
       setBusy(false);
     }
   };
@@ -52,6 +73,16 @@ export default function LoginPage() {
           <label className="check"><input type="checkbox" checked={keepLogin} onChange={(e) => setKeepLogin(e.target.checked)} />로그인 유지 30일</label>
         </div>
         {error && <p className="error">{error}</p>}
+        {dormant && (
+          <div className="dormant-box">
+            <b>💤 휴면 계정</b>
+            <p>마지막 출석(벙·공식일정 참석) 후 30일이 지나 휴면 상태가 되었어요.</p>
+            {dormant === 'DORMANT'
+              ? <button type="button" className="btn btn-block btn-ink" disabled={busy} onClick={requestRelease}>휴면 해제 요청하기</button>
+              : <p className="tiny">해제 요청이 접수됐어요. 방장·부방장이 확인하면 다시 로그인할 수 있어요.</p>}
+          </div>
+        )}
+        {notice && <p className="tiny" style={{ color: 'var(--primary-dark)', margin: '0 0 10px' }}>{notice}</p>}
         <button className="btn btn-primary btn-block" disabled={busy || !email || !password}>
           {busy ? '들어가는 중…' : '로그인'}
         </button>

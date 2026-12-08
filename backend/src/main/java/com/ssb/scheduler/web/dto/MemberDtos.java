@@ -42,12 +42,16 @@ public final class MemberDtos {
     /** 내 정보 (이메일 포함) */
     public record MemberResponse(Long id, String name, int birthYear, String gender, String email,
                                  @Size(max = 4) List<@Size(max = 20) String> preferredGames, String bio, boolean profilePublic,
-                                 Role role, MemberStatus status) {
+                                 Role role, MemberStatus status,
+                                 LocalDate lastAttendedOn, LocalDate dormancyDeadline) {
 
+        /** dormancyDeadline: 이 날까지 출석해야 휴면이 안 됨 (방장·부방장은 null) */
         public static MemberResponse of(Member m) {
             return new MemberResponse(m.getId(), m.getName(), m.getBirthYear(), m.getGender(),
                     m.getEmail(), splitGames(m.getPreferredGames()), m.getBio(), m.isProfilePublic(),
-                    m.getRole(), m.getStatus());
+                    m.getRole(), m.getStatus(), m.getLastAttendedOn(),
+                    m.isDormancyExempt() || !m.isActive() ? null
+                            : m.dormancyDeadline(com.ssb.scheduler.service.DormancyService.LIMIT_DAYS));
         }
     }
 

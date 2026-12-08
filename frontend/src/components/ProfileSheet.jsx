@@ -42,6 +42,12 @@ export default function ProfileSheet({ memberId, onClose }) {
                 <p className="tiny" style={{ marginBottom: 6 }}>한마디</p>
                 <p style={{ whiteSpace: 'pre-wrap' }}>{p.bio || '-'}</p>
               </div>
+              <div>
+                <p className="tiny" style={{ marginBottom: 6 }}>보유 보드게임 {p.ownedGames?.length ? `${p.ownedGames.length}개` : ''}</p>
+                {p.ownedGames?.length
+                  ? <div className="owned-games">{p.ownedGames.map((g) => <span key={g} className="tag">{g}</span>)}</div>
+                  : <p className="muted">-</p>}
+              </div>
             </>
           )}
         </div>
