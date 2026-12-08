@@ -139,3 +139,8 @@ body{font-size:16px}
 .noti-dot{background:#34558B}
 .admin-head p{color:#e6ecf5}
 .admin-head svg{color:#fff}
+
+/* 10) 내 정보 프로필 카드 머리·스위치는 블루 */
+.me-sec-head{background:#34558B}
+.switch.on{background:#34558B}
+.me-avatar-edit{background:#4B5D67}
