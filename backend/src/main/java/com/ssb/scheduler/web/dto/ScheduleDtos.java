@@ -26,7 +26,7 @@ public final class ScheduleDtos {
 
     /** birthYear: 뒤 2자리(예: 98) 또는 4자리. 서버에서 4자리로 변환. 응답은 4자리 */
     public record GuestDto(
-            @NotBlank(message = "게스트 이름을 입력해 주세요.") @Size(max = 20) String name,
+            @NotBlank(message = "게스트 이름을 입력해 주세요.") @Size(max = 8, message = "게스트 이름은 8자 이하입니다.") String name,
             Integer birthYear,
             @Pattern(regexp = "^[MF]$", message = "게스트 성별을 선택해 주세요.") String gender) {
     }
@@ -57,7 +57,7 @@ public final class ScheduleDtos {
     public record MeetupRequest(
             @NotNull(message = "분류를 선택해 주세요.") MeetupCategory category,
             @NotBlank(message = "게임/테마명을 입력해 주세요.") @Size(max = 100) String title,
-            @Size(max = 20) String gmName,
+            @Size(max = 8, message = "GM 이름은 8자 이하입니다.") String gmName,
             @NotNull(message = "날짜를 선택해 주세요.") LocalDate date,
             @NotNull(message = "시작 시간을 입력해 주세요.") LocalTime startTime,
             @NotNull(message = "종료 시간을 입력해 주세요.") LocalTime endTime,

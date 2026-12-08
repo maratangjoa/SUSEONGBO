@@ -9,6 +9,7 @@ import RoomSheet from '../components/RoomSheet';
 import { CATEGORY_COLOR, formatDate, personLabel, roomText, timeRange } from '../utils/format';
 import './MeetupDetailPage.css';
 import AttendanceReport from '../components/AttendanceReport';
+import { LIMIT } from '../utils/limits';
 
 const EMPTY_GUEST = { name: '', birthYear: '', gender: '' };
 
@@ -127,7 +128,7 @@ export default function MeetupDetailPage() {
         <ul className="who-list">{m.participants.map((p) => person(p, false))}</ul>
         {guest && (
           <div className="md-guest">
-            <input className="input" placeholder="게스트 이름" maxLength={20} value={guest.name}
+            <input className="input" placeholder="게스트 이름" maxLength={LIMIT.guestName} value={guest.name}
               onChange={(e) => setGuest({ ...guest, name: e.target.value })} />
             <input className="input" placeholder="연생" inputMode="numeric" maxLength={2} value={guest.birthYear}
               onChange={(e) => setGuest({ ...guest, birthYear: e.target.value.replace(/\D/g, '') })} />

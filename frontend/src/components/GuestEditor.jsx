@@ -1,5 +1,6 @@
 import Icon from './Icon';
 import './GuestEditor.css';
+import { LIMIT } from '../utils/limits';
 
 const EMPTY = { name: '', birthYear: '', gender: '' };
 
@@ -10,7 +11,7 @@ export default function GuestEditor({ guests, onChange, max = 5 }) {
     <div className="guests">
       {guests.map((g, i) => (
         <div className="guest" key={i}>
-          <input className="input" placeholder="게스트 이름" maxLength={20} value={g.name}
+          <input className="input" placeholder="게스트 이름" maxLength={LIMIT.guestName} value={g.name}
             onChange={(e) => set(i, 'name', e.target.value)} />
           <input className="input" placeholder="연생" inputMode="numeric" maxLength={2} value={g.birthYear ?? ''}
             onChange={(e) => set(i, 'birthYear', e.target.value.replace(/\D/g, ''))} />

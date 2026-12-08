@@ -190,7 +190,7 @@ class MemberLifecycleTest {
 
     private ResultActions signup(String email, String password) throws Exception {
         return mvc.perform(post("/api/auth/signup").contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(Map.of("password", password, "name", unique().substring(0, 10),
+                .content(json.writeValueAsString(Map.of("password", password, "name", unique().substring(0, 8),
                         "birthYear", 98, "gender", "F", "email", email))));
     }
 

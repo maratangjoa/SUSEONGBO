@@ -59,15 +59,20 @@ export default function LoginPage() {
   return (
     <AuthLayout title="수성보" sub="수원 성인 보드게임 모임" big>
       <form onSubmit={submit}>
-        <div className="field">
-          <label htmlFor="email">이메일</label>
-          <input id="email" type="email" className="input" autoComplete="username" autoCapitalize="none"
-            maxLength={LIMIT.email} value={email} onChange={(e) => setEmail(e.target.value)} />
-        </div>
-        <div className="field">
-          <label htmlFor="password">비밀번호</label>
-          <input id="password" type="password" className="input" autoComplete="current-password"
-            maxLength={LIMIT.password} value={password} onChange={(e) => setPassword(e.target.value)} />
+        {/* 이메일·비밀번호를 한 상자로 묶음 (네이버 로그인 방식). 라벨은 화면 읽기 프로그램용 */}
+        <div className="auth-group">
+          <div className="auth-input">
+            <Icon name="user" size={20} />
+            <label htmlFor="email" className="sr-only">이메일</label>
+            <input id="email" type="email" className="input" autoComplete="username" autoCapitalize="none" placeholder="이메일"
+              maxLength={LIMIT.email} value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+          <div className="auth-input">
+            <Icon name="lock" size={20} />
+            <label htmlFor="password" className="sr-only">비밀번호</label>
+            <input id="password" type="password" className="input" autoComplete="current-password" placeholder="비밀번호"
+              maxLength={LIMIT.password} value={password} onChange={(e) => setPassword(e.target.value)} />
+          </div>
         </div>
         <div className="auth-options">
           <label className="check"><input type="checkbox" checked={rememberEmail} onChange={(e) => setRememberEmail(e.target.checked)} />이메일 저장 30일</label>
@@ -93,8 +98,8 @@ export default function LoginPage() {
           </button>
         )}
         <div className="auth-links">
-          <Link to="/signup">회원가입</Link>
           <Link to="/reset-password">비밀번호 재설정</Link>
+          <Link to="/signup">회원가입</Link>
         </div>
         <details className="login-contact">
           <summary>문의하기 & 버그 제보</summary>

@@ -70,7 +70,7 @@ export default function MeetupFormPage() {
         {['MURDER', 'MAFIA', 'COMPETITION'].includes(f.category) && (
           <div className="field">
             <label>{f.category === 'COMPETITION' ? '진행자' : 'GM'} (선택)</label>
-            <input className="input" value={f.gmName} onChange={set('gmName')} maxLength={20} />
+            <input className="input" value={f.gmName} onChange={set('gmName')} maxLength={LIMIT.gm} />
           </div>
         )}
         <div className="field">

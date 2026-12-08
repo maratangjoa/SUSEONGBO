@@ -159,3 +159,144 @@
 .me-tabs + .menu {
   margin-top: 8px;
 }
+
+/* ===== 내 정보 프로필 (가운데 아바타 + 색 머리 카드) ===== */
+.me-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 0 20px;
+  text-align: center;
+}
+.me-avatar {
+  position: relative;
+  margin-bottom: 12px;
+}
+.avatar.xl {
+  width: 104px;
+  height: 104px;
+  font-size: 40px;
+}
+.me-name {
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+}
+.me-email {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 15px;
+  word-break: break-all;
+}
+.me-role {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sub);
+}
+
+/* 카드: 색 머리 + 흰 몸통 */
+.me-sec {
+  margin-bottom: 14px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.me-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 0 18px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 900;
+}
+.me-sec-body {
+  padding: 4px 18px 8px;
+}
+.me-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 0;
+  color: var(--ink);
+}
+.me-row.top { align-items: flex-start; padding-top: 14px; }
+.me-row > svg { flex: 0 0 auto; color: var(--sub); }
+.me-row.sep { border-top: 1px solid var(--line); margin-top: 6px; }
+.me-row-val {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+}
+.me-row-val.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 오른쪽 작은 회색 단추 */
+.me-row-btn {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--sub);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 공개 ON/OFF 상자 */
+.me-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  font-weight: 700;
+}
+.me-toggle small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.switch {
+  flex: 0 0 auto;
+  position: relative;
+  width: 76px;
+  height: 36px;
+  border: none;
+  border-radius: 999px;
+  background: var(--sub);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  padding: 0 12px 0 36px;
+  text-align: right;
+  transition: background-color .15s ease;
+}
+.switch i {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform .15s ease;
+}
+.switch.on {
+  background: var(--primary);
+  padding: 0 36px 0 12px;
+  text-align: left;
+}
+.switch.on i { transform: translateX(40px); }
+.me-sec .me-stats { box-shadow: none; }

@@ -80,7 +80,7 @@ public final class MemberDtos {
     }
 
     public record NameChangeRequest(
-            @NotBlank(message = "이름을 입력해 주세요.") @Size(max = 20, message = "이름은 20자 이하입니다.") String name) {
+            @NotBlank(message = "이름을 입력해 주세요.") @Size(max = 8, message = "이름은 8자 이하입니다.") String name) {
     }
 
     public record WithdrawRequest(@NotBlank(message = "비밀번호를 입력해 주세요.") @Size(max = 72) String password) {
