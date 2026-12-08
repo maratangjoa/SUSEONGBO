@@ -10,6 +10,8 @@ const TYPE_ICON = {
   MEETUP_CREATED: ['dice', 'water'], MEETUP_UPDATED: ['edit', 'water'], MEETUP_CANCELED: ['x', 'danger'],
   MEETUP_APPLIED: ['users', 'accent'], MEETUP_APPROVED: ['check', 'primary'], MEETUP_REJECTED: ['x', 'danger'],
   OFFICIAL_JOINED: ['calendar', 'primary'], OFFICIAL_UPDATED: ['edit', 'primary'], OFFICIAL_CANCELED: ['x', 'danger'], BROADCAST: ['megaphone', 'lotus'],
+  DORMANCY_WARNING: ['clock', 'accent'], ATTENDANCE_CANCELED: ['x', 'danger'],
+  NOSHOW_REPORTED: ['shield', 'danger'], DORMANT_RELEASE_REQUEST: ['user', 'accent'],
 };
 
 export default function NotificationsPage() {

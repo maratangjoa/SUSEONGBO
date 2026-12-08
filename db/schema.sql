@@ -1,6 +1,6 @@
 -- =========================================================
--- 수성보 스케줄러 (SSB Scheduler) - Supabase(PostgreSQL) 스키마 v1.7
--- (이미 만든 DB: v1.0→migration_v1_1, v1.1→v1_2, v1.2→v1_3, v1.3→v1_4, v1.4→v1_5, v1.5·v1.6→v1_7 을 차례로 실행)
+-- 수성보 스케줄러 (SSB Scheduler) - Supabase(PostgreSQL) 스키마 v1.8
+-- (이미 만든 DB: v1.0→migration_v1_1, v1.1→v1_2, v1.2→v1_3, v1.3→v1_4, v1.4→v1_5, v1.5·v1.6→v1_7, v1.7→v1_8 을 차례로 실행)
 -- Supabase 대시보드 > SQL Editor 에 붙여넣고 Run
 -- =========================================================
 
@@ -15,8 +15,13 @@ CREATE TABLE IF NOT EXISTS members (
     bio              VARCHAR(100),            -- 기타 사항
     profile_public   BOOLEAN      NOT NULL DEFAULT true,  -- 추가 정보 공개 여부
     role             VARCHAR(10)  NOT NULL DEFAULT 'MEMBER'  CHECK (role IN ('OWNER', 'MANAGER', 'MEMBER')),
-    status           VARCHAR(10)  NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'ACTIVE')),
+    status           VARCHAR(10)  NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'ACTIVE', 'DORMANT')),
     approved_at      TIMESTAMPTZ,
+    last_attended_on     DATE,                         -- 마지막 실제 출석일
+    activity_base_on     DATE,                         -- 휴면 계산 기준일 (승인·휴면 해제·기능 오픈)
+    dormancy_warn_level  SMALLINT NOT NULL DEFAULT 0,  -- 0 없음, 1 2주 전 경고, 2 1주 전 경고
+    dormant_at           TIMESTAMPTZ,
+    release_requested_at TIMESTAMPTZ,
     last_login_at    TIMESTAMPTZ,
     created_at       TIMESTAMPTZ  NOT NULL DEFAULT now(),
     updated_at       TIMESTAMPTZ  NOT NULL DEFAULT now(),
@@ -176,6 +181,65 @@ CREATE INDEX IF NOT EXISTS idx_notification_settings_off ON notification_setting
 ALTER TABLE notifications      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE push_subscriptions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE notification_settings ENABLE ROW LEVEL SECURITY;
+
+-- v1.8 출석·노쇼·보유 게임·게임 메모
+-- 2) 출석 기록: 벙·공식일정 시작 2시간 뒤 자동 기록, 노쇼 확정 시 canceled_at
+CREATE TABLE IF NOT EXISTS attendances (
+    id           BIGSERIAL PRIMARY KEY,
+    member_id    BIGINT       NOT NULL REFERENCES members (id) ON DELETE CASCADE,
+    source_type  VARCHAR(10)  NOT NULL CHECK (source_type IN ('MEETUP', 'OFFICIAL')),
+    source_id    BIGINT       NOT NULL,              -- 벙 id 또는 공식일정(날짜) id. 원본이 지워져도 기록은 남김
+    attended_on  DATE         NOT NULL,
+    title        VARCHAR(120) NOT NULL,              -- 화면 표시용 (벙 제목 / 공식일정 날짜)
+    canceled_at  TIMESTAMPTZ,
+    canceled_by  BIGINT       REFERENCES members (id) ON DELETE SET NULL,
+    created_at   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    CONSTRAINT uq_attendance UNIQUE (member_id, source_type, source_id)
+);
+CREATE INDEX IF NOT EXISTS idx_attendances_member ON attendances (member_id, attended_on DESC);
+CREATE INDEX IF NOT EXISTS idx_attendances_source ON attendances (source_type, source_id);
+
+-- 3) 노쇼 신고: 같은 일정 참석자가 신고 → 방장·부방장이 확정(출석 취소) 또는 기각
+CREATE TABLE IF NOT EXISTS noshow_reports (
+    id             BIGSERIAL PRIMARY KEY,
+    attendance_id  BIGINT       NOT NULL REFERENCES attendances (id) ON DELETE CASCADE,
+    reporter_id    BIGINT       REFERENCES members (id) ON DELETE SET NULL,
+    reason         VARCHAR(200),
+    status         VARCHAR(10)  NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'ACCEPTED', 'DISMISSED')),
+    decided_by     BIGINT       REFERENCES members (id) ON DELETE SET NULL,
+    decided_at     TIMESTAMPTZ,
+    created_at     TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    CONSTRAINT uq_noshow_report UNIQUE (attendance_id, reporter_id)
+);
+CREATE INDEX IF NOT EXISTS idx_noshow_pending ON noshow_reports (status) WHERE status = 'PENDING';
+
+-- 4) 보유 보드게임 (프로필에 표시)
+CREATE TABLE IF NOT EXISTS member_games (
+    id          BIGSERIAL PRIMARY KEY,
+    member_id   BIGINT      NOT NULL REFERENCES members (id) ON DELETE CASCADE,
+    name        VARCHAR(50) NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_member_games ON member_games (member_id, lower(name));
+
+-- 5) 게임 메모 (본인만 봄). 벙 출석 시 벙 제목으로 자동 추가
+CREATE TABLE IF NOT EXISTS game_notes (
+    id          BIGSERIAL PRIMARY KEY,
+    member_id   BIGINT        NOT NULL REFERENCES members (id) ON DELETE CASCADE,
+    title       VARCHAR(100)  NOT NULL,
+    content     VARCHAR(1000),
+    played_on   DATE,
+    meetup_id   BIGINT,                              -- 자동 추가된 메모의 원본 벙 (중복 방지용)
+    created_at  TIMESTAMPTZ   NOT NULL DEFAULT now(),
+    updated_at  TIMESTAMPTZ   NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_game_notes_member ON game_notes (member_id, updated_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_game_notes_meetup ON game_notes (member_id, meetup_id) WHERE meetup_id IS NOT NULL;
+
+ALTER TABLE attendances    ENABLE ROW LEVEL SECURITY;
+ALTER TABLE noshow_reports ENABLE ROW LEVEL SECURITY;
+ALTER TABLE member_games   ENABLE ROW LEVEL SECURITY;
+ALTER TABLE game_notes     ENABLE ROW LEVEL SECURITY;
 
 -- ---------------------------------------------------------
 -- 최초 방장 지정: 앱에서 회원가입한 뒤 아래 실행 (아이디 바꿔서)

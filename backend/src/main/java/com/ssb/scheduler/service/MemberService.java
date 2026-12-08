@@ -56,6 +56,7 @@ public class MemberService {
     private final FormerMemberRepository formerMemberRepository;
     private final EmailPolicy emailPolicy;
     private final jakarta.persistence.EntityManager entityManager;
+    private final com.ssb.scheduler.domain.game.MemberGameRepository memberGameRepository;
 
     public Member get(Long id) {
         return memberRepository.findById(id).orElseThrow(() -> ApiException.notFound("회원을 찾을 수 없습니다."));
@@ -89,7 +90,9 @@ public class MemberService {
         boolean show = m.isProfilePublic() || viewer.id().equals(m.getId());
         return new ProfileView(m.getId(), m.displayName(), m.getBirthYear(), m.getGender(), m.getRole(),
                 m.isProfilePublic(), show ? MemberDtos.splitGames(m.getPreferredGames()) : null,
-                show ? m.getBio() : null);
+                show ? m.getBio() : null,
+                show ? memberGameRepository.findByMemberIdOrderByNameAsc(m.getId()).stream()
+                        .map(com.ssb.scheduler.domain.game.MemberGame::getName).toList() : null);
     }
 
     /** (방장) 회원 이름 변경 */

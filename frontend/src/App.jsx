@@ -24,6 +24,10 @@ import AdminMembers from './pages/admin/AdminMembers';
 import AdminOfficials from './pages/admin/AdminOfficials';
 import AdminMeetups from './pages/admin/AdminMeetups';
 import AdminBroadcast from './pages/admin/AdminBroadcast';
+import AdminAttendance from './pages/admin/AdminAttendance';
+import MyGamesPage from './pages/MyGamesPage';
+import GameNotesPage from './pages/GameNotesPage';
+import MyAttendancePage from './pages/MyAttendancePage';
 
 const Splash = () => (
   <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -66,6 +70,9 @@ export default function App() {
       <Route path="/meetups/:id/edit" element={<Private nav={false} title="벙 수정"><MeetupFormPage /></Private>} />
       <Route path="/me/edit" element={<Private nav={false} title="내 정보"><ProfileEditPage /></Private>} />
       <Route path="/me/schedules" element={<Private nav={false} title="내 정보"><MySchedulesPage /></Private>} />
+      <Route path="/me/games" element={<Private nav={false} title="내 정보"><MyGamesPage /></Private>} />
+      <Route path="/me/notes" element={<Private nav={false} title="내 정보"><GameNotesPage /></Private>} />
+      <Route path="/me/attendance" element={<Private nav={false} title="내 정보"><MyAttendancePage /></Private>} />
       <Route path="/members" element={<Private nav={false}><MembersPage /></Private>} />
       <Route path="/notices" element={<Private nav={false}><NoticeListPage /></Private>} />
       <Route path="/notices/new" element={<Private nav={false} title="공지" manager><NoticeFormPage /></Private>} />
@@ -74,6 +81,7 @@ export default function App() {
 
       <Route path="/admin" element={<Private nav={false} manager><AdminDashboard /></Private>} />
       <Route path="/admin/members" element={<Private nav={false} manager><AdminMembers /></Private>} />
+      <Route path="/admin/attendance" element={<Private nav={false} manager><AdminAttendance /></Private>} />
       <Route path="/admin/officials" element={<Private nav={false} manager><AdminOfficials /></Private>} />
       <Route path="/admin/meetups" element={<Private nav={false} manager><AdminMeetups /></Private>} />
       <Route path="/admin/broadcast" element={<Private nav={false} manager><AdminBroadcast /></Private>} />

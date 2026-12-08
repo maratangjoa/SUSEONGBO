@@ -49,7 +49,19 @@ export const personLabel = (p) => {
 };
 
 /** 연 나이 (올해 - 출생연도) */
-export const ageOf = (birthYear) => (birthYear ? new Date().getFullYear() - birthYear : '-');
+/** 한국 나이 (올해 - 출생연도 + 1) */
+export const ageOf = (birthYear) => (birthYear ? new Date().getFullYear() - birthYear + 1 : '-');
+
+/** 출석 기한까지 남은 일수 (오늘이 기한이면 0, 지나면 음수) */
+export const daysUntil = (iso) => {
+  if (!iso) return null;
+  const [y, m, d] = iso.split('-').map(Number);
+  const t = new Date();
+  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())) / 86400000);
+};
+
+/** 출석 기한 색: 7일 이하 빨강, 14일 이하 주황 */
+export const deadlineTone = (left) => (left == null ? '' : left <= 7 ? 'danger' : left <= 14 ? 'orange' : 'primary');
 
 export const ROLE_LABEL = { OWNER: '방장', MANAGER: '부방장', MEMBER: '회원' };
 

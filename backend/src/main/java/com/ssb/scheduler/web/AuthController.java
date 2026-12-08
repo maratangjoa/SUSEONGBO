@@ -29,6 +29,7 @@ import lombok.RequiredArgsConstructor;
 public class AuthController {
 
     private final AuthService authService;
+    private final com.ssb.scheduler.service.DormancyService dormancyService;
     private final AuthCookies cookies;
 
     @PostMapping("/signup")
@@ -36,6 +37,13 @@ public class AuthController {
     public MessageResponse signup(@Valid @RequestBody SignupRequest req, HttpServletRequest http) {
         authService.signup(req, http.getRemoteAddr());
         return new MessageResponse("가입 신청이 완료되었습니다. 방장 승인 후 로그인할 수 있어요.");
+    }
+
+    /** 휴면 해제 요청 (로그인이 막혀 있으므로 이메일·비밀번호로 본인 확인) */
+    @PostMapping("/dormant-release")
+    public MessageResponse dormantRelease(@Valid @RequestBody com.ssb.scheduler.web.dto.AttendanceDtos.ReleaseRequest req,
+                                          HttpServletRequest http) {
+        return new MessageResponse(dormancyService.requestRelease(req.email(), req.password(), http.getRemoteAddr()));
     }
 
     @GetMapping("/check-email")

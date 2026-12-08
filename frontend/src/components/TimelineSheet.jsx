@@ -3,6 +3,7 @@ import api, { errorMessage } from '../api/client';
 import { formatDate, formatTime, personLabel, toMinutes } from '../utils/format';
 import Sheet from './Sheet';
 import './TimelineSheet.css';
+import AttendanceReport from './AttendanceReport';
 
 const FILTERS = [
   { key: 'ALL', label: '전체' },
@@ -83,6 +84,7 @@ export default function TimelineSheet({ date, onClose }) {
           <p className="tiny" style={{ marginTop: 10 }}>남색 = 공식일정 · 노랑 = 벙</p>
         </>
       )}
+      <AttendanceReport type="OFFICIAL" refKey={date} />
     </Sheet>
   );
 }

@@ -10,7 +10,7 @@ import GameChips from '../components/GameChips';
 import Icon from '../components/Icon';
 import Sheet from '../components/Sheet';
 import useInstall from '../hooks/useInstall';
-import { ROLE_LABEL, ageOf, formatShortDate, personLabel } from '../utils/format';
+import { ROLE_LABEL, ageOf, daysUntil, deadlineTone, formatShortDate, personLabel } from '../utils/format';
 import './MePage.css';
 
 export default function MePage() {
@@ -24,10 +24,14 @@ export default function MePage() {
     api.get('/me/stats').then((r) => setStats(r.data)).catch(() => {});
   }, []);
 
+  const left = member.dormancyDeadline ? daysUntil(member.dormancyDeadline) : null;
   const max = Math.max(1, ...(stats?.recentMonths.map((m) => m.count) || [1]));
   const menu = [
     { to: '/me/edit', icon: 'edit', label: '프로필 수정' },
     { to: '/me/schedules', icon: 'calendar', label: '나의 일정' },
+    { to: '/me/attendance', icon: 'check', label: '출석 기록' },
+    { to: '/me/games', icon: 'dice', label: '보유 보드게임' },
+    { to: '/me/notes', icon: 'doc', label: '게임 메모' },
     { to: '/members', icon: 'users', label: '회원 명단' },
     { to: '/notices', icon: 'megaphone', label: '공지 · 모임 규칙 · 가이드' },
     { to: '/notifications/settings', icon: 'bell', label: '알림 설정' },
@@ -43,6 +47,12 @@ export default function MePage() {
           {member.preferredGames.length > 0 && <GameChips codes={member.preferredGames} small />}
         </div>
       </section>
+      {left !== null && left <= 14 && (
+        <Link to="/me/attendance" className={`panel dormancy-banner ${deadlineTone(left)}`}>
+          <b>{left <= 0 ? '오늘이 출석 기한 마지막 날이에요' : `휴면까지 ${left}일 남았어요`}</b>
+          <span className="tiny">{formatShortDate(member.dormancyDeadline)}까지 벙·공식일정에 참석하지 않으면 휴면 계정으로 바뀌어요.</span>
+        </Link>
+      )}
       {member.bio && <p className="me-bio">“{member.bio}”</p>}
 
       <section className="panel me-stats">

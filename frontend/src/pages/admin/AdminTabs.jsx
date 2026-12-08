@@ -7,6 +7,7 @@ import './Admin.css';
 const TABS = [
   { to: '/admin', label: '한눈에', end: true },
   { to: '/admin/members', label: '회원' },
+  { to: '/admin/attendance', label: '노쇼 신고' },
   { to: '/admin/officials', label: '공식일정 현황' },
   { to: '/admin/meetups', label: '벙' },
   { to: '/admin/broadcast', label: '알림 보내기' },

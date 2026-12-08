@@ -1,0 +1,46 @@
+.att-report {
+  margin-top: 14px;
+}
+
+.att-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  color: var(--primary-dark);
+  margin-bottom: 6px;
+}
+
+.att-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.att-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.att-canceled {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.att-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: var(--r-sm);
+  background: var(--danger-soft);
+}
+
+.att-msg {
+  margin-top: 8px;
+  color: var(--primary-dark);
+}
