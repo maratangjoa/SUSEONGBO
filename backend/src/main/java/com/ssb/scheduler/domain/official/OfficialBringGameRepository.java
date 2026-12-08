@@ -15,4 +15,9 @@ public interface OfficialBringGameRepository extends JpaRepository<OfficialBring
     @Modifying(flushAutomatically = true)
     @Query("delete from OfficialBringGame g where g.officialSchedule.id = :scheduleId and g.member.id = :memberId")
     void deleteMine(@Param("scheduleId") Long scheduleId, @Param("memberId") Long memberId);
+
+    /** 방장·부방장 삭제용: 같은 날 같은 이름(대소문자 무시)을 모두 지움 */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from OfficialBringGame g where g.officialSchedule.id = :scheduleId and lower(g.name) = lower(:name)")
+    int deleteByName(@Param("scheduleId") Long scheduleId, @Param("name") String name);
 }

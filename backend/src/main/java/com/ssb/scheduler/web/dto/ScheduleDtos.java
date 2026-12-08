@@ -139,6 +139,7 @@ public final class ScheduleDtos {
     }
 
     /** canEdit: 그날 참여 중이고 지난 날짜가 아니면 true */
-    public record BringGamesResponse(List<BringGameItem> games, List<String> mine, boolean canEdit) {
+    /** canManage: 방장·부방장이면 true (부적절한 게임 이름 삭제 가능) */
+    public record BringGamesResponse(List<BringGameItem> games, List<String> mine, boolean canEdit, boolean canManage) {
     }
 }
