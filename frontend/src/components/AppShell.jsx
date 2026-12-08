@@ -20,8 +20,9 @@ const TABS = [
  * 공통 화면 틀
  * - nav=true: 상단 로고바 + 하단 탭 (메인 화면들)
  * - nav=false: 뒤로가기 바만 (상세·작성 화면)
+ * - tabs: 하단 탭 표시 여부 (기본은 nav 와 같음). 관리자 화면은 뒤로가기 바 + 하단 탭
  */
-export default function AppShell({ children, nav = true, title }) {
+export default function AppShell({ children, nav = true, title, tabs = nav }) {
   const { member, isManager } = useAuth();
   const unread = useUnread(Boolean(member));
   const install = useInstall();
@@ -56,11 +57,11 @@ export default function AppShell({ children, nav = true, title }) {
         </div>
       </header>
 
-      <main className={`container ${nav ? '' : 'no-nav'}`}>{children}</main>
+      <main className={`container ${tabs ? '' : 'no-nav'}`}>{children}</main>
       <Tutorial />
       <NotificationPrompt />
 
-      {nav && (
+      {tabs && (
         <nav className="tabbar">
           <div className="tabbar-inner">
           {TABS.map((t) => (

@@ -36,13 +36,13 @@ const Splash = () => (
 );
 
 /** 로그인 필요. nav=false 면 하단 탭 없이 뒤로가기 화면, manager 면 방장·부방장만 */
-function Private({ children, nav = true, title, manager = false }) {
+function Private({ children, nav = true, title, manager = false, tabs }) {
   const { member, loading, isManager } = useAuth();
   const location = useLocation();
   if (loading) return <Splash />;
   if (!member) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   if (manager && !isManager) return <Navigate to="/" replace />;
-  return <AppShell nav={nav} title={title}>{children}</AppShell>;
+  return <AppShell nav={nav} title={title} tabs={tabs ?? nav}>{children}</AppShell>;
 }
 
 function Public({ children }) {
@@ -79,12 +79,12 @@ export default function App() {
       <Route path="/notices/:id" element={<Private nav={false} title="공지"><NoticeDetailPage /></Private>} />
       <Route path="/notices/:id/edit" element={<Private nav={false} title="공지" manager><NoticeFormPage /></Private>} />
 
-      <Route path="/admin" element={<Private nav={false} manager><AdminDashboard /></Private>} />
-      <Route path="/admin/members" element={<Private nav={false} manager><AdminMembers /></Private>} />
-      <Route path="/admin/attendance" element={<Private nav={false} manager><AdminAttendance /></Private>} />
-      <Route path="/admin/officials" element={<Private nav={false} manager><AdminOfficials /></Private>} />
-      <Route path="/admin/meetups" element={<Private nav={false} manager><AdminMeetups /></Private>} />
-      <Route path="/admin/broadcast" element={<Private nav={false} manager><AdminBroadcast /></Private>} />
+      <Route path="/admin" element={<Private nav={false} tabs manager><AdminDashboard /></Private>} />
+      <Route path="/admin/members" element={<Private nav={false} tabs manager><AdminMembers /></Private>} />
+      <Route path="/admin/attendance" element={<Private nav={false} tabs manager><AdminAttendance /></Private>} />
+      <Route path="/admin/officials" element={<Private nav={false} tabs manager><AdminOfficials /></Private>} />
+      <Route path="/admin/meetups" element={<Private nav={false} tabs manager><AdminMeetups /></Private>} />
+      <Route path="/admin/broadcast" element={<Private nav={false} tabs manager><AdminBroadcast /></Private>} />
 
       <Route path="/days/:date" element={<Navigate to="/calendar" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
