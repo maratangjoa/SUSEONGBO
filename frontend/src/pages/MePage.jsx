@@ -76,12 +76,11 @@ export default function MePage() {
 
   return (
     <>
-      {/* 프로필 머리: 가운데 큰 아바타 + 수정 연필, 이름, 이메일 */}
+      {/* 프로필 머리: 가운데 큰 아바타, 이름, 이메일 */}
       <section className="me-hero">
-        <Link to="/me/edit" className="me-avatar" aria-label="프로필 수정">
+        <div className="me-avatar">
           <Avatar name={member.name} size="xl" />
-          <span className="me-avatar-edit"><Icon name="edit" size={16} /></span>
-        </Link>
+        </div>
         <h1 className="me-name">{personLabel(member)}</h1>
         <p className="me-email">{member.email}</p>
         <span className="me-role">{ageOf(member.birthYear)}세 · {ROLE_LABEL[member.role]}</span>

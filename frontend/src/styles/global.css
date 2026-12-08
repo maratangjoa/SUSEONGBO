@@ -530,6 +530,17 @@ p {
   font-size: 24px;
 }
 
+/* 이름 글자 수에 따라 글자 크기 줄이기 (세 글자까지 동그라미 안에) */
+.avatar { letter-spacing: -0.5px; white-space: nowrap; }
+.avatar.len2 { font-size: 13px; }
+.avatar.len3 { font-size: 12px; letter-spacing: -1px; }
+.avatar.sm.len2 { font-size: 11px; }
+.avatar.sm.len3 { font-size: 10px; }
+.avatar.lg.len2 { font-size: 22px; }
+.avatar.lg.len3 { font-size: 18px; }
+.avatar.xl.len2 { font-size: 36px; }
+.avatar.xl.len3 { font-size: 30px; }
+
 .back {
   display: inline-flex;
   align-items: center;

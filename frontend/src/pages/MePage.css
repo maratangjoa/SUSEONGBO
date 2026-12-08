@@ -177,21 +177,6 @@
   height: 104px;
   font-size: 40px;
 }
-/* 아바타 오른쪽 아래 연필 단추 */
-.me-avatar-edit {
-  position: absolute;
-  right: -2px;
-  bottom: -2px;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--sub);
-  color: #fff;
-  border: 3px solid var(--bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 .me-name {
   font-size: 26px;
   font-weight: 900;
