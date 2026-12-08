@@ -81,12 +81,18 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- web-push 5.1.2 부터 HTTP 클라이언트를 직접 넘겨주지 않음(runtime 범위) →
+        <!-- web-push 5.1.2 부터 HTTP 클라이언트·JWT 라이브러리를 직접 넘겨주지 않음(runtime 범위) →
              PushSender 가 응답 코드(HttpResponse)를 읽으려면 직접 선언해야 컴파일됨 -->
         <dependency>
             <groupId>org.apache.httpcomponents</groupId>
             <artifactId>httpasyncclient</artifactId>
             <version>4.1.5</version>
+        </dependency>
+        <!-- 같은 이유로 JWT 서명 라이브러리도 직접 선언. 0.9.4 미만은 알려진 취약점(CVE-2023-51775) 있어 최신 사용 -->
+        <dependency>
+            <groupId>org.bitbucket.b_c</groupId>
+            <artifactId>jose4j</artifactId>
+            <version>0.9.6</version>
         </dependency>
         <dependency>
             <groupId>org.bouncycastle</groupId>
