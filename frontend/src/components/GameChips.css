@@ -30,6 +30,9 @@
 .game.on {
   border-style: solid;
   color: #fff;
+  /* 새 장르(디덕션 등)는 기본 남색. 아래 4종만 고유 색 */
+  background: var(--primary);
+  border-color: var(--primary);
 }
 
 .game.on.g-strategy { background: var(--c-strategy); border-color: var(--c-strategy); }

@@ -1,7 +1,23 @@
 import { GAME_OPTIONS, gameLabel } from '../utils/format';
 import './GameChips.css';
 
-const EMOJI = { STRATEGY: '♟️', PARTY: '🎉', MAFIA: '🕵️', MURDER: '🔍' };
+const EMOJI = {
+  STRATEGY: '♟️', PARTY: '🎉', MAFIA: '🕵️', MURDER: '🔍',
+  DEDUCTION: '🧠',
+  TRICK_TAKING: '🃏',
+  CLIMBING: '🧗',
+  DEXTERITY: '🤹',
+  ENGINE_BUILDING: '⚙️',
+  ROLL_WRITE: '✏️',
+  COOP: '🤝',
+  SET_COLLECTION: '🧩',
+  DRAFTING: '🖐️',
+  TILE_PLACEMENT: '🧱',
+  AUCTION: '💰',
+  DECK_BUILDING: '📚',
+  MYSTERY: '🗝️',
+  DUNGEON_CRAWLER: '🗡️',
+};
 
 /** 선호 게임: onToggle 있으면 선택용, 없으면 표시용 */
 export default function GameChips({ codes = [], onToggle, small = false }) {

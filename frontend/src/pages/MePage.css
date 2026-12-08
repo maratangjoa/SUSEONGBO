@@ -151,3 +151,11 @@
   color: var(--ink);
 }
 .dormancy-banner.danger { border-left-color: var(--danger); }
+
+/* 내 정보 메뉴 탭 (활동 · 보드게임 · 설정 · 도움말): 공통 .segment 사용 */
+.me-tabs {
+  margin: 14px 0 0;
+}
+.me-tabs + .menu {
+  margin-top: 8px;
+}

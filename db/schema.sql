@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS members (
     birth_year       SMALLINT     NOT NULL,
     gender           CHAR(1)      NOT NULL CHECK (gender IN ('M', 'F')),
     email            VARCHAR(100) NOT NULL,
-    preferred_games  VARCHAR(100),            -- 코드 쉼표 구분: STRATEGY,PARTY,MAFIA,MURDER
+    preferred_games  VARCHAR(400),            -- 장르 코드 쉼표 구분 (18종, MemberDtos.GAME_CODES)
     bio              VARCHAR(100),            -- 기타 사항
     profile_public   BOOLEAN      NOT NULL DEFAULT true,  -- 추가 정보 공개 여부
     role             VARCHAR(10)  NOT NULL DEFAULT 'MEMBER'  CHECK (role IN ('OWNER', 'MANAGER', 'MEMBER')),

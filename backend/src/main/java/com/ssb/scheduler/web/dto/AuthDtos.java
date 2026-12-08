@@ -31,7 +31,7 @@ public final class AuthDtos {
             @Email(message = "이메일 형식이 올바르지 않습니다.")
             @Size(max = 100, message = "이메일은 100자 이하입니다.")
             String email,
-            @Size(max = 4) List<@Size(max = 20) String> preferredGames) {
+            @Size(max = 20) List<@Size(max = 20) String> preferredGames) {
     }
 
     public record LoginRequest(

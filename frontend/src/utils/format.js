@@ -74,12 +74,26 @@ export const CATEGORY_OPTIONS = [
   { value: 'ETC', label: '기타' },
 ];
 
-/** 선호 게임 4종 (서버에는 코드로 저장) */
+/** 선호 게임 장르 18종 (서버에는 코드로 저장) */
 export const GAME_OPTIONS = [
   { code: 'STRATEGY', label: '전략' },
   { code: 'PARTY', label: '파티' },
   { code: 'MAFIA', label: '마피아' },
   { code: 'MURDER', label: '머더미스터리' },
+  { code: 'DEDUCTION', label: '디덕션' },
+  { code: 'TRICK_TAKING', label: '트릭테이킹' },
+  { code: 'CLIMBING', label: '클라이밍' },
+  { code: 'DEXTERITY', label: '덱스터리티' },
+  { code: 'ENGINE_BUILDING', label: '엔진빌딩' },
+  { code: 'ROLL_WRITE', label: '롤앤라이트' },
+  { code: 'COOP', label: '협력' },
+  { code: 'SET_COLLECTION', label: '셋 컬렉션' },
+  { code: 'DRAFTING', label: '드래프팅' },
+  { code: 'TILE_PLACEMENT', label: '타일놓기' },
+  { code: 'AUCTION', label: '경매/입찰' },
+  { code: 'DECK_BUILDING', label: '덱빌딩' },
+  { code: 'MYSTERY', label: '추리' },
+  { code: 'DUNGEON_CRAWLER', label: '던전크롤러' },
 ];
 
 export const gameLabel = (code) => GAME_OPTIONS.find((g) => g.code === code)?.label || code;

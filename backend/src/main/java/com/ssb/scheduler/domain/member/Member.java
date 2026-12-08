@@ -44,8 +44,8 @@ public class Member {
     @Column(nullable = false, length = 100)
     private String email;
 
-    /** 쉼표로 구분된 선호 게임 코드 (STRATEGY, PARTY, MAFIA, MURDER) */
-    @Column(name = "preferred_games", length = 100)
+    /** 쉼표로 구분된 선호 게임 장르 코드 (MemberDtos.GAME_CODES) */
+    @Column(name = "preferred_games", length = 400)
     private String preferredGames;
 
     /** 기타 사항 (100자) */

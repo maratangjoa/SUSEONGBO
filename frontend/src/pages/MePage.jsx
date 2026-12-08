@@ -20,6 +20,12 @@ export default function MePage() {
   const navigate = useNavigate();
   const [stats, setStats] = useState(null);
   const [sheet, setSheet] = useState(null);
+  // 마지막으로 본 탭 기억 (메뉴에서 들어갔다가 돌아와도 같은 탭)
+  const [tab, setTab] = useState(() => sessionStorage.getItem('meTab') || 'activity');
+  const pickTab = (key) => {
+    setTab(key);
+    sessionStorage.setItem('meTab', key);
+  };
 
   useEffect(() => {
     api.get('/me/stats').then((r) => setStats(r.data)).catch(() => {});
@@ -27,16 +33,30 @@ export default function MePage() {
 
   const left = member.dormancyDeadline ? daysUntil(member.dormancyDeadline) : null;
   const max = Math.max(1, ...(stats?.recentMonths.map((m) => m.count) || [1]));
-  const menu = [
-    { to: '/me/edit', icon: 'edit', label: '프로필 수정' },
-    { to: '/me/schedules', icon: 'calendar', label: '나의 일정' },
-    { to: '/me/attendance', icon: 'check', label: '출석 기록' },
-    { to: '/me/games', icon: 'dice', label: '보유 보드게임' },
-    { to: '/me/notes', icon: 'doc', label: '게임 메모' },
-    { to: '/members', icon: 'users', label: '회원 명단' },
-    { to: '/notices', icon: 'megaphone', label: '공지 · 모임 규칙 · 가이드' },
-    { to: '/notifications/settings', icon: 'bell', label: '알림 설정' },
+  // 내 정보 메뉴: 탭별로 묶기 (to = 화면 이동, action = 창 열기)
+  const MENU_TABS = [
+    { key: 'activity', label: '활동', items: [
+      { to: '/me/schedules', icon: 'calendar', label: '나의 일정' },
+      { to: '/me/attendance', icon: 'check', label: '출석 기록' },
+      { to: '/members', icon: 'users', label: '회원 명단' },
+    ] },
+    { key: 'games', label: '보드게임', items: [
+      { to: '/me/games', icon: 'dice', label: '보유 보드게임' },
+      { to: '/me/notes', icon: 'doc', label: '게임 메모' },
+    ] },
+    { key: 'settings', label: '설정', items: [
+      { to: '/me/edit', icon: 'edit', label: '프로필 수정' },
+      { to: '/notifications/settings', icon: 'bell', label: '알림 설정' },
+      { action: () => setSheet('pw'), icon: 'key', label: '비밀번호 변경' },
+      install.canPrompt && { action: install.prompt, icon: 'download', label: '앱으로 설치하기' },
+    ] },
+    { key: 'help', label: '도움말', items: [
+      { to: '/notices', icon: 'megaphone', label: '공지 · 모임 규칙 · 가이드' },
+      { action: openTutorial, icon: 'doc', label: '사용법 보기 (튜토리얼)' },
+      { action: () => setSheet('contact'), icon: 'megaphone', label: '문의하기 & 버그 제보' },
+    ] },
   ];
+  const current = MENU_TABS.find((t) => t.key === tab) || MENU_TABS[0];
 
   return (
     <>
@@ -72,19 +92,27 @@ export default function MePage() {
         <p className="tiny" style={{ textAlign: 'center' }}>최근 3개월 참여 횟수 · {member.profilePublic ? '🌐 추가 정보 공개 중' : '🔒 추가 정보 비공개'}</p>
       </section>
 
-      <section className="panel menu">
-        {isManager && (
+      {isManager && (
+        <section className="panel menu">
           <Link to="/admin" className="list-row admin-row"><Icon name="shield" /><span className="grow title">관리자 페이지</span><Icon name="right" size={18} /></Link>
-        )}
-        {menu.map((m) => (
-          <Link key={m.to} to={m.to} className="list-row"><Icon name={m.icon} /><span className="grow title">{m.label}</span><Icon name="right" size={18} /></Link>
+        </section>
+      )}
+
+      <div className="segment me-tabs" role="tablist">
+        {MENU_TABS.map((t) => (
+          <button key={t.key} role="tab" aria-selected={current.key === t.key}
+            className={current.key === t.key ? 'on' : ''} onClick={() => pickTab(t.key)}>{t.label}</button>
         ))}
-        {install.canPrompt && (
-          <button className="list-row" onClick={install.prompt}><Icon name="download" /><span className="grow title">앱으로 설치하기</span></button>
-        )}
-        <button className="list-row" onClick={openTutorial}><Icon name="doc" /><span className="grow title">사용법 보기 (튜토리얼)</span><Icon name="right" size={18} /></button>
-        <button className="list-row" onClick={() => setSheet('contact')}><Icon name="megaphone" /><span className="grow title">문의하기 & 버그 제보</span><Icon name="right" size={18} /></button>
-        <button className="list-row" onClick={() => setSheet('pw')}><Icon name="key" /><span className="grow title">비밀번호 변경</span><Icon name="right" size={18} /></button>
+      </div>
+      <section className="panel menu">
+        {current.items.filter(Boolean).map((m) => (m.to ? (
+          <Link key={m.label} to={m.to} className="list-row"><Icon name={m.icon} /><span className="grow title">{m.label}</span><Icon name="right" size={18} /></Link>
+        ) : (
+          <button key={m.label} className="list-row" onClick={m.action}><Icon name={m.icon} /><span className="grow title">{m.label}</span><Icon name="right" size={18} /></button>
+        )))}
+      </section>
+
+      <section className="panel menu">
         <button className="list-row" onClick={async () => { await logout(); navigate('/login'); }}><Icon name="logout" /><span className="grow title">로그아웃</span></button>
       </section>
 

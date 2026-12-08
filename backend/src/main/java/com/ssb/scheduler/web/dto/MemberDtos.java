@@ -20,8 +20,10 @@ public final class MemberDtos {
     private MemberDtos() {
     }
 
-    /** 선호 게임 코드: 전략 / 파티 / 마피아 / 머더미스터리 */
-    public static final List<String> GAME_CODES = List.of("STRATEGY", "PARTY", "MAFIA", "MURDER");
+    /** 선호 게임 장르 코드 (화면 순서). 프론트 utils/format.js GAME_OPTIONS 와 같아야 해요 */
+    public static final List<String> GAME_CODES = List.of("STRATEGY", "PARTY", "MAFIA", "MURDER",
+            "DEDUCTION", "TRICK_TAKING", "CLIMBING", "DEXTERITY", "ENGINE_BUILDING", "ROLL_WRITE", "COOP",
+            "SET_COLLECTION", "DRAFTING", "TILE_PLACEMENT", "AUCTION", "DECK_BUILDING", "MYSTERY", "DUNGEON_CRAWLER");
 
     public static List<String> splitGames(String games) {
         if (games == null || games.isBlank()) {
@@ -34,14 +36,14 @@ public final class MemberDtos {
         if (games == null || games.isEmpty()) {
             return null;
         }
-        // 정해진 4가지 코드만 저장 (순서 고정, 중복 제거)
+        // 정해진 장르 코드만 저장 (순서 고정, 중복 제거)
         List<String> valid = GAME_CODES.stream().filter(games::contains).toList();
         return valid.isEmpty() ? null : String.join(",", valid);
     }
 
     /** 내 정보 (이메일 포함) */
     public record MemberResponse(Long id, String name, int birthYear, String gender, String email,
-                                 @Size(max = 4) List<@Size(max = 20) String> preferredGames, String bio, boolean profilePublic,
+                                 @Size(max = 20) List<@Size(max = 20) String> preferredGames, String bio, boolean profilePublic,
                                  Role role, MemberStatus status,
                                  LocalDate lastAttendedOn, LocalDate dormancyDeadline) {
 
@@ -57,12 +59,12 @@ public final class MemberDtos {
 
     /** 다른 회원 프로필 보기. 비공개면 preferredGames·bio 는 null */
     public record ProfileView(Long id, String name, int birthYear, String gender, Role role, boolean profilePublic,
-                              @Size(max = 4) List<@Size(max = 20) String> preferredGames, String bio,
+                              @Size(max = 20) List<@Size(max = 20) String> preferredGames, String bio,
                               List<String> ownedGames) {
     }
 
     /** 인원 명단 한 줄 */
-    public record MemberListItem(Long id, String name, int birthYear, String gender, @Size(max = 4) List<@Size(max = 20) String> preferredGames,
+    public record MemberListItem(Long id, String name, int birthYear, String gender, @Size(max = 20) List<@Size(max = 20) String> preferredGames,
                                  boolean profilePublic, Role role, MemberStatus status, LocalDate lastParticipationDate,
                                  long thisMonthCount, String email, OffsetDateTime joinedAt) {
     }
@@ -72,7 +74,7 @@ public final class MemberDtos {
             @NotNull(message = "출생연도 뒤 2자리를 입력해 주세요.") Integer birthYear,
             @NotBlank @Pattern(regexp = "^[MF]$", message = "성별을 선택해 주세요.") String gender,
             @Email(message = "이메일 형식이 올바르지 않습니다.") @Size(max = 100, message = "이메일은 100자 이하입니다.") String email,
-            @Size(max = 4) List<@Size(max = 20) String> preferredGames,
+            @Size(max = 20) List<@Size(max = 20) String> preferredGames,
             @Size(max = 100, message = "기타 사항은 100자 이내입니다.") String bio,
             boolean profilePublic) {
     }
