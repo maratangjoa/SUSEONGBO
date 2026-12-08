@@ -205,3 +205,23 @@ html,body{background:#F5F5F5}
 .me-bar-track,.me-bar-track span{border-radius:0 !important}
 .me-row-btn{min-height:44px}
 .section-head a,.section-head button{min-width:44px;justify-content:center}
+
+/* 13) 로그인·회원가입·비밀번호 재설정: 네이버 로그인 화면처럼 흰 바탕, 카드 없이 */
+.auth{background:#fff;min-height:100vh}
+.auth-hero h1{color:#252525}
+.auth-card{background:transparent;box-shadow:none;padding:6px 0 0;border-radius:0}
+.auth .input,.auth .select,.auth .textarea{background:#fff;border:1px solid #DDDDDD;border-radius:12px}
+.auth .input:focus,.auth .select:focus,.auth .textarea:focus{border-color:#34558B;box-shadow:0 0 0 1px #34558B}
+.auth .auth-group{border-color:#DDDDDD;border-radius:12px}
+.auth .auth-group .input{border:none;border-radius:0}
+.auth .btn-primary{min-height:56px;border-radius:12px;font-size:17px;font-weight:800}
+.auth .btn-primary:disabled{background:#34558B;opacity:.45}
+.auth-links{color:#5A5A5A;font-weight:600}
+.auth-links a:first-child{color:#5A5A5A}
+.auth .chip{background:#F0F0F0}
+.auth .chip.on{background:#34558B}
+.login-contact{color:#6B6B6B}
+
+/* 14) 장르 칩(선택 전): 점선 테두리 → 회색 알약 */
+.game{border:none;background:#F0F0F0;color:#525252}
+.game.on{color:#fff}
