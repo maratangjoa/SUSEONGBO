@@ -1,7 +1,7 @@
 # 방안 A(자동 배포): main 에 올린 코드가 CI 테스트를 통과하면 서버(네이버 클라우드 등)에 자동 배포
 # 켜는 법: GitHub 저장소 → Settings → Secrets and variables → Actions
 #   Secrets: DEPLOY_HOST(서버 공인 IP), DEPLOY_SSH_KEY(배포용 개인키 내용 전체, 가이드 6-A)
-#   Variables: DEPLOY_ENABLED = true   (이 값이 없으면 배포는 건너뜀)
+#   끄는 법: Variables 에 DEPLOY_ENABLED = false  (값이 없으면 기본으로 켜짐)
 name: Deploy
 
 on:
@@ -15,9 +15,17 @@ concurrency: deploy   # 배포가 겹치지 않게 한 번에 하나씩
 
 jobs:
   deploy:
-    if: vars.DEPLOY_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    if: vars.DEPLOY_ENABLED != 'false' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     steps:
+      - name: Check secrets (DEPLOY_HOST, DEPLOY_SSH_KEY)
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          [ -n "$HOST" ] || { echo "❌ Secret DEPLOY_HOST 가 비어 있어요"; exit 1; }
+          printf '%s' "$KEY" | grep -q 'BEGIN OPENSSH PRIVATE KEY' || { echo "❌ Secret DEPLOY_SSH_KEY 형식이 이상해요 (BEGIN~END 전체 필요)"; exit 1; }
+          echo "✅ secrets OK"
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
