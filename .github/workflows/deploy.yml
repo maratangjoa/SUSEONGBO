@@ -34,7 +34,7 @@ jobs:
           fi
           printf '%s' "$KEY" | grep -qE 'END [A-Z ]*PRIVATE KEY' || { echo "❌ DEPLOY_SSH_KEY 끝부분(-----END ...-----)이 잘렸어요"; exit 1; }
           echo "✅ secrets OK"
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-java@v5
