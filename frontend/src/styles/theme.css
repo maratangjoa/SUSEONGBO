@@ -147,3 +147,61 @@ body{font-size:16px}
 /* 11) 내 활동: 숫자 패널과 막대그래프 사이 간격 넓히기, 막대는 직사각형 */
 .me-sec .me-nums{margin-bottom:40px}
 .me-bar-track,.me-bar-track span{border-radius:0 !important}
+
+/* ============================================================
+   12) 네이버 스타일 (네이버 ID 화면 참고)
+   - 연회색 바탕 위 흰 카드, 둥근 모서리(카드 20px · 단추 12px)
+   - 테두리 대신 아주 옅은 그림자, 회색 알약 단추
+   - 막대그래프는 요청대로 직사각형 유지
+   ============================================================ */
+:root{--bg:#F5F5F5;--line:#E5E5E5;--r-lg:20px;--r-md:12px;--r-sm:10px;--shadow:0 1px 4px rgba(0,0,0,.06)}
+html,body{background:#F5F5F5}
+.topbar{background:#fff;border-bottom:none;box-shadow:0 1px 0 #EBEBEB}
+
+/* 카드: 흰 바탕 · 둥근 20px · 옅은 그림자 · 테두리 없음 */
+.panel,.up-card,.quick a,.official,.me-sec,.me-stats{border:none;border-radius:20px;box-shadow:0 1px 4px rgba(0,0,0,.06);background:#fff}
+.up-card.official{border:none;border-top:none;background:#fff;box-shadow:inset 4px 0 0 #34558B,0 1px 4px rgba(0,0,0,.06)}
+.official{border-left:none;box-shadow:inset 4px 0 0 #34558B,0 1px 4px rgba(0,0,0,.06)}
+.notice-banner,.setup{border:none;border-radius:20px}
+.hello{border-radius:20px}
+.hello-icon{border-radius:14px}
+
+/* 벙 목록: 줄 목록 → 둥근 흰 카드 */
+.stack{gap:10px}
+.mcard{border:none;border-radius:20px;padding:16px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.mcard-date{border-radius:14px}
+.mcard-bar{border-radius:4px}.mcard-bar span{border-radius:4px}
+
+/* 벙 상세 머리: 화면 끝까지 → 둥근 카드 */
+.md-hero{margin:0;border-radius:20px}
+.md-state{border-radius:999px}
+.md-bar,.md-bar span{border-radius:4px}
+.md-desc{border-radius:12px}
+
+/* 단추 · 칩 · 태그 */
+.btn{border-radius:12px}
+.chip{border-radius:999px;border:none;background:#EEEEEE;color:#525252}
+.chip.on{background:#34558B;color:#fff}
+.tag{border-radius:8px}
+.me-row-btn{border-radius:10px;background:#F0F0F0}
+.me-toggle{border-radius:14px;background:#F5F5F5}
+.sort{border-radius:12px}
+
+/* 탭: 밑줄 → 둥근 알약 (선택은 흰 바탕) */
+.segment{background:#EBEBEB;border-radius:14px;padding:4px;border-bottom:none;gap:2px}
+.segment button{border-radius:10px;border-bottom:none !important}
+.segment button.on{background:#fff;color:#252525;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.admin-tabs a{border-radius:999px}
+
+/* 카드 머리(내 프로필·내 활동·관리자) */
+.me-sec-head{border-radius:0}
+.admin-head{border-radius:20px}
+.me-card{border-radius:20px}
+
+/* + 버튼: 블루로 채운 원 */
+.fab{background:#34558B;color:#fff;border:none;box-shadow:0 4px 12px rgba(52,85,139,.35)}
+
+/* 막대그래프는 직사각형 유지 */
+.me-bar-track,.me-bar-track span{border-radius:0 !important}
+.me-row-btn{min-height:44px}
+.section-head a,.section-head button{min-width:44px;justify-content:center}
