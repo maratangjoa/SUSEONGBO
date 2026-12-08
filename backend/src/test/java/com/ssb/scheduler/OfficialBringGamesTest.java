@@ -28,6 +28,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import com.ssb.scheduler.common.Times;
 import com.ssb.scheduler.domain.member.Member;
 import com.ssb.scheduler.domain.member.MemberRepository;
+import com.ssb.scheduler.domain.member.Role;
 import com.ssb.scheduler.security.RateLimiter;
 
 import tools.jackson.databind.ObjectMapper;
@@ -96,6 +97,34 @@ class OfficialBringGamesTest {
                 Integer.class, a.getId())).isZero();
         assertThat(jdbc.queryForObject("select count(*) from official_bring_games where member_id = ?",
                 Integer.class, b.getId())).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("방장·부방장은 부적절한 게임 이름을 지울 수 있음 (적은 사람 모두에게서), 일반 회원은 403")
+    void managerRemovesGame() throws Exception {
+        String day = Times.today().plusDays(41).toString();
+        Member a = activeMember();
+        Member b = activeMember();
+        Member manager = activeMember();
+        manager.changeRole(Role.MANAGER);
+        memberRepository.save(manager);
+        String ta = token(a), tb = token(b), tm = token(manager);
+        join(ta, day);
+        join(tb, day);
+        saveGames(ta, day, List.of("나쁜이름", "카탄")).andExpect(status().isOk());
+        saveGames(tb, day, List.of("나쁜이름")).andExpect(status().isOk());
+
+        mvc.perform(get("/api/official/" + day + "/games").header("Authorization", ta))
+                .andExpect(jsonPath("$.canManage").value(false));
+        mvc.perform(delete("/api/official/" + day + "/games").param("name", "나쁜이름").header("Authorization", ta))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(delete("/api/official/" + day + "/games").param("name", " 나쁜이름 ").header("Authorization", tm))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.canManage").value(true))
+                .andExpect(jsonPath("$.games.length()").value(1))
+                .andExpect(jsonPath("$.games[0].name").value("카탄"));
+        mvc.perform(delete("/api/official/" + day + "/games").param("name", "나쁜이름").header("Authorization", tm))
+                .andExpect(status().isNotFound());
     }
 
     @Test

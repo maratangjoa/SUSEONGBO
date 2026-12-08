@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -61,7 +62,7 @@ public class OfficialController {
     @GetMapping("/games")
     public BringGamesResponse games(@PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
                                     @AuthenticationPrincipal AuthMember me) {
-        return officialGameService.games(date, me.id());
+        return officialGameService.games(date, me);
     }
 
     /** 내가 가져올 게임 저장 (그날 참여자만, 최대 5개) */
@@ -69,7 +70,15 @@ public class OfficialController {
     public BringGamesResponse saveGames(@PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
                                         @AuthenticationPrincipal AuthMember me,
                                         @Valid @RequestBody BringGamesRequest req) {
-        return officialGameService.saveMine(date, me.id(), req.games());
+        return officialGameService.saveMine(date, me, req.games());
+    }
+
+    /** 방장·부방장: 부적절한 게임 이름 삭제 (?name=게임이름) */
+    @DeleteMapping("/games")
+    public BringGamesResponse removeGame(@PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+                                         @AuthenticationPrincipal AuthMember me,
+                                         @RequestParam String name) {
+        return officialGameService.removeByManager(date, me, name);
     }
 
     /** 방 번호 수정 (그날 참여자 또는 방장·부방장) */
