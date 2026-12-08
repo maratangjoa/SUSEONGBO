@@ -21,6 +21,7 @@ import com.ssb.scheduler.domain.official.OfficialBringGameRepository;
 import com.ssb.scheduler.domain.official.OfficialParticipationRepository;
 import com.ssb.scheduler.domain.official.OfficialSchedule;
 import com.ssb.scheduler.domain.official.OfficialScheduleRepository;
+import com.ssb.scheduler.security.AuthMember;
 import com.ssb.scheduler.web.dto.ScheduleDtos.BringGameItem;
 import com.ssb.scheduler.web.dto.ScheduleDtos.BringGamesResponse;
 import com.ssb.scheduler.web.dto.ScheduleDtos.BringerDto;
@@ -46,15 +47,16 @@ public class OfficialGameService {
     private final MemberRepository memberRepository;
 
     @Transactional(readOnly = true)
-    public BringGamesResponse games(LocalDate date, Long viewerId) {
+    public BringGamesResponse games(LocalDate date, AuthMember viewer) {
         OfficialSchedule s = scheduleRepository.findByScheduleDate(date).orElse(null);
         if (s == null) {
-            return new BringGamesResponse(List.of(), List.of(), false);
+            return new BringGamesResponse(List.of(), List.of(), false, viewer.isManager());
         }
-        return toResponse(s, date, viewerId);
+        return toResponse(s, date, viewer);
     }
 
-    public BringGamesResponse saveMine(LocalDate date, Long memberId, List<String> games) {
+    public BringGamesResponse saveMine(LocalDate date, AuthMember viewer, List<String> games) {
+        Long memberId = viewer.id();
         if (date.isBefore(Times.today())) {
             throw ApiException.badRequest("지난 날짜는 바꿀 수 없어요.");
         }
@@ -80,7 +82,24 @@ public class OfficialGameService {
             bringGameRepository.save(new OfficialBringGame(s, me, name));
         }
         bringGameRepository.flush();
-        return toResponse(s, date, memberId);
+        return toResponse(s, date, viewer);
+    }
+
+    /**
+     * 방장·부방장: 부적절한 게임 이름 삭제 (그 이름으로 적은 사람 모두에게서 지움, 지난 날짜도 가능)
+     * 이름은 대소문자·앞뒤 공백 무시
+     */
+    public BringGamesResponse removeByManager(LocalDate date, AuthMember viewer, String name) {
+        if (!viewer.isManager()) {
+            throw ApiException.forbidden("방장·부방장만 지울 수 있어요.");
+        }
+        OfficialSchedule s = scheduleRepository.findByScheduleDate(date)
+                .orElseThrow(() -> ApiException.notFound("이 날 공식일정이 없어요."));
+        String key = name == null ? "" : name.trim();
+        if (bringGameRepository.deleteByName(s.getId(), key) == 0) {
+            throw ApiException.notFound("이미 지워졌거나 없는 게임이에요.");
+        }
+        return toResponse(s, date, viewer);
     }
 
     /** 공식일정 참여를 취소하면 가져올 게임도 지움 (OfficialService 에서 부름) */
@@ -93,7 +112,8 @@ public class OfficialGameService {
                 .anyMatch(p -> !p.isGuest() && p.getMember().getId().equals(memberId));
     }
 
-    private BringGamesResponse toResponse(OfficialSchedule s, LocalDate date, Long viewerId) {
+    private BringGamesResponse toResponse(OfficialSchedule s, LocalDate date, AuthMember viewer) {
+        Long viewerId = viewer.id();
         Map<String, String> names = new LinkedHashMap<>();       // 소문자 키 → 처음 적힌 이름
         Map<String, List<BringerDto>> bringers = new LinkedHashMap<>();
         List<String> mine = new ArrayList<>();
@@ -115,6 +135,6 @@ public class OfficialGameService {
         items.sort((a, b) -> b.bringers().size() != a.bringers().size()
                 ? b.bringers().size() - a.bringers().size() : a.name().compareTo(b.name()));
         boolean canEdit = !date.isBefore(Times.today()) && participates(s, viewerId);
-        return new BringGamesResponse(items, mine, canEdit);
+        return new BringGamesResponse(items, mine, canEdit, viewer.isManager());
     }
 }
