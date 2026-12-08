@@ -4,7 +4,16 @@ name: CI
 on:
   push:
     branches: ['**']
+    # 문서만 바뀐 push 는 CI 를 건너뜀 → main 에 머지해도 배포(Deploy)가 돌지 않음 (접속 끊김 없음)
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - '.github/dependabot.yml'
   pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - '.github/dependabot.yml'
 
 jobs:
   backend:
