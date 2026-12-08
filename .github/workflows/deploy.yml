@@ -48,7 +48,9 @@ jobs:
           HOST: ${{ secrets.DEPLOY_HOST }}
           KEY: ${{ secrets.DEPLOY_SSH_KEY }}
         run: |
-          install -m 600 /dev/null key.pem && printf '%s\n' "$KEY" > key.pem
+          install -m 600 /dev/null key.pem && printf '%s\n' "$KEY" | tr -d '\r' | sed 's/[[:space:]]*$//' > key.pem
+          ssh-keygen -y -f key.pem >/dev/null 2>&1 || { echo "❌ DEPLOY_SSH_KEY 를 키로 읽을 수 없어요 (내용 일부가 빠졌거나 바뀜) → 키를 새로 만들어 다시 등록"; exit 1; }
+          echo "✅ 키 읽기 OK (공개키 지문: $(ssh-keygen -lf key.pem | awk '{print $2}'))"
           SSH="ssh -i key.pem -o StrictHostKeyChecking=accept-new ubuntu@$HOST"
           scp -i key.pem -o StrictHostKeyChecking=accept-new backend/target/scheduler-1.0.0.jar ubuntu@$HOST:/opt/suseongbo/app.new.jar
           $SSH 'mv /opt/suseongbo/app.jar /opt/suseongbo/app.prev.jar 2>/dev/null; mv /opt/suseongbo/app.new.jar /opt/suseongbo/app.jar && sudo /usr/bin/systemctl restart suseongbo'
@@ -62,7 +64,7 @@ jobs:
             if curl -fsS -o /dev/null https://suseongbo.com/; then echo "OK"; exit 0; fi
             sleep 6
           done
-          install -m 600 /dev/null key.pem && printf '%s\n' "$KEY" > key.pem
+          install -m 600 /dev/null key.pem && printf '%s\n' "$KEY" | tr -d '\r' | sed 's/[[:space:]]*$//' > key.pem
           ssh -i key.pem -o StrictHostKeyChecking=accept-new ubuntu@$HOST 'mv /opt/suseongbo/app.prev.jar /opt/suseongbo/app.jar && sudo /usr/bin/systemctl restart suseongbo'
           rm -f key.pem
           echo "새 버전이 켜지지 않아 이전 버전으로 되돌렸어요." && exit 1
