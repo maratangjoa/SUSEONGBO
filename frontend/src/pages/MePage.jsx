@@ -123,7 +123,7 @@ export default function MePage() {
           <label className="me-toggle">
             <span>추가 정보 공개<small>나이·성별·장르·소개·보유 게임을 회원 명단에 보여줘요</small></span>
             <button type="button" role="switch" aria-checked={member.profilePublic}
-              className={`switch ${member.profilePublic ? 'on' : ''}`} onClick={togglePublic} disabled={savingPublic}>
+              className={`me-switch ${member.profilePublic ? 'on' : ''}`} onClick={togglePublic} disabled={savingPublic}>
               <i />{member.profilePublic ? 'ON' : 'OFF'}
             </button>
           </label>
