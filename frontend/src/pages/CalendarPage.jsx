@@ -60,15 +60,15 @@ export default function CalendarPage() {
 
   return (
     <>
-      <div className="cal-top">
-        <button className="icon-btn" onClick={() => move(-1)} aria-label="이전 달"><Icon name="left" /></button>
-        <h1>{ym.year}. {String(ym.month).padStart(2, '0')}</h1>
-        <button className="icon-btn" onClick={() => move(1)} aria-label="다음 달"><Icon name="right" /></button>
-        <button className="btn btn-sm btn-soft cal-today" onClick={goToday}>오늘</button>
-      </div>
       {error && <p className="error">{error}</p>}
 
       <section className="panel cal">
+        <div className="cal-top">
+          <button className="icon-btn" onClick={() => move(-1)} aria-label="이전 달"><Icon name="left" /></button>
+          <h1>{ym.year}. {String(ym.month).padStart(2, '0')}</h1>
+          <button className="icon-btn" onClick={() => move(1)} aria-label="다음 달"><Icon name="right" /></button>
+          <button className="btn btn-sm btn-soft cal-today" onClick={goToday}>오늘</button>
+        </div>
         <div className="cal-week">
           {WEEKDAYS.map((w, i) => <span key={w} className={i === 0 ? 'sun' : i === 6 ? 'sat' : ''}>{w}</span>)}
         </div>
@@ -91,8 +91,8 @@ export default function CalendarPage() {
           })}
         </div>
         <div className="cal-legend">
-          <span><i className="m-off">공</i> 공식일정 참여 인원</span>
-          <span><i className="m-meet">벙</i> 벙 개수 (개별일정)</span>
+          <span><i className="l-off" /> 공식일정</span>
+          <span><i className="l-meet" /> 벙 개수 (개별일정)</span>
           <span><i className="l-joined" /> 내가 공식일정 참여</span>
           <span><i className="l-today" /> 오늘</span>
         </div>

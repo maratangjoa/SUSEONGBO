@@ -53,6 +53,8 @@ const P = {
   edit: <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />,
   trash: <path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />,
   crown: <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" />,
+  info: (<><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>),
+  history: (<><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6M3 4v4h4" /><path d="M12 8v4l3 2" /></>),
   chart: <path d="M4 20V11M10 20V5M16 20v-6M3 20h18" />,
   lock: (
     <>

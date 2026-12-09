@@ -256,7 +256,95 @@ html,body{background:#F5F5F5}
 .cal-day.today{border-color:#C0392B}
 .cal-legend i.l-today{border-color:#C0392B}
 
-/* 19) 직사각형 UI: 카드·버튼·칩·탭·입력칸 모서리를 모두 직각으로
-   원 모양 자체가 뜻을 가진 것(프로필 동그라미, ON/OFF 스위치, + 버튼, 숫자 배지, 캘린더 '내 참여' 동그라미)은 그대로 */
-:root{--r-lg:0;--r-md:0;--r-sm:0}
-*:not(.avatar):not(.switch):not(.switch i):not(.tab-badge):not(.fab):not(.num){border-radius:0 !important}
+/* 20) 둥근 카드 디자인 (2026-12 시안 2번): 직사각형 UI(19) 대신
+   - 바탕 연회색, 카드 흰색 + 둥근 모서리(16~20px) + 아주 옅은 그림자
+   - 헤더: 바탕과 같은 색, 둥근 주사위 로고
+   - 하단 탭: 흰색 + 위쪽 둥근 모서리, 선택된 탭은 아래 파란 막대 */
+:root{--bg:#F2F2F2;--r-lg:20px;--r-md:14px;--r-sm:10px;--shadow:0 1px 3px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.04)}
+html,body{background:#F2F2F2}
+
+/* 헤더 */
+.topbar{background:rgba(242,242,242,.94);border-bottom:none;box-shadow:none;backdrop-filter:blur(10px)}
+.brand{gap:10px}
+.brand-text b{font-size:20px;color:#252525}
+.brand-text small{font-size:12px;color:#525252}
+
+/* 카드·버튼·칩 */
+.panel,.up-card,.quick a,.official,.me-sec,.me-stats,.mcard,.notice-banner,.setup{border:none;border-radius:20px;box-shadow:var(--shadow);background:#fff}
+.setup{background:#E8EEF7}
+.btn{border-radius:12px}
+.btn-sm{border-radius:999px}
+.chip{border-radius:999px}
+.tag{border-radius:999px;padding:3px 10px}
+.tag.primary,.tag.water{background:#E8EEF7;color:#34558B}
+.input,input,select,textarea{border-radius:12px}
+.segment{border-radius:12px}
+
+/* 홈: 파란 인사 배너 */
+.hello{position:relative;overflow:hidden;border-radius:24px;background:#34558B;padding:22px 20px}
+.hello-day{opacity:.9}
+.hello h1{font-size:26px;line-height:1.25;padding-right:90px}
+.hello-stats{gap:8px;margin-top:16px}
+.hello-stats span{display:inline-flex;align-items:center;gap:0;border-radius:999px;background:rgba(255,255,255,.16);padding:7px 12px;font-size:13px;font-weight:700;color:#fff}
+.hello-stats b{font-size:13px}
+.hello-stats svg{margin-right:6px}
+.hello-icon{position:absolute;right:16px;top:26px;width:auto;height:auto;padding:0;background:none !important;border-radius:0;color:#BFD0EC;opacity:.95}
+
+/* 섹션 제목 '전체보기 >' */
+.section-head{align-items:center}
+.section-head a{display:inline-flex;align-items:center;gap:2px;font-weight:600;color:#525252}
+
+/* 홈: 다가오는 내 일정 → 한 장의 카드 안에 칸 나눔 */
+.upcoming.panel{display:flex;gap:0;margin:0;padding:16px 0;overflow-x:auto;scroll-snap-type:x mandatory}
+.upcoming .up-card{flex:0 0 50%;box-shadow:none;border:none;border-radius:0;border-top:none;padding:2px 18px;background:transparent}
+.upcoming .up-card + .up-card{border-left:1px solid #E5E5E5}
+.up-date{font-size:16px;color:#252525;font-weight:800}
+.up-card b{font-size:14px;font-weight:600;color:#525252;-webkit-line-clamp:1}
+.up-card small{font-size:14px;color:#525252}
+.up-tags{margin-top:8px}
+
+/* 빈 상태: 동그란 i 아이콘 + 굵은 한 줄 + 작은 안내 */
+.empty{gap:4px;padding:26px 12px}
+.empty-icon{display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin-bottom:8px;border-radius:50%;background:#9AA3AF;color:#fff}
+.empty b{font-size:15px;color:#252525}
+.empty small{font-size:13px;color:#525252}
+
+/* 바로가기: 4칸 한 줄, 아이콘 위 · 글자 아래 */
+.quick{gap:8px}
+.quick a{padding:16px 4px 12px;border-radius:18px;gap:8px;color:#252525;font-weight:700}
+.quick a svg{color:#34558B}
+
+/* 하단 탭 */
+.tabbar{border-top:none;border-radius:24px 24px 0 0;box-shadow:0 -2px 16px rgba(0,0,0,.06);background:#fff}
+.tab{position:relative}
+.tab.active .tab-icon::after{display:none}
+.tab.active::after{content:'';position:absolute;bottom:4px;left:50%;width:44px;margin-left:-22px;height:4px;border-radius:999px;background:#34558B}
+
+/* 캘린더: 월 이동까지 한 장의 카드, 날짜는 동그라미 */
+.cal{padding:16px 12px 14px}
+.cal-top{margin:0 4px 14px}
+.cal-top h1{flex:1;font-size:24px}
+.cal-today{margin-left:0;border-radius:999px;background:#F0F0F0;color:#252525;padding:0 16px}
+.cal-week{font-size:13px;margin-bottom:6px}
+.cal-week .sun,.cal-day.sun .num,.cal-week .sat,.cal-day.sat .num{color:#34558B}
+.cal-day{height:66px;border:none !important;border-radius:0;background:none !important}
+.cal-day .num{flex-shrink:0;width:34px;height:34px;font-size:16px;font-weight:600}
+.marks{min-height:20px}
+.cal-day.today .num{background:#F0F0F0}
+.cal-day.sel .num{background:#34558B;color:#fff !important;font-weight:800}
+.cal-day .num.joined{box-shadow:inset 0 0 0 2.5px #7A4F9A}
+.cal-day.sel .num.joined{box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px #7A4F9A}
+.m-off,.m-meet{height:18px;padding:0 7px;border-radius:999px;font-size:11px}
+.m-off{background:#34558B;color:#fff}
+.m-meet{background:#DCE6F5;color:#34558B}
+.cal-legend{gap:6px 16px;margin-top:14px;font-size:12px}
+.cal-legend i.l-off,.cal-legend i.l-meet{width:10px;height:10px;border-radius:50%}
+.cal-legend i.l-off{background:#34558B}
+.cal-legend i.l-meet{background:#A9C0E3}
+.cal-legend i.l-joined{width:11px;height:11px;border-radius:3px;box-shadow:inset 0 0 0 2px #7A4F9A}
+.cal-legend i.l-today{width:11px;height:11px;border:none;border-radius:3px;background:#E0E0E0}
+
+.me-sec,.admin-head{overflow:hidden}
+
+/* 캘린더: 선택한 날 공식일정 카드 (왼쪽 파란 막대) */
+.official{border:none;border-radius:20px;box-shadow:inset 4px 0 0 #34558B,var(--shadow)}
