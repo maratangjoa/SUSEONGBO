@@ -142,7 +142,10 @@ body{font-size:16px}
 
 /* 10) 내 정보 프로필 카드 머리·스위치는 블루 */
 .me-sec-head{background:#34558B}
-.switch.on{background:#34558B}
+.me-switch.on{background:#34558B}
+/* 설정 화면 토글: 켜짐 블루, 꺼짐 무채색 회색 */
+.switch span{background:#D4D4D4}
+.switch input:checked + span{background:#34558B}
 
 /* 11) 내 활동: 숫자 패널과 막대그래프 사이 간격 넓히기, 막대는 직사각형 */
 .me-sec .me-nums{margin-bottom:40px}
