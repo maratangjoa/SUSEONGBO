@@ -1,5 +1,5 @@
 // 수성보 서비스 워커: ① 앱 설치/빠른 실행용 캐시 ② 휴대폰·PC 푸시 알림
-const CACHE = 'suseongbo-v2';
+const CACHE = 'suseongbo-v3'; // v3: 둥근 앱 아이콘
 const DEV_PATHS = ['/@vite', '/@react-refresh', '/src/', '/node_modules/'];
 
 self.addEventListener('install', () => self.skipWaiting());
