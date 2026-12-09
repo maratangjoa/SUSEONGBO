@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom';
 import api, { errorMessage } from '../../api/client';
 import { LIMIT } from '../../utils/limits';
 import ProfileFields, { profilePayload } from '../ProfileFields';
+import EmailTypoHint from '../../components/EmailTypoHint';
+import { emailProblem } from '../../utils/emailTypo';
 import AuthLayout from './AuthLayout';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function SignupPage() {
   const [form, setForm] = useState({ email: '', password: '', password2: '', name: '', birthYear: '', gender: '', preferredGames: [] });
@@ -17,7 +18,8 @@ export default function SignupPage() {
 
   // 회원 + 이전 회원(탈퇴·추방·가입 거절) 기록을 서버가 함께 확인
   const checkEmail = async () => {
-    if (!EMAIL_RE.test(form.email.trim())) return setError('이메일 형식이 올바르지 않아요.');
+    const problem = emailProblem(form.email);
+    if (problem) return setError(problem);
     setError('');
     try {
       const { data } = await api.get('/auth/check-email', { params: { email: form.email.trim() } });
@@ -30,6 +32,7 @@ export default function SignupPage() {
   const submit = async (e) => {
     e.preventDefault();
     setError('');
+    if (emailProblem(form.email)) return setError(emailProblem(form.email));
     if (emailCheck?.available !== true) return setError('이메일 중복 확인을 해주세요.');
     if (form.password.length < 8) return setError('비밀번호는 8자 이상이에요.');
     if (form.password !== form.password2) return setError('비밀번호가 서로 달라요.');
@@ -63,10 +66,11 @@ export default function SignupPage() {
           <label>이메일 (로그인할 때 써요)</label>
           <div className="row">
             <input type="email" className="input" autoCapitalize="none" maxLength={LIMIT.email} value={form.email}
-              placeholder="예: suseongbo@gmail.com"
+              placeholder="예: suseongbo@gmail.com (.com / .net만)"
               onChange={(e) => { setForm({ ...form, email: e.target.value }); setEmailCheck(null); }} />
             <button type="button" className="btn btn-soft" onClick={checkEmail}>확인</button>
           </div>
+          <EmailTypoHint email={form.email} onFix={(fixed) => { setForm({ ...form, email: fixed }); setEmailCheck(null); }} />
           {emailCheck?.available === true && <p className="success">사용할 수 있는 이메일이에요.</p>}
           {emailCheck?.available === false && <p className="error">{emailCheck.reason}</p>}
         </div>

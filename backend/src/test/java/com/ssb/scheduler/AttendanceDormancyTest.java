@@ -269,7 +269,7 @@ class AttendanceDormancyTest {
 
     private Member activeMember(String password) {
         String id = unique();
-        Member m = new Member(id + "@suseongbo.test", passwordEncoder.encode(password), id, (short) 1995, "M", null);
+        Member m = new Member(id + "@suseongbo-test.com", passwordEncoder.encode(password), id, (short) 1995, "M", null);
         m.approve();
         return memberRepository.save(m);
     }

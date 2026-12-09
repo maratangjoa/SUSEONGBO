@@ -61,7 +61,7 @@ class MemberLifecycleTest {
     @Test
     @DisplayName("가입 → 이메일로 로그인(승인 대기면 차단) → 승인 후 로그인")
     void signupAndEmailLogin() throws Exception {
-        String email = unique() + "@SuSeongBo.test";
+        String email = unique() + "@SuSeongBo-Test.com";
         signup(email, "password12").andExpect(status().isCreated());
         login(email.toLowerCase(), "password12").andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("PENDING"));
@@ -77,9 +77,21 @@ class MemberLifecycleTest {
     }
 
     @Test
+    @DisplayName("이메일 규칙: .com/.net 이 아니면 거절, 자주 쓰는 도메인 오타는 고친 주소 안내")
+    void emailRules() throws Exception {
+        signup(unique() + "@a.a", "password12").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("EMAIL_INVALID"));
+        signup(unique() + "@school.ac.kr", "password12").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("EMAIL_INVALID"));
+        signup("x" + unique() + "@naver.ocm", "password12").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("EMAIL_TYPO"))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("@naver.com")));
+    }
+
+    @Test
     @DisplayName("가입 거절 → 회원 테이블에서 삭제, 이전 회원(REJECTED) 기록, 같은 이메일 재가입 불가")
     void rejectDeletesAndBlocks() throws Exception {
-        String email = unique() + "@suseongbo.test";
+        String email = unique() + "@suseongbo-test.com";
         signup(email, "password12").andExpect(status().isCreated());
         Long id = memberRepository.findByEmailIgnoreCase(email).orElseThrow().getId();
 
@@ -173,7 +185,7 @@ class MemberLifecycleTest {
     @DisplayName("입력 글자 수 제한: 너무 긴 값은 400")
     void inputLengthLimits() throws Exception {
         Map<String, Object> body = new HashMap<>(Map.of("password", "password12", "name", "가".repeat(21),
-                "birthYear", 98, "gender", "M", "email", unique() + "@suseongbo.test"));
+                "birthYear", 98, "gender", "M", "email", unique() + "@suseongbo-test.com"));
         mvc.perform(post("/api/auth/signup").contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(body))).andExpect(status().isBadRequest());
         body.put("name", unique().substring(0, 8));
@@ -206,7 +218,7 @@ class MemberLifecycleTest {
 
     private Member activeMember(String password) {
         String id = unique();
-        Member m = new Member(id + "@suseongbo.test", passwordEncoder.encode(password), id, (short) 1995, "M", null);
+        Member m = new Member(id + "@suseongbo-test.com", passwordEncoder.encode(password), id, (short) 1995, "M", null);
         m.approve();
         return memberRepository.save(m);
     }

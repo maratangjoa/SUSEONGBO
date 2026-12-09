@@ -42,7 +42,7 @@ import jakarta.servlet.http.Cookie;
 @SpringBootTest(properties = {
         "app.jwt.secret=test-secret-key-for-ci-only-0123456789-abcdefghij",
         "app.mail.enabled=true",
-        "app.mail.from=no-reply@suseongbo.test",
+        "app.mail.from=no-reply@suseongbo-test.com",
         "spring.mail.host=localhost",
         "spring.mail.port=3025",
         "spring.mail.username=ssb",
@@ -89,7 +89,7 @@ class PasswordResetFlowTest {
         assertThat(mail.getSubject()).contains("비밀번호 재설정 인증코드");
         // 보내는 사람: '수성보 <도메인 주소>'
         jakarta.mail.internet.InternetAddress fromAddr = (jakarta.mail.internet.InternetAddress) mail.getFrom()[0];
-        assertThat(fromAddr.getAddress()).isEqualTo("no-reply@suseongbo.test");
+        assertThat(fromAddr.getAddress()).isEqualTo("no-reply@suseongbo-test.com");
         assertThat(fromAddr.getPersonal()).isEqualTo("수성보");
         String code = codeFrom(mail);
         assertThat(code).matches("\\d{6}");
@@ -166,7 +166,7 @@ class PasswordResetFlowTest {
     void unknownMember() throws Exception {
         Member m = newMember("oldPassword1");
         mvc.perform(post("/api/auth/password-reset/request").contentType(MediaType.APPLICATION_JSON)
-                        .content(json.writeValueAsString(Map.of("email", "other@suseongbo.test"))))
+                        .content(json.writeValueAsString(Map.of("email", "other@suseongbo-test.com"))))
                 .andExpect(status().isOk());
         Thread.sleep(1500);
         assertThat(greenMail.getReceivedMessages()).isEmpty();
@@ -230,7 +230,7 @@ class PasswordResetFlowTest {
     @DisplayName("보안 헤더(CSP·클릭재킹 방지 등)가 붙음")
     void securityHeaders() throws Exception {
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/auth/check-email")
-                        .param("email", "someone@suseongbo.test"))
+                        .param("email", "someone@suseongbo-test.com"))
                 .andExpect(status().isOk())
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
                         .string("Content-Security-Policy", org.hamcrest.Matchers.containsString("frame-ancestors 'none'")))
@@ -263,7 +263,7 @@ class PasswordResetFlowTest {
 
     private Member newMember(String rawPassword) {
         String id = "t" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
-        Member m = new Member(id + "@suseongbo.test", passwordEncoder.encode(rawPassword), id, (short) 1998, "M", null);
+        Member m = new Member(id + "@suseongbo-test.com", passwordEncoder.encode(rawPassword), id, (short) 1998, "M", null);
         m.approve();
         return memberRepository.save(m);
     }

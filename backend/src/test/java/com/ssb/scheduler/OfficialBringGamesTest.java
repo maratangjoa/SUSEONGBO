@@ -149,7 +149,7 @@ class OfficialBringGamesTest {
 
     private Member activeMember() {
         String id = "g" + UUID.randomUUID().toString().replace("-", "").substring(0, 7);
-        Member m = new Member(id + "@suseongbo.test", passwordEncoder.encode("pw123456"), id, (short) 1995, "M", null);
+        Member m = new Member(id + "@suseongbo-test.com", passwordEncoder.encode("pw123456"), id, (short) 1995, "M", null);
         m.approve();
         return memberRepository.save(m);
     }
