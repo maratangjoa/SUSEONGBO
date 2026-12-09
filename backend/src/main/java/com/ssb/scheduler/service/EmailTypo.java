@@ -22,6 +22,14 @@ public final class EmailTypo {
     private EmailTypo() {
     }
 
+    /** 모임 규칙: 이메일은 .com 또는 .net 으로 끝나야 함 (a.a 같은 가짜·오타 주소 막기) */
+    public static boolean hasAllowedEnding(String email) {
+        String e = email == null ? "" : email.trim().toLowerCase();
+        int at = e.lastIndexOf('@');
+        String domain = at < 0 ? "" : e.substring(at + 1);
+        return (domain.endsWith(".com") || domain.endsWith(".net")) && domain.length() > 4 && !domain.startsWith(".");
+    }
+
     /** 오타로 보이면 고친 이메일, 아니면 null */
     public static String suggest(String email) {
         if (email == null) {

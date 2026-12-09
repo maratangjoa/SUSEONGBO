@@ -29,3 +29,21 @@ export function suggestEmail(email) {
   const hit = COMMON.find((c) => distance(domain, c) === 1);
   return hit ? e.slice(0, at + 1) + hit : null;
 }
+
+const FORMAT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** 모임 규칙: .com / .net 으로 끝나는 주소만 (서버 EmailTypo.hasAllowedEnding 과 같음) */
+export function hasAllowedEnding(email) {
+  const e = (email || '').trim().toLowerCase();
+  const domain = e.includes('@') ? e.slice(e.lastIndexOf('@') + 1) : '';
+  return (domain.endsWith('.com') || domain.endsWith('.net')) && domain.length > 4 && !domain.startsWith('.');
+}
+
+/** 이메일 문제를 문장으로. 문제 없으면 null */
+export function emailProblem(email) {
+  if (!FORMAT.test((email || '').trim())) return '이메일 형식이 올바르지 않아요.';
+  const fixed = suggestEmail(email);
+  if (fixed) return `이메일 주소에 오타가 있는 것 같아요. 혹시 ${fixed} 아닌가요?`;
+  if (!hasAllowedEnding(email)) return '유효하지 않은 이메일이에요. .com 또는 .net으로 끝나는 주소만 쓸 수 있어요.';
+  return null;
+}

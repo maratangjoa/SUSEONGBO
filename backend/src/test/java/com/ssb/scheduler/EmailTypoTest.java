@@ -31,4 +31,17 @@ class EmailTypoTest {
         assertThat(EmailTypo.suggest("a@company.co.kr")).isNull();
         assertThat(EmailTypo.suggest("no-at-sign")).isNull();
     }
+
+    @Test
+    @DisplayName(".com / .net 으로 끝나는 주소만 허용")
+    void allowedEnding() {
+        assertThat(EmailTypo.hasAllowedEnding("a@naver.com")).isTrue();
+        assertThat(EmailTypo.hasAllowedEnding("a@daum.net")).isTrue();
+        assertThat(EmailTypo.hasAllowedEnding("A@Company.COM ")).isTrue();
+        assertThat(EmailTypo.hasAllowedEnding("1@a.a")).isFalse();
+        assertThat(EmailTypo.hasAllowedEnding("a@school.ac.kr")).isFalse();
+        assertThat(EmailTypo.hasAllowedEnding("a@naver.co")).isFalse();
+        assertThat(EmailTypo.hasAllowedEnding("a@.com")).isFalse();
+        assertThat(EmailTypo.hasAllowedEnding("no-at.com")).isFalse();
+    }
 }

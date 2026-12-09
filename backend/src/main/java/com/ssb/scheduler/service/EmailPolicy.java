@@ -20,6 +20,7 @@ import com.ssb.scheduler.domain.member.MemberRepository;
  * - 추방·가입 거절 기록이 있으면: 가입 불가 (관리자가 기록을 지우면 가능)
  * - 탈퇴 후 30일이 안 지났으면: 가입 불가
  * - 자주 쓰는 도메인의 오타(naver.ocm 등)면: 가입 불가 + 고친 주소 안내
+ * - .com / .net 으로 끝나지 않으면: 유효하지 않은 이메일 (가입·이메일 변경 때만, 로그인은 그대로)
  */
 @Component
 public class EmailPolicy {
@@ -49,6 +50,10 @@ public class EmailPolicy {
         if (fixed != null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "EMAIL_TYPO",
                     "이메일 주소에 오타가 있는 것 같아요. 혹시 " + fixed + " 아닌가요?");
+        }
+        if (!EmailTypo.hasAllowedEnding(e)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "EMAIL_INVALID",
+                    "유효하지 않은 이메일이에요. .com 또는 .net 으로 끝나는 주소만 쓸 수 있어요.");
         }
         memberRepository.findByEmailIgnoreCase(e).ifPresent(m -> {
             if (!m.getId().equals(selfId)) {

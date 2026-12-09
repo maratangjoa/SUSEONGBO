@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext';
 import { twoDigitYear } from '../utils/format';
 import ProfileFields, { profilePayload } from './ProfileFields';
 import EmailTypoHint from '../components/EmailTypoHint';
+import { emailProblem } from '../utils/emailTypo';
 import { LIMIT } from '../utils/limits';
 
 const BIO_MAX = LIMIT.bio;
@@ -24,6 +25,11 @@ export default function ProfileEditPage() {
     e.preventDefault();
     setError('');
     if (!/^\d{2}$/.test(form.birthYear)) return setError('연생 2자리를 입력해 주세요. (예: 98)');
+    // 이메일을 바꿀 때만 검사 (서버와 같은 규칙)
+    if (form.email.trim().toLowerCase() !== (member.email || '').toLowerCase()) {
+      const problem = emailProblem(form.email);
+      if (problem) return setError(problem);
+    }
     setBusy(true);
     try {
       const { data } = await api.put('/me', { ...profilePayload(form), email: form.email.trim(), bio: form.bio.trim(), profilePublic: form.profilePublic });
