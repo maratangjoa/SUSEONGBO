@@ -365,3 +365,10 @@ html,body{background:#F2F2F2}
 .actionbar{box-shadow:none;border-top:1px solid #E5E5E5}
 .adm-pop,.md-menu{box-shadow:none;border:1px solid #DDDDDD}
 .switch span::after{border:1px solid #DDDDDD}
+
+/* 22) 카드에 얇은 테두리: 그림자 대신 1px 연회색 선으로 카드 경계를 또렷하게 (밝은 화면에서도 구분) */
+.panel,.quick a,.me-sec,.mcard,.notice-banner,.kpi,.tl-item,.official,.up-card,.noti{border:1px solid #E3E3E3}
+.cat-tile{border-color:#E3E3E3}
+.panel .panel,.panel .up-card,.upcoming .up-card,.me-sec .me-stats,.me-sec .panel{border:none}
+.upcoming .up-card + .up-card{border-left:1px solid #E5E5E5}
+.setup{border:1px solid #D5DFEE}
