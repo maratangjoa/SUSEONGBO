@@ -28,13 +28,13 @@ export default function HomePage() {
       <section className="hello">
         <div>
           <p className="hello-day">{formatShortDate(todayIso())}</p>
-          <h1>안녕하세요, {member.name}님!</h1>
+          <h1>안녕하세요,<br />{member.name}님!</h1>
           <div className="hello-stats">
-            <span><b>{stats?.thisMonthCount ?? '-'}</b>회 이번 달</span>
-            <span>마지막 {stats?.lastParticipationDate ? formatShortDate(stats.lastParticipationDate) : '기록 없음'}</span>
+            <span><Icon name="calendar" size={15} /><b>{stats?.thisMonthCount ?? '-'}</b>회 이번 달</span>
+            <span><Icon name="history" size={15} />마지막 {stats?.lastParticipationDate ? formatShortDate(stats.lastParticipationDate) : '기록 없음'}</span>
           </div>
         </div>
-        <span className="hello-icon"><Icon name="dice" size={44} stroke={1.8} /></span>
+        <span className="hello-icon" aria-hidden="true"><Icon name="calendar" size={72} stroke={1.6} /></span>
       </section>
 
       {!install.installed && (
@@ -51,11 +51,11 @@ export default function HomePage() {
         </Link>
       )}
 
-      <div className="section-head"><h2>다가오는 내 일정</h2><Link to="/me/schedules">전체</Link></div>
+      <div className="section-head"><h2>다가오는 내 일정</h2><Link to="/me/schedules">전체보기<Icon name="right" size={14} /></Link></div>
       {mine.length === 0 ? (
-        <div className="panel empty"><Icon name="calendar" size={36} />예정된 일정이 없어요. 벙에 참여해 볼까요?</div>
+        <div className="panel empty"><span className="empty-icon"><Icon name="info" size={22} /></span><b>예정된 일정이 없어요.</b><small>벙에 참여해 볼까요?</small></div>
       ) : (
-        <div className="upcoming">
+        <div className="upcoming panel">
           {mine.map((i) => {
             const p = dateParts(i.date);
             return (
@@ -75,10 +75,10 @@ export default function HomePage() {
         </div>
       )}
 
-      <div className="section-head"><h2>모집 중인 벙</h2><Link to="/meetups">전체 {open ? open.length : ''}</Link></div>
+      <div className="section-head"><h2>모집 중인 벙</h2><Link to="/meetups">전체보기<Icon name="right" size={14} /></Link></div>
       <div className="stack">
         {open === null && <div className="loading">불러오는 중…</div>}
-        {open?.length === 0 && <div className="panel empty">열린 벙이 없어요. 첫 벙을 열어보세요!</div>}
+        {open?.length === 0 && <div className="panel empty"><span className="empty-icon"><Icon name="info" size={22} /></span><b>열린 벙이 없어요.</b><small>첫 벙을 열어보세요!</small></div>}
         {open?.slice(0, 3).map((m) => <MeetupCard key={m.id} meetup={m} />)}
       </div>
 
