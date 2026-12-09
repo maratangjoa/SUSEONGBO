@@ -19,6 +19,7 @@ import com.ssb.scheduler.domain.member.MemberRepository;
  * - 회원 테이블에 있으면: 이미 가입된 이메일
  * - 추방·가입 거절 기록이 있으면: 가입 불가 (관리자가 기록을 지우면 가능)
  * - 탈퇴 후 30일이 안 지났으면: 가입 불가
+ * - 자주 쓰는 도메인의 오타(naver.ocm 등)면: 가입 불가 + 고친 주소 안내
  */
 @Component
 public class EmailPolicy {
@@ -44,6 +45,11 @@ public class EmailPolicy {
     /** 쓸 수 없으면 이유와 함께 오류. selfId 는 본인 이메일 변경 시 본인 제외용 */
     public void checkAvailable(String email, Long selfId) {
         String e = normalize(email);
+        String fixed = EmailTypo.suggest(e);
+        if (fixed != null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "EMAIL_TYPO",
+                    "이메일 주소에 오타가 있는 것 같아요. 혹시 " + fixed + " 아닌가요?");
+        }
         memberRepository.findByEmailIgnoreCase(e).ifPresent(m -> {
             if (!m.getId().equals(selfId)) {
                 throw ApiException.conflict("이미 가입된 이메일이에요.");

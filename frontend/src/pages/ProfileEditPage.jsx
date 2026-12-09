@@ -4,6 +4,7 @@ import api, { errorMessage } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { twoDigitYear } from '../utils/format';
 import ProfileFields, { profilePayload } from './ProfileFields';
+import EmailTypoHint from '../components/EmailTypoHint';
 import { LIMIT } from '../utils/limits';
 
 const BIO_MAX = LIMIT.bio;
@@ -48,6 +49,7 @@ export default function ProfileEditPage() {
         <div className="field">
           <label>이메일</label>
           <input type="email" className="input" maxLength={100} autoCapitalize="none" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <EmailTypoHint email={form.email} onFix={(fixed) => setForm({ ...form, email: fixed })} />
           <p className="hint">이메일을 바꾸면 다음 로그인부터 새 이메일로 로그인해요.</p>
         </div>
         <div className="between" style={{ padding: '4px 4px 0' }}>

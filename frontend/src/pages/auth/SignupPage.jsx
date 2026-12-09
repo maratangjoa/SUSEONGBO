@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import api, { errorMessage } from '../../api/client';
 import { LIMIT } from '../../utils/limits';
 import ProfileFields, { profilePayload } from '../ProfileFields';
+import EmailTypoHint from '../../components/EmailTypoHint';
+import { suggestEmail } from '../../utils/emailTypo';
 import AuthLayout from './AuthLayout';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -30,6 +32,7 @@ export default function SignupPage() {
   const submit = async (e) => {
     e.preventDefault();
     setError('');
+    if (suggestEmail(form.email)) return setError('이메일 주소에 오타가 있는 것 같아요. 다시 확인해 주세요.');
     if (emailCheck?.available !== true) return setError('이메일 중복 확인을 해주세요.');
     if (form.password.length < 8) return setError('비밀번호는 8자 이상이에요.');
     if (form.password !== form.password2) return setError('비밀번호가 서로 달라요.');
@@ -67,6 +70,7 @@ export default function SignupPage() {
               onChange={(e) => { setForm({ ...form, email: e.target.value }); setEmailCheck(null); }} />
             <button type="button" className="btn btn-soft" onClick={checkEmail}>확인</button>
           </div>
+          <EmailTypoHint email={form.email} onFix={(fixed) => { setForm({ ...form, email: fixed }); setEmailCheck(null); }} />
           {emailCheck?.available === true && <p className="success">사용할 수 있는 이메일이에요.</p>}
           {emailCheck?.available === false && <p className="error">{emailCheck.reason}</p>}
         </div>

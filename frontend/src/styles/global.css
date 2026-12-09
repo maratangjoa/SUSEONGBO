@@ -596,3 +596,15 @@ p {
   white-space: nowrap;
   border: 0;
 }
+
+/* 이메일 오타 안내 */
+.email-typo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.email-typo b {
+  word-break: break-all;
+}
