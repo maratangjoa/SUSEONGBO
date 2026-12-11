@@ -1,6 +1,7 @@
 package com.ssb.scheduler.domain.meetup;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -132,8 +133,18 @@ public class Meetup {
     }
 
     /** 실제로 참여 신청을 받을 수 있는지 (모집 중 + 자리 있음 + 날짜 안 지남) */
-    public boolean isRecruiting(LocalDate today) {
-        return status == MeetupStatus.OPEN && remaining() > 0 && !meetupDate.isBefore(today);
+    /** 모집 중: 열려 있고, 자리가 남았고, 아직 시작 전 (시작한 벙은 참여 불가) */
+    public boolean isRecruiting(LocalDateTime now) {
+        return status == MeetupStatus.OPEN && remaining() > 0 && !hasStarted(now);
+    }
+
+    public LocalDateTime startAt() {
+        return LocalDateTime.of(meetupDate, startTime);
+    }
+
+    /** 시작 시각이 지났는지 (한국 시각 기준 now 를 넘겨줌) */
+    public boolean hasStarted(LocalDateTime now) {
+        return !now.isBefore(startAt());
     }
 
     public boolean isHost(Long memberId) {
