@@ -141,7 +141,9 @@ class PushJobWorkerTest {
         notificationService.notify(List.of(b.getId()), null, NotificationType.MEETUP_UPDATED, "✏️ 수정", "x", "/meetups/" + soon);
         worker.runOnce();
         Map<String, Object> cut = job(b, "/busy");
-        assertThat(cut).containsEntry("status", "FAIL");
+        assertThat(cut).as("작업: %s / 벙: %s / DB now: %s", cut,
+                jdbc.queryForMap("select * from meetups where id = ?", soon),
+                jdbc.queryForObject("select now()::text", String.class)).containsEntry("status", "FAIL");
         assertThat((String) cut.get("last_error")).contains("재시도 중단");
         assertThat(((Number) cut.get("attempts")).intValue()).isEqualTo(1);
 
