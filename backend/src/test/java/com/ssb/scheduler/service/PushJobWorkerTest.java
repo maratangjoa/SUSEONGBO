@@ -26,6 +26,9 @@ import org.springframework.test.context.DynamicPropertySource;
 import com.ssb.scheduler.common.Times;
 import com.ssb.scheduler.domain.member.Member;
 import com.ssb.scheduler.domain.member.MemberRepository;
+import com.ssb.scheduler.domain.meetup.Meetup;
+import com.ssb.scheduler.domain.meetup.MeetupCategory;
+import com.ssb.scheduler.domain.meetup.MeetupRepository;
 import com.ssb.scheduler.domain.notification.NotificationType;
 import com.ssb.scheduler.domain.notification.PushSubscription;
 import com.ssb.scheduler.domain.notification.PushSubscriptionRepository;
@@ -84,6 +87,7 @@ class PushJobWorkerTest {
     @Autowired MemberRepository memberRepository;
     @Autowired PushSubscriptionRepository subscriptionRepository;
     @Autowired JdbcTemplate jdbc;
+    @Autowired MeetupRepository meetupRepository;
 
     @Test
     void sendRetryAndMeetupRules() {
@@ -120,7 +124,7 @@ class PushJobWorkerTest {
         clearJobs();
 
         // 3) 완료된 벙(시작 3시간 전) → 건너뜀
-        long done = meetup(LocalDateTime.now(Times.SEOUL).minusHours(3), "OPEN");
+        long done = meetup(LocalDateTime.now(Times.SEOUL).minusHours(3));
         notificationService.notify(List.of(a.getId()), null, NotificationType.MEETUP_UPDATED, "✏️ 수정", "x", "/meetups/" + done);
         // 4) 사라진 벙 → 건너뜀
         notificationService.notify(List.of(a.getId()), null, NotificationType.MEETUP_UPDATED, "✏️ 수정", "x", "/meetups/987654321");
@@ -137,19 +141,17 @@ class PushJobWorkerTest {
         clearJobs();
 
         // 6) 1시간 뒤 시작하는 벙: 첫 발송은 하지만(503), 재시도는 시작 2시간 전이 지났으므로 중단
-        long soon = meetup(LocalDateTime.now(Times.SEOUL).plusHours(1), "OPEN");
+        long soon = meetup(LocalDateTime.now(Times.SEOUL).plusHours(1));
         notificationService.notify(List.of(b.getId()), null, NotificationType.MEETUP_UPDATED, "✏️ 수정", "x", "/meetups/" + soon);
         worker.runOnce();
         Map<String, Object> cut = job(b, "/busy");
-        assertThat(cut).as("작업: %s / 벙: %s / DB now: %s", cut,
-                jdbc.queryForMap("select * from meetups where id = ?", soon),
-                jdbc.queryForObject("select now()::text", String.class)).containsEntry("status", "FAIL");
+        assertThat(cut).as("작업: %s", cut).containsEntry("status", "FAIL");
         assertThat((String) cut.get("last_error")).contains("재시도 중단");
         assertThat(((Number) cut.get("attempts")).intValue()).isEqualTo(1);
 
         // 7) 내일 벙: 실패하면 재시도 대기
         clearJobs();
-        long tomorrow = meetup(LocalDateTime.now(Times.SEOUL).plusDays(1), "OPEN");
+        long tomorrow = meetup(LocalDateTime.now(Times.SEOUL).plusDays(1));
         notificationService.notify(List.of(b.getId()), null, NotificationType.MEETUP_UPDATED, "✏️ 수정", "x", "/meetups/" + tomorrow);
         worker.runOnce();
         assertThat(job(b, "/busy")).containsEntry("status", "PENDING");
@@ -182,12 +184,12 @@ class PushJobWorkerTest {
         }
     }
 
-    private long meetup(LocalDateTime start, String status) {
+    /** 앱과 같은 방식(JPA)으로 벙 저장 → 날짜·시간을 읽을 때와 같은 기준으로 씀 */
+    private long meetup(LocalDateTime start) {
         LocalDateTime s = start.truncatedTo(ChronoUnit.MINUTES);
         LocalDateTime end = s.plusHours(1).toLocalDate().equals(s.toLocalDate()) ? s.plusHours(1) : s.withHour(23).withMinute(59);
-        return jdbc.queryForObject("insert into meetups (category, title, meetup_date, start_time, end_time, capacity, status) "
-                + "values ('ETC', '테스트 벙', ?, ?, ?, 4, ?) returning id", Long.class,
-                s.toLocalDate(), s.toLocalTime(), end.toLocalTime(), status);
+        return meetupRepository.save(new Meetup(MeetupCategory.ETC, "테스트 벙", null, s.toLocalDate(), s.toLocalTime(),
+                end.toLocalTime(), null, (short) 4, null, null)).getId();
     }
 
     private Map<String, Object> job(Member m, String path) {
