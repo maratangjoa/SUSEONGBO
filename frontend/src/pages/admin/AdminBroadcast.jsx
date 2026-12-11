@@ -16,6 +16,8 @@ export default function AdminBroadcast() {
     api.get('/admin/push-status').then((r) => setPush(r.data)).catch(() => setPush(null));
   }, []);
   useEffect(() => { loadPush(); }, [loadPush]);
+  const c = push?.last24h || {};
+  const wait = (c.PENDING || 0) + (c.PROCESSING || 0);
 
   const send = async () => {
     if (!window.confirm('활동 중인 전체 회원에게 알림을 보낼까요?')) return;
@@ -26,7 +28,7 @@ export default function AdminBroadcast() {
       const { data } = await api.post('/admin/broadcast', f);
       setMsg(data.message);
       setF({ title: '', body: '', link: '' });
-      // 푸시는 뒤에서 차례로 보내므로 잠시 뒤 결과를 다시 읽음
+      // 푸시는 뒤에서 보내므로 잠시 뒤 결과를 다시 읽음
       setTimeout(loadPush, 4000);
       setTimeout(loadPush, 12000);
     } catch (e) {
@@ -46,25 +48,26 @@ export default function AdminBroadcast() {
             <span className={`tag ${push.enabled ? 'primary' : ''}`}>{push.enabled ? '켜짐' : '꺼짐 (서버 키 없음)'}</span>
           </div>
           <p className="tiny">알림을 켠 기기 {push.devices}대</p>
-          {push.last ? (
-            <div className="push-last">
-              <p>
-                지난 발송 {new Date(push.last.at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                {' · '}{(push.last.millis / 1000).toFixed(1)}초
-              </p>
-              <p>
-                기기 {push.last.devices}대 중 <b className="ok">성공 {push.last.ok}</b>
-                {push.last.expired > 0 && <> · 만료 {push.last.expired}</>}
-                {push.last.failed > 0 && <> · <b className="bad">실패 {push.last.failed}</b></>}
-              </p>
-              {push.last.failed > 0 && (
-                <p className="tiny">
-                  {Object.entries(push.last.failCodes).map(([k, v]) => `${k} ×${v}`).join(', ')}
-                  {push.last.sample && <><br />{push.last.sample}</>}
-                </p>
-              )}
-            </div>
-          ) : <p className="tiny">서버가 다시 켜진 뒤로 보낸 푸시가 없어요.</p>}
+          <div className="push-last">
+            <p className="tiny">최근 24시간 (기기 기준)</p>
+            <p>
+              <b className="ok">성공 {c.SUCCESS}</b>
+              {wait > 0 && <> · 보내는 중·재시도 대기 {wait}</>}
+              {c.FAIL > 0 && <> · <b className="bad">실패 {c.FAIL}</b></>}
+              {c.SKIPPED > 0 && <> · 건너뜀 {c.SKIPPED}</>}
+              {c.EXPIRED > 0 && <> · 만료 {c.EXPIRED}</>}
+            </p>
+            {push.failures.length > 0 && (
+              <ul className="push-fails">
+                {push.failures.map((f, i) => (
+                  <li key={i}>
+                    <span>{new Date(f.at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · {f.title}</span>
+                    <small>{f.code ? `${f.code} · ` : ''}{f.error}</small>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </section>
       )}
       <section className="panel">

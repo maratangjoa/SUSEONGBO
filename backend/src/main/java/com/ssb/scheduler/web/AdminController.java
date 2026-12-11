@@ -40,6 +40,7 @@ public class AdminController {
     private final com.ssb.scheduler.service.DormancyService dormancyService;
     private final com.ssb.scheduler.service.PushSender pushSender;
     private final com.ssb.scheduler.domain.notification.PushSubscriptionRepository pushSubscriptionRepository;
+    private final com.ssb.scheduler.domain.notification.PushJobRepository pushJobRepository;
 
     @GetMapping("/summary")
     public Summary summary() {
@@ -74,13 +75,27 @@ public class AdminController {
         return adminService.meetups(me.id());
     }
 
-    /** 휴대폰 푸시 상태: 켜짐 여부, 등록된 기기 수, 마지막 발송 결과 (원인 확인용) */
+    /** 휴대폰 푸시 상태: 켜짐 여부, 등록된 기기 수, 최근 24시간 발송 현황, 최근 실패 5건 (원인 확인용) */
     @GetMapping("/push-status")
     public PushStatus pushStatus() {
-        return new PushStatus(pushSender.isEnabled(), pushSubscriptionRepository.count(), pushSender.lastResult());
+        java.time.OffsetDateTime from = java.time.OffsetDateTime.now(com.ssb.scheduler.common.Times.SEOUL).minusHours(24);
+        java.util.Map<String, Long> counts = new java.util.LinkedHashMap<>();
+        for (com.ssb.scheduler.domain.notification.PushJobStatus st : com.ssb.scheduler.domain.notification.PushJobStatus.values()) {
+            counts.put(st.name(), 0L);
+        }
+        for (Object[] row : pushJobRepository.countByStatusSince(from)) {
+            counts.put(row[0].toString(), ((Number) row[1]).longValue());
+        }
+        List<PushFailure> failures = pushJobRepository.recentFailures().stream()
+                .map(j -> new PushFailure(j.getUpdatedAt(), j.getNotification().getTitle(), j.getLastCode(), j.getLastError()))
+                .toList();
+        return new PushStatus(pushSender.isEnabled(), pushSubscriptionRepository.count(), counts, failures);
     }
 
-    public record PushStatus(boolean enabled, long devices, com.ssb.scheduler.service.PushResult last) {
+    public record PushStatus(boolean enabled, long devices, java.util.Map<String, Long> last24h, List<PushFailure> failures) {
+    }
+
+    public record PushFailure(java.time.OffsetDateTime at, String title, String code, String error) {
     }
 
     @PostMapping("/broadcast")
