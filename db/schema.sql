@@ -1,6 +1,6 @@
 -- =========================================================
--- 수성보 스케줄러 (SSB Scheduler) - Supabase(PostgreSQL) 스키마 v1.10
--- (이미 만든 DB: v1.0→migration_v1_1, v1.1→v1_2, v1.2→v1_3, v1.3→v1_4, v1.4→v1_5, v1.5·v1.6→v1_7, v1.7→v1_8, v1.8→v1_9, v1.9→v1_10 을 차례로 실행)
+-- 수성보 스케줄러 (SSB Scheduler) - Supabase(PostgreSQL) 스키마 v1.11
+-- (이미 만든 DB: v1.0→migration_v1_1, v1.1→v1_2, v1.2→v1_3, v1.3→v1_4, v1.4→v1_5, v1.5·v1.6→v1_7, v1.7→v1_8, v1.8→v1_9, v1.9→v1_10, v1.10→v1_11 을 차례로 실행)
 -- Supabase 대시보드 > SQL Editor 에 붙여넣고 Run
 -- =========================================================
 
@@ -254,6 +254,28 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_official_bring_games ON official_bring_game
 ALTER TABLE official_bring_games ENABLE ROW LEVEL SECURITY;
 
 -- ---------------------------------------------------------
+-- v1.11 푸시 발송 대기열 (기기별 발송 작업, 재시도·상태 기록)
+-- 알림 저장과 같은 트랜잭션에서 기기마다 1행씩 PENDING 으로 넣고, 서버의 푸시 일꾼이 꺼내서 보냄
+-- 서버가 재시작돼도 PENDING 은 그대로 남아 이어서 보냄. 끝난 작업(SUCCESS/FAIL/SKIPPED/EXPIRED)은 7일 뒤 자동 삭제
+CREATE TABLE IF NOT EXISTS push_jobs (
+    id               BIGSERIAL PRIMARY KEY,
+    notification_id  BIGINT       NOT NULL REFERENCES notifications (id) ON DELETE CASCADE,
+    subscription_id  BIGINT       REFERENCES push_subscriptions (id) ON DELETE SET NULL,  -- 기기 해제되면 NULL → 건너뜀
+    meetup_id        BIGINT,                                  -- 벙 알림이면 벙 id (벙이 지워져도 남김, 보내기 직전 상태 확인용)
+    status           VARCHAR(12)  NOT NULL DEFAULT 'PENDING'
+                     CHECK (status IN ('PENDING', 'PROCESSING', 'SUCCESS', 'FAIL', 'SKIPPED', 'EXPIRED')),
+    attempts         SMALLINT     NOT NULL DEFAULT 0,
+    next_attempt_at  TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    last_code        VARCHAR(10),                             -- 마지막 응답 코드 (예: 201, 403, TIMEOUT)
+    last_error       VARCHAR(200),                            -- 실패·건너뜀 이유
+    created_at       TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    updated_at       TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    CONSTRAINT uq_push_jobs UNIQUE (notification_id, subscription_id)  -- 같은 알림을 같은 기기에 두 번 넣지 않음
+);
+CREATE INDEX IF NOT EXISTS idx_push_jobs_due ON push_jobs (next_attempt_at) WHERE status = 'PENDING';
+CREATE INDEX IF NOT EXISTS idx_push_jobs_done ON push_jobs (updated_at) WHERE status IN ('SUCCESS', 'FAIL', 'SKIPPED', 'EXPIRED');
+ALTER TABLE push_jobs ENABLE ROW LEVEL SECURITY;
+
 -- 최초 방장 지정: 앱에서 회원가입한 뒤 아래 실행 (아이디 바꿔서)
 -- UPDATE members SET role = 'OWNER', status = 'ACTIVE', approved_at = now() WHERE email = '내이메일@gmail.com';
 -- ---------------------------------------------------------

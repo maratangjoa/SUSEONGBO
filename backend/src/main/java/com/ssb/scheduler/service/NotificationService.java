@@ -26,6 +26,14 @@ import com.ssb.scheduler.domain.notification.NotificationType;
 import com.ssb.scheduler.web.dto.NotificationDtos.NotificationItem;
 import com.ssb.scheduler.web.dto.NotificationDtos.SettingItem;
 
+import java.util.ArrayList;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import com.ssb.scheduler.common.Times;
+import com.ssb.scheduler.domain.notification.PushJob;
+import com.ssb.scheduler.domain.notification.PushJobRepository;
+import com.ssb.scheduler.domain.notification.PushSubscription;
+import com.ssb.scheduler.domain.notification.PushSubscriptionRepository;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -44,6 +52,9 @@ public class NotificationService {
     private final MemberRepository memberRepository;
     private final NotificationSettingRepository settingRepository;
     private final ApplicationEventPublisher events;
+    private final PushSender pushSender;
+    private final PushSubscriptionRepository subscriptionRepository;
+    private final PushJobRepository pushJobRepository;
 
     /** 여러 회원에게 알림. exceptId(보통 행동한 본인)는 제외 */
     public void notify(Collection<Long> memberIds, Long exceptId, NotificationType type,
@@ -63,11 +74,49 @@ public class NotificationService {
                 return;
             }
         }
-        notificationRepository.saveAll(targets.stream()
+        List<AppNotification> saved = notificationRepository.saveAll(targets.stream()
                 .map(id -> new AppNotification(memberRepository.getReferenceById(id), type, title, body, link))
                 .toList());
-        events.publishEvent(new PushEvent(targets, title, body, link));
+        enqueuePush(saved, targets, link);
     }
+
+    /**
+     * 푸시 발송 작업을 알림과 같은 트랜잭션에 저장 (알림이 저장되면 발송 작업도 반드시 남음).
+     * 알림 1건 × 그 회원의 기기 수만큼 PENDING 작업 → 커밋 뒤 PushJobWorker 가 꺼내서 보냄
+     */
+    private void enqueuePush(List<AppNotification> saved, List<Long> targets, String link) {
+        if (!pushSender.isEnabled()) {
+            return;
+        }
+        Map<Long, List<PushSubscription>> subsByMember = subscriptionRepository.findByMemberIds(targets).stream()
+                .collect(Collectors.groupingBy(sub -> sub.getMember().getId()));
+        if (subsByMember.isEmpty()) {
+            return;
+        }
+        Long meetupId = meetupIdOf(link);
+        OffsetDateTime now = OffsetDateTime.now(Times.SEOUL);
+        List<PushJob> jobs = new ArrayList<>();
+        for (AppNotification n : saved) {
+            for (PushSubscription sub : subsByMember.getOrDefault(n.getMember().getId(), List.of())) {
+                jobs.add(new PushJob(n, sub, meetupId, now));
+            }
+        }
+        if (!jobs.isEmpty()) {
+            pushJobRepository.saveAll(jobs);
+            events.publishEvent(new PushJobWorker.PushJobsCreated());
+        }
+    }
+
+    /** 벙 알림이면 링크(/meetups/{id})에서 벙 id. 아니면 null */
+    static Long meetupIdOf(String link) {
+        if (link == null) {
+            return null;
+        }
+        Matcher m = MEETUP_LINK.matcher(link);
+        return m.matches() ? Long.valueOf(m.group(1)) : null;
+    }
+
+    private static final Pattern MEETUP_LINK = Pattern.compile("^/meetups/(\\d+)$");
 
     public void notifyOne(Long memberId, NotificationType type, String title, String body, String link) {
         notify(List.of(memberId), null, type, title, body, link);
