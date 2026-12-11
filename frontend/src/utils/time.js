@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 // 한국 시각 기준 지금 날짜·시간 (휴대폰 시간대 설정과 상관없이)
 // 서버 규칙과 같음: 지난 시간에는 벙 만들기·참여, 공식일정 참여 등록 불가
 export function seoulNow() {
@@ -29,3 +30,12 @@ export function defaultTimes(date, start = '14:00', end = '18:00') {
 }
 
 export const pastMessage = (what) => `이미 지난 시간이에요. ${what}을 지금(${seoulNow().time}) 이후로 골라 주세요.`;
+
+/** 1분마다 다시 그리기용: 화면을 열어 둔 사이에 시간이 지나도 '지난 시간' 표시가 맞게 */
+export function useMinuteTick() {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setTick((t) => t + 1), 30000);
+    return () => clearInterval(id);
+  }, []);
+}

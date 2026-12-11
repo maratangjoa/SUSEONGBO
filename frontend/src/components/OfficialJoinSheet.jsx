@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import api, { errorMessage } from '../api/client';
 import { formatDate, roomText, twoDigitYear } from '../utils/format';
-import { defaultTimes, isPast, pastMessage } from '../utils/time';
+import { defaultTimes, isPast, pastMessage, useMinuteTick } from '../utils/time';
 import GuestEditor, { cleanGuests } from './GuestEditor';
 import Sheet from './Sheet';
 
@@ -36,8 +36,9 @@ export default function OfficialJoinSheet({ date, official, onClose, onSaved }) 
     if (isPast(date, start) && start !== mine?.startTime?.slice(0, 5)) return pastMessage('시작 시간');
     return '';
   };
+  useMinuteTick();
+  const past = checkPast(); // 지난 시간이면 바로 빨간 글씨 + 버튼 잠금
   const save = () => {
-    const past = checkPast();
     if (past) {
       setError(past);
       return;
@@ -52,7 +53,7 @@ export default function OfficialJoinSheet({ date, official, onClose, onSaved }) 
     <Sheet title={mine ? '공식일정 시간 바꾸기' : '공식일정 참여하기'} onClose={onClose}
       footer={<>
         {mine && <button className="btn btn-danger" onClick={cancel} disabled={busy}>참여 취소</button>}
-        <button className="btn btn-primary" onClick={save} disabled={busy}>{mine ? '저장' : '참여하기'}</button>
+        <button className="btn btn-primary" onClick={save} disabled={busy || Boolean(past)}>{mine ? '저장' : '참여하기'}</button>
       </>}>
       <div className="panel" style={{ background: 'var(--primary-soft)', boxShadow: 'none', marginBottom: 18 }}>
         <b>{formatDate(date)} 공식일정</b>
@@ -62,9 +63,10 @@ export default function OfficialJoinSheet({ date, official, onClose, onSaved }) 
       <div className="field">
         <span className="label">몇 시부터 몇 시까지 있을까요?</span>
         <div className="two">
-          <input type="time" className="input" value={start} onChange={(e) => setStart(e.target.value)} />
-          <input type="time" className="input" value={end} onChange={(e) => setEnd(e.target.value)} />
+          <input type="time" className={`input${past.startsWith('이미 지난') ? ' input-error' : ''}`} value={start} onChange={(e) => setStart(e.target.value)} aria-invalid={past.startsWith('이미 지난')} />
+          <input type="time" className={`input${past.startsWith('이미 끝난') ? ' input-error' : ''}`} value={end} onChange={(e) => setEnd(e.target.value)} aria-invalid={past.startsWith('이미 끝난')} />
         </div>
+        {past && <p className="error time-past">{past}</p>}
         <p className="hint">자정까지면 23:59로 입력해 주세요.</p>
       </div>
       <div className="field">
