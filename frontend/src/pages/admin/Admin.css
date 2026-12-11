@@ -142,3 +142,38 @@
 .preview small {
   color: #b9bed8;
 }
+
+/* 알림 보내기: 휴대폰 푸시 상태 */
+.push-status {
+  margin-bottom: 12px;
+}
+
+.push-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.push-last {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.push-last p {
+  margin: 2px 0;
+}
+
+.push-last .ok {
+  color: #34558B;
+}
+
+.push-last .bad {
+  color: #C62828;
+}
+
+.push-last .tiny {
+  word-break: break-all;
+}
