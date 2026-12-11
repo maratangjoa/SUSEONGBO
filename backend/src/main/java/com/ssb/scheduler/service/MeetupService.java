@@ -53,7 +53,7 @@ public class MeetupService {
         boolean open = !"closed".equals(tab);
         List<Meetup> meetups = meetupRepository
                 .findActiveInRange(open ? today : today.minusDays(CLOSED_PAST_DAYS), today.plusYears(1)).stream()
-                .filter(m -> m.isRecruiting(today) == open)
+                .filter(m -> m.isRecruiting(Times.now()) == open)
                 .toList();
 
         Comparator<Meetup> byDate = Comparator.comparing(Meetup::getMeetupDate).thenComparing(Meetup::getStartTime);
@@ -67,14 +67,14 @@ public class MeetupService {
     public long countRecruiting() {
         LocalDate today = Times.today();
         return meetupRepository.findActiveInRange(today, today.plusYears(1)).stream()
-                .filter(m -> m.isRecruiting(today)).count();
+                .filter(m -> m.isRecruiting(Times.now())).count();
     }
 
     @Transactional(readOnly = true)
     public long countClosed() {
         LocalDate today = Times.today();
         return meetupRepository.findActiveInRange(today.minusDays(CLOSED_PAST_DAYS), today.plusYears(1)).stream()
-                .filter(m -> !m.isRecruiting(today)).count();
+                .filter(m -> !m.isRecruiting(Times.now())).count();
     }
 
     @Transactional(readOnly = true)
@@ -87,6 +87,7 @@ public class MeetupService {
         if (req.date().isBefore(Times.today())) {
             throw ApiException.badRequest("지난 날짜에는 일정을 만들 수 없습니다.");
         }
+        checkNotPast(req.date(), req.startTime(), "이미 지난 시간에는 벙을 만들 수 없어요.");
         Member host = memberRepository.getReferenceById(hostId);
         Meetup meetup = new Meetup(req.category(), req.title().trim(), blankToNull(req.gmName()), req.date(),
                 req.startTime(), req.endTime(), Rooms.normalize(req.room()), req.capacity().shortValue(),
@@ -106,6 +107,10 @@ public class MeetupService {
         checkHostOrManager(meetup, me);
         if (req.capacity() < meetup.participantCount()) {
             throw ApiException.badRequest("현재 확정 인원(" + meetup.participantCount() + "명)보다 적게 줄일 수 없습니다.");
+        }
+        // 날짜·시작 시간을 바꿀 때만 확인 (시작한 벙도 방 번호·설명 수정은 가능)
+        if (!req.date().equals(meetup.getMeetupDate()) || !req.startTime().equals(meetup.getStartTime())) {
+            checkNotPast(req.date(), req.startTime(), "이미 지난 시간으로 바꿀 수 없어요.");
         }
         meetup.update(req.category(), req.title().trim(), blankToNull(req.gmName()), req.date(), req.startTime(),
                 req.endTime(), Rooms.normalize(req.room()), req.capacity().shortValue(), req.description());
@@ -150,7 +155,10 @@ public class MeetupService {
     public MeetupResponse join(Long id, Long memberId) {
         LocalDate today = Times.today();
         Meetup meetup = findForUpdate(id);
-        if (!meetup.isRecruiting(today)) {
+        if (meetup.hasStarted(Times.now())) {
+            throw ApiException.badRequest("이미 시작한 벙에는 참여할 수 없어요.");
+        }
+        if (!meetup.isRecruiting(Times.now())) {
             throw ApiException.badRequest("모집이 마감된 일정입니다.");
         }
         if (meetup.hasMember(memberId)) {
@@ -183,7 +191,7 @@ public class MeetupService {
     public MeetupResponse addGuest(Long id, Long memberId, GuestDto guest) {
         LocalDate today = Times.today();
         Meetup meetup = findForUpdate(id);
-        if (meetup.getMeetupDate().isBefore(today) || meetup.getStatus() != MeetupStatus.OPEN) {
+        if (meetup.hasStarted(Times.now()) || meetup.getStatus() != MeetupStatus.OPEN) {
             throw ApiException.badRequest("모집 중인 일정에만 게스트를 추가할 수 있습니다.");
         }
         if (!meetup.isConfirmedMember(memberId)) {
@@ -272,6 +280,14 @@ public class MeetupService {
         return "[" + m.getCategory().getLabel() + "] " + m.getTitle();
     }
 
+    /** 시작 시각이 지금보다 앞이면 거절 */
+    private static void checkNotPast(LocalDate date, java.time.LocalTime start, String message) {
+        java.time.LocalDateTime now = Times.now();
+        if (java.time.LocalDateTime.of(date, start).isBefore(now)) {
+            throw ApiException.badRequest(message + " 시작 시간을 지금(" + Times.hhmm(now) + ") 이후로 골라 주세요.");
+        }
+    }
+
     private static String whenText(Meetup m) {
         return m.getMeetupDate().getMonthValue() + "/" + m.getMeetupDate().getDayOfMonth() + " "
                 + m.getStartTime().toString().substring(0, 5);
@@ -293,7 +309,7 @@ public class MeetupService {
         String myStatus = m.findSelf(viewerId).map(p -> p.getStatus().name()).orElse("NONE");
         return new MeetupResponse(m.getId(), m.getCategory(), m.getCategory().getLabel(), m.getTitle(),
                 m.getGmName(), m.getMeetupDate(), m.getStartTime(), m.getEndTime(), m.getRoom(),
-                m.getCapacity(), m.participantCount(), m.remaining(), m.getStatus(), m.isRecruiting(today),
+                m.getCapacity(), m.participantCount(), m.remaining(), m.getStatus(), m.isRecruiting(Times.now()),
                 m.getDescription(), hostDto, m.isHost(viewerId), m.isConfirmedMember(viewerId), myStatus,
                 confirmed, pending.size(), pending, m.getCreatedAt());
     }

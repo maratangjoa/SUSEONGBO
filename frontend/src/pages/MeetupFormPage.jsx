@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
 import RoomInput, { roomValue } from '../components/RoomInput';
 import { CATEGORY_COLOR, CATEGORY_OPTIONS, todayIso } from '../utils/format';
+import { defaultTimes, isPast, pastMessage } from '../utils/time';
 import { LIMIT } from '../utils/limits';
 import './MeetupFormPage.css';
 
@@ -11,21 +12,27 @@ export default function MeetupFormPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const editing = Boolean(id);
+  const initialDate = params.get('date') || todayIso();
+  const initialTimes = defaultTimes(initialDate); // 오늘이고 14시가 지났으면 다음 정각부터
   const [f, setF] = useState({
-    category: 'STRATEGY', title: '', gmName: '', date: params.get('date') || todayIso(),
-    startTime: '14:00', endTime: '18:00', room: '', capacity: 4, description: '',
+    category: 'STRATEGY', title: '', gmName: '', date: initialDate,
+    startTime: initialTimes.start, endTime: initialTimes.end, room: '', capacity: 4, description: '',
   });
+  const [original, setOriginal] = useState(null); // 수정할 때 원래 날짜·시작 시간
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   useEffect(() => {
     if (!editing) return;
-    api.get(`/meetups/${id}`).then(({ data: m }) => setF({
-      category: m.category, title: m.title, gmName: m.gmName || '', date: m.date,
-      startTime: m.startTime.slice(0, 5), endTime: m.endTime.slice(0, 5), room: m.room && /^\d+$/.test(m.room) ? m.room : '',
-      capacity: m.capacity, description: m.description || '',
-    })).catch((e) => setError(errorMessage(e)));
+    api.get(`/meetups/${id}`).then(({ data: m }) => {
+      setF({
+        category: m.category, title: m.title, gmName: m.gmName || '', date: m.date,
+        startTime: m.startTime.slice(0, 5), endTime: m.endTime.slice(0, 5), room: m.room && /^\d+$/.test(m.room) ? m.room : '',
+        capacity: m.capacity, description: m.description || '',
+      });
+      setOriginal({ date: m.date, startTime: m.startTime.slice(0, 5) });
+    }).catch((e) => setError(errorMessage(e)));
   }, [editing, id]);
 
   const submit = async (e) => {
@@ -33,6 +40,12 @@ export default function MeetupFormPage() {
     const room = roomValue(f.room);
     if (room === null) {
       setError('방 번호는 20~33번 중 하나로 입력해 주세요.');
+      return;
+    }
+    // 지난 시간 확인 (수정할 때는 날짜·시작 시간을 바꾼 경우만, 서버와 같은 규칙)
+    const timeChanged = !original || original.date !== f.date || original.startTime !== f.startTime;
+    if (timeChanged && isPast(f.date, f.startTime)) {
+      setError(pastMessage('시작 시간'));
       return;
     }
     setBusy(true);

@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import api, { errorMessage } from '../api/client';
 import { formatDate, roomText, twoDigitYear } from '../utils/format';
+import { defaultTimes, isPast, pastMessage } from '../utils/time';
 import GuestEditor, { cleanGuests } from './GuestEditor';
 import Sheet from './Sheet';
 
 /** 공식일정 참여 등록·수정: 원하는 시간에 와서 아무 게임이나 (게임 정해진 벙과 다름) */
 export default function OfficialJoinSheet({ date, official, onClose, onSaved }) {
   const mine = official?.myParticipation;
-  const [start, setStart] = useState(mine?.startTime?.slice(0, 5) || '14:00');
-  const [end, setEnd] = useState(mine?.endTime?.slice(0, 5) || '18:00');
+  const initial = defaultTimes(date); // 오늘이고 14시가 지났으면 다음 정각부터
+  const [start, setStart] = useState(mine?.startTime?.slice(0, 5) || initial.start);
+  const [end, setEnd] = useState(mine?.endTime?.slice(0, 5) || initial.end);
   const [guests, setGuests] = useState((mine?.guests || []).map((g) => ({
     name: g.name, birthYear: twoDigitYear(g.birthYear), gender: g.gender ?? '',
   })));
@@ -27,7 +29,22 @@ export default function OfficialJoinSheet({ date, official, onClose, onSaved }) 
       setBusy(false);
     }
   };
-  const save = () => call(() => api.put(`/official/${date}/participation`, { startTime: start, endTime: end, guests: cleanGuests(guests) }));
+  // 서버와 같은 규칙: 오늘 끝나는 시간이 지났거나, 시작 시간이 지났으면 안 됨
+  // (이미 참여 중이고 시작 시간을 그대로 두면 끝나는 시간만 바꾸기 가능)
+  const checkPast = () => {
+    if (isPast(date, end)) return pastMessage('끝나는 시간').replace('이미 지난', '이미 끝난');
+    if (isPast(date, start) && start !== mine?.startTime?.slice(0, 5)) return pastMessage('시작 시간');
+    return '';
+  };
+  const save = () => {
+    const past = checkPast();
+    if (past) {
+      setError(past);
+      return;
+    }
+    doSave();
+  };
+  const doSave = () => call(() => api.put(`/official/${date}/participation`, { startTime: start, endTime: end, guests: cleanGuests(guests) }));
   const cancel = () => window.confirm('공식일정 참여를 취소할까요? 함께 등록한 게스트도 취소돼요.')
     && call(() => api.delete(`/official/${date}/participation`));
 

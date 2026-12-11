@@ -60,6 +60,7 @@ public class OfficialService {
         if (date.isBefore(Times.today())) {
             throw ApiException.badRequest("지난 날짜에는 참여를 등록할 수 없습니다.");
         }
+        checkNotPast(date, memberId, req);
         OfficialSchedule s = scheduleRepository.findByScheduleDate(date)
                 .orElseGet(() -> scheduleRepository.save(new OfficialSchedule(date)));
         Member me = memberRepository.findById(memberId).orElseThrow(() -> ApiException.notFound("회원을 찾을 수 없습니다."));
@@ -159,6 +160,31 @@ public class OfficialService {
 
     private static String link(LocalDate date) {
         return "/calendar?date=" + date;
+    }
+
+    /**
+     * 오늘 참여 시간 확인
+     * - 끝나는 시간이 이미 지났으면 거절
+     * - 시작 시간이 지났으면 거절. 단 이미 참여 중이고 시작 시간을 그대로 두면(끝나는 시간·게스트만 바꾸면) 허용
+     */
+    private void checkNotPast(LocalDate date, Long memberId, ParticipationRequest req) {
+        if (!date.equals(Times.today())) {
+            return;
+        }
+        java.time.LocalDateTime now = Times.now();
+        LocalTime nowTime = now.toLocalTime();
+        if (!req.endTime().isAfter(nowTime)) {
+            throw ApiException.badRequest("이미 끝난 시간이에요. 끝나는 시간을 지금(" + Times.hhmm(now) + ") 이후로 골라 주세요.");
+        }
+        Optional<LocalTime> myStart = scheduleRepository.findByScheduleDate(date)
+                .flatMap(s -> participationRepository.findAllWithMember(s.getId()).stream()
+                        .filter(p -> !p.isGuest() && p.getMember().getId().equals(memberId))
+                        .map(OfficialParticipation::getStartTime)
+                        .findFirst());
+        boolean startChanged = myStart.isEmpty() || !myStart.get().equals(req.startTime());
+        if (startChanged && req.startTime().isBefore(nowTime)) {
+            throw ApiException.badRequest("이미 지난 시간이에요. 시작 시간을 지금(" + Times.hhmm(now) + ") 이후로 골라 주세요.");
+        }
     }
 
     static void validateTimes(LocalTime start, LocalTime end) {
