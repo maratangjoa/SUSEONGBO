@@ -38,6 +38,8 @@ public class AdminController {
     private final AdminService adminService;
     private final com.ssb.scheduler.service.AttendanceService attendanceService;
     private final com.ssb.scheduler.service.DormancyService dormancyService;
+    private final com.ssb.scheduler.service.PushSender pushSender;
+    private final com.ssb.scheduler.domain.notification.PushSubscriptionRepository pushSubscriptionRepository;
 
     @GetMapping("/summary")
     public Summary summary() {
@@ -70,6 +72,15 @@ public class AdminController {
     @GetMapping("/meetups")
     public List<MeetupResponse> meetups(@AuthenticationPrincipal AuthMember me) {
         return adminService.meetups(me.id());
+    }
+
+    /** 휴대폰 푸시 상태: 켜짐 여부, 등록된 기기 수, 마지막 발송 결과 (원인 확인용) */
+    @GetMapping("/push-status")
+    public PushStatus pushStatus() {
+        return new PushStatus(pushSender.isEnabled(), pushSubscriptionRepository.count(), pushSender.lastResult());
+    }
+
+    public record PushStatus(boolean enabled, long devices, com.ssb.scheduler.service.PushResult last) {
     }
 
     @PostMapping("/broadcast")
