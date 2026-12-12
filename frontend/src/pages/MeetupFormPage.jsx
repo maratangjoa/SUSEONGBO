@@ -13,7 +13,7 @@ export default function MeetupFormPage() {
   const navigate = useNavigate();
   const editing = Boolean(id);
   const initialDate = params.get('date') || todayIso();
-  const initialTimes = defaultTimes(initialDate); // 오늘이고 14시가 지났으면 다음 정각부터
+  const initialTimes = defaultTimes(); // 기본 18:00~22:00 (지난 시간이면 빨간 글씨로 안내)
   const [f, setF] = useState({
     category: 'STRATEGY', title: '', gmName: '', date: initialDate,
     startTime: initialTimes.start, endTime: initialTimes.end, room: '', capacity: 4, description: '',

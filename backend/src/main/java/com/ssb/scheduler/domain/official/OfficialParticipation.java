@@ -57,9 +57,17 @@ public class OfficialParticipation {
     @Column(name = "end_time", nullable = false)
     private LocalTime endTime;
 
+    /** 시작 1시간 전 알림을 보낸 시각 (참여 시간을 바꾸면 행을 새로 만들므로 자연히 비워짐) */
+    @Column(name = "reminded_at")
+    private OffsetDateTime remindedAt;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
+
+    public void markReminded(OffsetDateTime at) {
+        this.remindedAt = at;
+    }
 
     public static OfficialParticipation self(OfficialSchedule schedule, Member member, LocalTime start, LocalTime end) {
         OfficialParticipation p = new OfficialParticipation();

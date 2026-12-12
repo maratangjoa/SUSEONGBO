@@ -1,6 +1,6 @@
 -- =========================================================
--- 수성보 스케줄러 (SSB Scheduler) - Supabase(PostgreSQL) 스키마 v1.11
--- (이미 만든 DB: v1.0→migration_v1_1, v1.1→v1_2, v1.2→v1_3, v1.3→v1_4, v1.4→v1_5, v1.5·v1.6→v1_7, v1.7→v1_8, v1.8→v1_9, v1.9→v1_10, v1.10→v1_11 을 차례로 실행)
+-- 수성보 스케줄러 (SSB Scheduler) - Supabase(PostgreSQL) 스키마 v1.12
+-- (이미 만든 DB: v1.0→migration_v1_1, v1.1→v1_2, v1.2→v1_3, v1.3→v1_4, v1.4→v1_5, v1.5·v1.6→v1_7, v1.7→v1_8, v1.8→v1_9, v1.9→v1_10, v1.10→v1_11, v1.11→v1_12 을 차례로 실행)
 -- Supabase 대시보드 > SQL Editor 에 붙여넣고 Run
 -- =========================================================
 
@@ -275,6 +275,10 @@ CREATE TABLE IF NOT EXISTS push_jobs (
 CREATE INDEX IF NOT EXISTS idx_push_jobs_due ON push_jobs (next_attempt_at) WHERE status = 'PENDING';
 CREATE INDEX IF NOT EXISTS idx_push_jobs_done ON push_jobs (updated_at) WHERE status IN ('SUCCESS', 'FAIL', 'SKIPPED', 'EXPIRED');
 ALTER TABLE push_jobs ENABLE ROW LEVEL SECURITY;
+
+-- v1.12 시작 1시간 전 알림 (벙·공식일정), 보낸 기록으로 같은 알림을 두 번 보내지 않음
+ALTER TABLE meetups ADD COLUMN IF NOT EXISTS reminded_at TIMESTAMPTZ;                  -- 벙 1시간 전 알림 보낸 시각 (시간을 바꾸면 비움)
+ALTER TABLE official_participations ADD COLUMN IF NOT EXISTS reminded_at TIMESTAMPTZ;  -- 본인 참여 1시간 전 알림 보낸 시각
 
 -- 최초 방장 지정: 앱에서 회원가입한 뒤 아래 실행 (아이디 바꿔서)
 -- UPDATE members SET role = 'OWNER', status = 'ACTIVE', approved_at = now() WHERE email = '내이메일@gmail.com';

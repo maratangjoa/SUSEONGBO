@@ -79,8 +79,8 @@ public class OfficialService {
 
         String body = describe(date, req.startTime(), req.endTime(), s.getRoom());
         if (!existed) {
-            // 알림: 공식일정 참여 등록 → 같은 날짜 참여자 (전체 알림은 너무 잦아 제거)
-            notificationService.notify(sameDayMemberIds(s), memberId, NotificationType.OFFICIAL_JOINED,
+            // 알림: 공식일정 참여 등록 → 전체 회원 (알림 설정에서 끌 수 있음)
+            notificationService.notifyAllActive(memberId, NotificationType.OFFICIAL_JOINED,
                     "📅 " + me.displayName() + "님이 공식일정에 참여해요", body, link(date));
         } else {
             // 알림: 참여 시간 수정 → 같은 날짜 참여자만

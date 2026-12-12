@@ -16,17 +16,9 @@ export function isPast(date, time) {
   return date < now.date || (date === now.date && time < now.time);
 }
 
-const pad = (n) => String(n).padStart(2, '0');
-
-/**
- * 기본 시간: 보통 14:00~18:00. 오늘인데 14:00 이 이미 지났으면 '다음 정각'부터 4시간 (자정 넘지 않게)
- */
-export function defaultTimes(date, start = '14:00', end = '18:00') {
-  const now = seoulNow();
-  if (date !== now.date || start >= now.time) return { start, end };
-  const h = Number(now.time.slice(0, 2)) + 1;
-  if (h > 23) return { start: '23:50', end: '23:59' };
-  return { start: `${pad(h)}:00`, end: h + 4 > 23 ? '23:59' : `${pad(h + 4)}:00` };
+/** 기본 시간: 항상 18:00~22:00 (오늘 이미 지났으면 화면에서 빨간 글씨로 안내) */
+export function defaultTimes() {
+  return { start: '18:00', end: '22:00' };
 }
 
 export const pastMessage = (what) => `이미 지난 시간이에요. ${what}을 지금(${seoulNow().time}) 이후로 골라 주세요.`;

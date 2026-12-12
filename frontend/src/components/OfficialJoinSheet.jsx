@@ -8,7 +8,7 @@ import Sheet from './Sheet';
 /** 공식일정 참여 등록·수정: 원하는 시간에 와서 아무 게임이나 (게임 정해진 벙과 다름) */
 export default function OfficialJoinSheet({ date, official, onClose, onSaved }) {
   const mine = official?.myParticipation;
-  const initial = defaultTimes(date); // 오늘이고 14시가 지났으면 다음 정각부터
+  const initial = defaultTimes(); // 기본 18:00~22:00
   const [start, setStart] = useState(mine?.startTime?.slice(0, 5) || initial.start);
   const [end, setEnd] = useState(mine?.endTime?.slice(0, 5) || initial.end);
   const [guests, setGuests] = useState((mine?.guests || []).map((g) => ({
@@ -73,7 +73,7 @@ export default function OfficialJoinSheet({ date, official, onClose, onSaved }) 
         <span className="label">같이 오는 게스트</span>
         <GuestEditor guests={guests} onChange={setGuests} />
       </div>
-      <p className="hint">{mine ? '시간을 바꾸면 같은 날 참여한 사람에게 알림이 가요.' : '참여하면 같은 날 참여한 사람에게만 알림이 가요.'}</p>
+      <p className="hint">{mine ? '시간을 바꾸면 같은 날 참여한 사람에게 알림이 가요.' : '참여하면 전체 회원에게 알림이 가요. 시작 1시간 전에는 나에게 알림이 와요.'}</p>
       {error && <p className="error">{error}</p>}
     </Sheet>
   );
