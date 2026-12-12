@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
 import RoomInput, { roomValue } from '../components/RoomInput';
 import { CATEGORY_COLOR, CATEGORY_OPTIONS, todayIso } from '../utils/format';
-import { defaultTimes, isPast, pastMessage } from '../utils/time';
+import { defaultTimes, isPast, pastMessage, seoulNow, useMinuteTick } from '../utils/time';
 import { LIMIT } from '../utils/limits';
 import './MeetupFormPage.css';
 
@@ -13,7 +13,7 @@ export default function MeetupFormPage() {
   const navigate = useNavigate();
   const editing = Boolean(id);
   const initialDate = params.get('date') || todayIso();
-  const initialTimes = defaultTimes(initialDate); // 오늘이고 14시가 지났으면 다음 정각부터
+  const initialTimes = defaultTimes(); // 기본 18:00~22:00 (지난 시간이면 빨간 글씨로 안내)
   const [f, setF] = useState({
     category: 'STRATEGY', title: '', gmName: '', date: initialDate,
     startTime: initialTimes.start, endTime: initialTimes.end, room: '', capacity: 4, description: '',
@@ -22,6 +22,10 @@ export default function MeetupFormPage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  useMinuteTick();
+  // 지난 시간이면 바로 빨간 글씨 + 만들기 버튼 잠금 (수정할 때는 날짜·시작 시간을 바꾼 경우만)
+  const timeChanged = !original || original.date !== f.date || original.startTime !== f.startTime;
+  const past = timeChanged && isPast(f.date, f.startTime);
 
   useEffect(() => {
     if (!editing) return;
@@ -43,8 +47,7 @@ export default function MeetupFormPage() {
       return;
     }
     // 지난 시간 확인 (수정할 때는 날짜·시작 시간을 바꾼 경우만, 서버와 같은 규칙)
-    const timeChanged = !original || original.date !== f.date || original.startTime !== f.startTime;
-    if (timeChanged && isPast(f.date, f.startTime)) {
+    if (past) {
       setError(pastMessage('시작 시간'));
       return;
     }
@@ -88,14 +91,15 @@ export default function MeetupFormPage() {
         )}
         <div className="field">
           <label>날짜</label>
-          <input type="date" className="input" value={f.date} onChange={set('date')} />
+          <input type="date" className={`input${past && f.date < seoulNow().date ? ' input-error' : ''}`} value={f.date} min={editing ? undefined : seoulNow().date} onChange={set('date')} />
         </div>
         <div className="field">
           <span className="label">시간</span>
           <div className="two">
-            <input type="time" className="input" value={f.startTime} onChange={set('startTime')} />
+            <input type="time" className={`input${past ? ' input-error' : ''}`} value={f.startTime} onChange={set('startTime')} aria-invalid={past} />
             <input type="time" className="input" value={f.endTime} onChange={set('endTime')} />
           </div>
+          {past && <p className="error time-past">{pastMessage('시작 시간')}</p>}
         </div>
         <RoomInput value={f.room} onChange={(v) => setF({ ...f, room: v })} />
         <div className="field">
@@ -115,7 +119,7 @@ export default function MeetupFormPage() {
         {editing ? '수정하면 참여 확정된 사람에게 알림이 가요.' : '등록하면 전체 회원에게 알림이 가요.'}
       </p>
       {error && <p className="error">{error}</p>}
-      <button className="btn btn-primary btn-block" disabled={busy || !f.title.trim()}>{editing ? '수정 완료' : '벙 열기'}</button>
+      <button className="btn btn-primary btn-block" disabled={busy || !f.title.trim() || past}>{editing ? '수정 완료' : '벙 열기'}</button>
     </form>
   );
 }

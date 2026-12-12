@@ -46,6 +46,7 @@ import com.sun.net.httpserver.HttpServer;
         "spring.sql.init.mode=always",
         "spring.sql.init.schema-locations=file:../db/schema.sql",
         "app.push.worker.auto=false", // 테스트에서는 runOnce() 를 직접 부름
+        "app.reminder.auto=false",
 })
 class PushJobWorkerTest {
 

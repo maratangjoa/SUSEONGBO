@@ -41,4 +41,10 @@ public interface OfficialParticipationRepository extends JpaRepository<OfficialP
     @Query("delete from OfficialParticipation p where p.member.id = :memberId and p.officialSchedule.id in "
             + "(select s.id from OfficialSchedule s where s.scheduleDate >= :from)")
     void deleteUpcomingOf(@Param("memberId") Long memberId, @Param("from") LocalDate from);
+
+    /** 1시간 전 알림 후보: 본인 참여(게스트 제외), 아직 안 보냄, 오늘·내일 */
+    @Query("select p from OfficialParticipation p join fetch p.officialSchedule s join fetch p.member "
+            + "where p.guestName is null and p.remindedAt is null and s.scheduleDate between :from and :to")
+    List<OfficialParticipation> findReminderCandidates(@Param("from") java.time.LocalDate from,
+                                                       @Param("to") java.time.LocalDate to);
 }

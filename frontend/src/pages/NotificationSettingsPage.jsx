@@ -27,14 +27,16 @@ const GROUPS = [
       ['MEETUP_APPLIED', '내 벙에 참여 신청이 왔을 때', '주최자'],
       ['MEETUP_APPROVED', '참여가 승인됐을 때', '신청자 · 주최자'],
       ['MEETUP_REJECTED', '참여가 거절됐을 때', '신청자 · 주최자'],
+      ['MEETUP_REMINDER', '참여한 벙 시작 1시간 전', '확정 참여자'],
     ],
   },
   {
     title: '공식일정',
     items: [
-      ['OFFICIAL_JOINED', '같은 날에 누가 참여했을 때', '그날 참여자'],
+      ['OFFICIAL_JOINED', '누가 공식일정에 참여했을 때', '전체 회원'],
       ['OFFICIAL_UPDATED', '같은 날 시간·방 번호가 바뀌었을 때', '그날 참여자'],
       ['OFFICIAL_CANCELED', '같은 날 누가 참여를 취소했을 때', '그날 참여자'],
+      ['OFFICIAL_REMINDER', '내 공식일정 시작 1시간 전', '본인'],
     ],
   },
 ];

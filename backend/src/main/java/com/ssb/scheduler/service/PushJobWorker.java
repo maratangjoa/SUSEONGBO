@@ -221,6 +221,10 @@ public class PushJobWorker {
         if (!now.isBefore(start.plus(MEETUP_DONE_AFTER))) {
             return new MeetupCheck("완료된 벙", null);
         }
+        // '1시간 전' 알림은 2시간 전 규칙을 적용하면 재시도가 아예 안 되므로, 시작 전까지 재시도
+        if (t.type() == NotificationType.MEETUP_REMINDER) {
+            return new MeetupCheck(null, start);
+        }
         return new MeetupCheck(null, start.minus(RETRY_CUTOFF_BEFORE));
     }
 

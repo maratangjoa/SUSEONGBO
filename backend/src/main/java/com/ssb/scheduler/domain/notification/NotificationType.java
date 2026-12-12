@@ -10,9 +10,11 @@ public enum NotificationType {
     MEETUP_APPLIED(true),    // 참여 신청 → 주최자
     MEETUP_APPROVED(true),   // 참여 승인 → 신청자(+주최자)
     MEETUP_REJECTED(true),   // 참여 거절 → 신청자(+주최자)
-    OFFICIAL_JOINED(true),   // 공식일정 참여 등록 → 같은 날짜 참여자
+    OFFICIAL_JOINED(true),   // 공식일정 참여 등록 → 전체 회원
     OFFICIAL_UPDATED(true),  // 공식일정 참여 시간·방 번호 수정 → 같은 날짜 참여자
     OFFICIAL_CANCELED(true), // 공식일정 참여 취소 → 같은 날짜 참여자
+    MEETUP_REMINDER(true),   // 벙 시작 1시간 전 → 확정 참여자
+    OFFICIAL_REMINDER(true), // 공식일정 내 시작 시간 1시간 전 → 본인
     BROADCAST(false),        // 관리자 공지 알림 → 전체 (끌 수 없음)
     DORMANCY_WARNING(false),        // 휴면 전환 2주·1주 전 경고 → 본인
     ATTENDANCE_CANCELED(false),     // 노쇼 확정 등으로 출석 취소 → 본인

@@ -82,6 +82,10 @@ public class Meetup {
     @OrderBy("createdAt ASC")
     private List<MeetupParticipant> participants = new ArrayList<>();
 
+    /** 시작 1시간 전 알림을 보낸 시각 (날짜·시작 시간을 바꾸면 다시 보내도록 비움) */
+    @Column(name = "reminded_at")
+    private OffsetDateTime remindedAt;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
@@ -100,6 +104,9 @@ public class Meetup {
     public void update(MeetupCategory category, String title, String gmName, LocalDate meetupDate,
                        LocalTime startTime, LocalTime endTime, String room, short capacity,
                        String description) {
+        if (!meetupDate.equals(this.meetupDate) || !startTime.equals(this.startTime)) {
+            this.remindedAt = null; // 시간이 바뀌면 1시간 전 알림을 새 시간 기준으로 다시
+        }
         this.category = category;
         this.title = title;
         this.gmName = gmName;
@@ -109,6 +116,10 @@ public class Meetup {
         this.room = room;
         this.capacity = capacity;
         this.description = description;
+    }
+
+    public void markReminded(OffsetDateTime at) {
+        this.remindedAt = at;
     }
 
     public void changeRoom(String room) {
